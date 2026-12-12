@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artículo — Wiki de Hummun</title>
+  <link rel="stylesheet" href="../Css/style.css" />
+  <link rel="stylesheet" href="../Css/components.css" />
+  <style>
+    .blog-hero-banner {
+      position: relative;
+      height: 360px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-neon);
+      background:
+        linear-gradient(180deg, rgba(7, 8, 18, 0.35) 0%, rgba(7, 8, 18, 0.96) 100%),
+        radial-gradient(circle at center, rgba(139, 92, 246, 0.35), #0b0d1c 80%);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .blog-floating-card {
+      position: relative;
+      z-index: 5;
+      max-width: 780px;
+      margin: -65px auto 2.5rem auto;
+      background: rgba(18, 21, 43, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-neon);
+      border-radius: 14px;
+      padding: 2.25rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      animation: fadeUp 0.5s ease;
+    }
+
+    .blog-body-content {
+      max-width: 820px;
+      margin: 0 auto 3.5rem auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 2.5rem;
+      color: #dce0f0;
+      font-size: 1.02rem;
+      line-height: 1.85;
+    }
+    .blog-body-content p {
+      margin-bottom: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header id="global-header" class="topbar"></header>
+
+  <main class="main-wrap">
+    <div style="margin-bottom:1rem;">
+      <a href="index.html" class="btn btn-outline">&larr; Volver a la Enciclopedia</a>
+    </div>
+
+    <div id="articleContainer"></div>
+
+    <!-- SECCIÓN INFERIOR ESTILO "ÚLTIMAS NOTICIAS" -->
+    <section style="margin-top:3.5rem;">
+      <div style="text-align:center; margin-bottom:1.75rem;">
+        <h2 style="font-family:Georgia,serif; font-size:1.75rem; text-transform:uppercase; letter-spacing:2px; color:#fff;">
+          Más Crónicas y Saber
+        </h2>
+      </div>
+      <div id="relatedArticlesGrid" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">Crónicas de Hummun &bull; Archivo del Saber</footer>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/data/accounts-data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/github-cms.js"></script>
+  <script src="../js/data/wiki-lore.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedWiki = localStorage.getItem("hummun_custom_wiki");
+      if (savedWiki) {
+        try { window.WIKI_LORE = JSON.parse(savedWiki); } catch (e) {}
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id") || "lore-chascarillos";
+      const item = (window.WIKI_LORE || []).find(a => a.id === id) || window.WIKI_LORE[0];
+
+      renderBlogArticle(item);
+      renderRelated(item.id);
+    });
+
+    function renderBlogArticle(item) {
+      const isAdmin = window.HummunAuth && window.HummunAuth.isAdmin();
+      const bgImg = item.coverImage || item.driveAsset;
+      const bannerStyle = bgImg
+        ? `background-image: linear-gradient(180deg, rgba(7, 8, 18, 0.45), rgba(7, 8, 18, 0.97)), url('${bgImg}');`
+        : "";
+
+      const paragraphs = item.description.split(/\n+/).map(p => `<p>${p}</p>`).join("");
+
+      document.getElementById("articleContainer").innerHTML = `
+        <div class="blog-hero-banner" style="${bannerStyle}">
+          <span class="hero-tag-box">${item.date || item.category}</span>
+          <h1 style="font-family:Georgia,serif; font-size:clamp(1.9rem, 4vw, 3rem); color:var(--blue-neon); text-transform:uppercase; letter-spacing:2px; margin-top:0.75rem;">
+            ${item.title}
+          </h1>
+        </div>
+
+        <div class="blog-floating-card">
+          <h3 style="font-family:Georgia,serif; color:var(--blue-neon); font-size:1.3rem; margin-bottom:0.65rem;">
+            Resumen del Archivo
+          </h3>
+          <p style="color:var(--text-muted); margin-bottom:1.25rem;">${item.subtitle || ""}</p>
+          <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+            ${item.id === "lore-chascarillos" ? `<a href="../campanas.html" class="btn btn-neon-outline">Ver Grupo y Hojas de Personaje &rarr;</a>` : ""}
+            ${isAdmin ? `<button class="btn btn-lavender" onclick="toggleArticleEdit()">Editar Artículo</button>` : ""}
+          </div>
+        </div>
+
+        ${isAdmin ? `
+          <section id="articleEditPanel" class="panel" style="display:none; max-width:820px; margin:0 auto 2rem auto; border-color:var(--blue-neon);">
+            <h3>Editar Artículo (${item.title})</h3>
+            <label>Título</label>
+            <input id="editArtTitle" value="${item.title}" />
+            <label>Subtítulo</label>
+            <input id="editArtSub" value="${item.subtitle || ""}" />
+            <label>Imagen de Fondo (Link Drive)</label>
+            <input id="editArtImg" value="${bgImg || ""}" />
+            <label>Contenido Completo</label>
+            <textarea id="editArtBody" rows="8">${item.description}</textarea>
+            <button class="btn btn-lavender" style="margin-top:0.85rem;" onclick="saveEditedArticle('${item.id}')">Guardar Cambios</button>
+          </section>
+        ` : ""}
+
+        <article class="blog-body-content">
+          ${paragraphs}
+        </article>
+      `;
+    }
+
+    function toggleArticleEdit() {
+      const box = document.getElementById("articleEditPanel");
+      if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function saveEditedArticle(id) {
+      const idx = window.WIKI_LORE.findIndex(a => a.id === id);
+      if (idx === -1) return;
+
+      window.WIKI_LORE[idx].title = document.getElementById("editArtTitle").value.trim();
+      window.WIKI_LORE[idx].subtitle = document.getElementById("editArtSub").value.trim();
+      window.WIKI_LORE[idx].coverImage = document.getElementById("editArtImg").value.trim();
+      window.WIKI_LORE[idx].description = document.getElementById("editArtBody").value.trim();
+
+      localStorage.setItem("hummun_custom_wiki", JSON.stringify(window.WIKI_LORE));
+      renderBlogArticle(window.WIKI_LORE[idx]);
+
+      if (typeof publishFileToGitHub === "function" && localStorage.getItem("hummun_gh_token")) {
+        await publishFileToGitHub("js/data/wiki-lore.js", `window.WIKI_LORE = ${JSON.stringify(window.WIKI_LORE, null, 2)};\n`, `Editar: ${window.WIKI_LORE[idx].title}`);
+      } else {
+        alert("Cambios guardados correctamente.");
+      }
+    }
+
+    function renderRelated(currentId) {
+      const others = (window.WIKI_LORE || []).filter(a => a.id !== currentId).slice(0, 3);
+      document.getElementById("relatedArticlesGrid").innerHTML = others.map(o => `
+        <article class="panel" style="padding:0; overflow:hidden; cursor:pointer;" onclick="window.location.href='articulo.html?id=${o.id}'">
+          <div style="height:170px; background:linear-gradient(135deg, #1d1b4b, #311042); display:grid; place-items:center; padding:1rem; text-align:center;">
+            <span style="font-family:Georgia,serif; font-size:1.15rem; color:var(--lavender-bright);">${o.title}</span>
+          </div>
+          <div style="padding:1.25rem;">
+            <span style="font-size:0.72rem; color:var(--blue-neon); font-weight:700; text-transform:uppercase;">${o.date || o.category}</span>
+            <h3 style="margin-top:0.35rem; color:#fff; font-size:1.05rem;">${o.title}</h3>
+          </div>
+        </article>
+      `).join("");
+    }
+  </script>
+</body>
+</html>

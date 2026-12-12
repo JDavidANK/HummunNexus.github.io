@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campañas — Hummun</title>
+  <link rel="stylesheet" href="Css/style.css" />
+  <link rel="stylesheet" href="Css/components.css" />
+</head>
+<body>
+  <header id="global-header" class="topbar"></header>
+
+  <main class="main-wrap">
+    <div id="campaignsOverview">
+      <div class="section-heading">
+        <div>
+          <h2>Campañas de Hummun</h2>
+          <p style="color:var(--text-muted);">Explora las crónicas en curso, sus protagonistas, arte y sesiones en YouTube.</p>
+        </div>
+        <!-- Botón visible solo para Admins y DMs logueados -->
+        <button id="btnOpenNewCamp" class="btn btn-lavender" style="display:none;" onclick="toggleCreateCampForm()">
+          + Nueva Campaña
+        </button>
+      </div>
+
+      <!-- Formulario para crear nueva campaña (Admins / DMs) -->
+      <section id="createCampBox" class="panel" style="display:none; margin-bottom:2rem; border-color:var(--blue-neon);">
+        <h3>Publicar Nueva Campaña en Hummun</h3>
+        <div class="cards-grid">
+          <div><label>Nombre de la Campaña</label><input id="ncTitle" placeholder="Ej: Las Sombras de Sacredixu" /></div>
+          <div><label>Dungeon Master</label><select id="ncDm"></select></div>
+          <div>
+            <label>Estado</label>
+            <select id="ncStatus">
+              <option value="open">Vacantes Abiertas</option>
+              <option value="wip">En Progreso</option>
+              <option value="closed">Finalizada</option>
+            </select>
+          </div>
+          <div><label>Nivel Inicial / Actual</label><input id="ncLevel" placeholder="Ej: Nivel 1 (Sesión 0)" /></div>
+          <div><label>Cupos o Grupo</label><input id="ncSlots" placeholder="Ej: 3 vacantes abiertas" /></div>
+          <div><label>Portada de Campaña (Link Google Drive)</label><input id="ncCover" placeholder="https://drive.google.com/..." /></div>
+          <div><label>Enlace de YouTube (Opcional)</label><input id="ncYoutube" placeholder="https://youtube.com/..." /></div>
+        </div>
+        <label>Sinopsis / Lore Principal</label>
+        <textarea id="ncSummary" rows="3" placeholder="Describe la trama inicial y la región de Hummun..."></textarea>
+        <div style="display:flex; gap:0.65rem; margin-top:1rem;">
+          <button class="btn btn-neon-outline" onclick="saveNewCampaign()">Guardar Campaña</button>
+          <button class="btn btn-outline" onclick="toggleCreateCampForm()">Cancelar</button>
+        </div>
+      </section>
+
+      <div id="campaignList" class="cards-grid"></div>
+    </div>
+
+    <div id="campaignDetailView" style="display:none;"></div>
+  </main>
+
+  <footer class="site-footer">Hummun &bull; Archivo de Campañas</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data/accounts-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/data/dms-data.js"></script>
+  <script src="js/data/campanas-data.js"></script>
+  <script src="js/pages/page-campanas.js"></script>
+</body>
+</html>

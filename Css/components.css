@@ -1,0 +1,288 @@
+/* DIRECTORIO ESTILO "NUESTRO EQUIPO" (DMs Y JUGADORES DE CAMPAÑA) */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.member-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 2rem 1.35rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.28s ease;
+}
+
+.member-card:hover {
+  border-color: var(--blue-neon);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px var(--purple-glow);
+}
+
+.member-avatar {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  margin: 0 auto 1.15rem auto;
+  border: 2.5px solid var(--blue-neon);
+  box-shadow: 0 0 18px var(--blue-glow);
+  background: #080914;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: 'Georgia', serif;
+  font-size: 2rem;
+  color: var(--lavender-bright);
+}
+
+.member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-name {
+  font-family: 'Georgia', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.member-role {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: var(--blue-neon);
+  margin: 0.25rem 0 0.65rem 0;
+}
+
+.member-quote {
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* LORE EDITORIAL LIMPIO (SIN DECORACIONES DE IA) */
+.lore-article {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 2.25rem;
+  margin-top: 1.5rem;
+}
+
+.lore-chapter {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lore-chapter:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.lore-chapter h4 {
+  font-family: 'Georgia', serif;
+  font-size: 1.25rem;
+  color: var(--lavender-bright);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+.lore-chapter p {
+  color: #d6daea;
+  margin-bottom: 0.9rem;
+  text-align: justify;
+}
+
+/* HOJA DE PERSONAJE ESTILO ROLL20 DARK */
+.r20-sheet {
+  background: #14151f;
+  border: 1px solid var(--border-neon);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.r20-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 2px solid var(--purple);
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.r20-bio-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.65rem;
+  background: #1b1d2c;
+  padding: 0.85rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--border-subtle);
+}
+
+.r20-bio-item span {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.r20-bio-item small {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--lavender);
+}
+
+.r20-main-grid {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr;
+  gap: 1.1rem;
+}
+
+@media (max-width: 900px) {
+  .r20-main-grid { grid-template-columns: 1fr; }
+}
+
+.r20-stat-box {
+  background: #1b1d2c;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.55rem;
+  text-align: center;
+  margin-bottom: 0.55rem;
+}
+
+.r20-stat-box small { font-size: 0.65rem; text-transform: uppercase; color: var(--lavender); display: block; }
+.r20-stat-box strong { font-size: 1.35rem; color: #fff; display: block; line-height: 1.2; }
+.r20-stat-box span { font-size: 0.78rem; color: var(--blue-neon); font-weight: 700; }
+
+.r20-combat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.r20-box {
+  background: #1b1d2c;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.r20-box h5 {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--lavender);
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.3rem;
+}
+
+table { width: 100%; border-collapse: collapse; margin-top: 0.65rem; font-size: 0.85rem; }
+th, td { border: 1px solid var(--border-subtle); padding: 0.55rem; text-align: left; }
+th { background: var(--bg-elevated); color: var(--lavender-bright); }
+
+.code-box {
+  background: #080912;
+  border: 1px solid var(--border-subtle);
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-family: 'Consolas', monospace;
+  font-size: 0.83rem;
+  color: var(--blue-neon);
+  overflow-x: auto;
+  margin: 0.65rem 0;
+}
+
+/* TIMELINE & MAPA MUNDI */
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+  border-left: 3px solid var(--purple);
+  max-height: 620px;
+  overflow-y: auto;
+}
+.tl-item {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.15rem;
+  margin-bottom: 1rem;
+}
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: -2.45rem;
+  top: 1.2rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--blue-neon);
+  box-shadow: 0 0 10px var(--blue-glow);
+}
+
+.map-viewport {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: #070a17;
+  border: 1px solid var(--border-neon);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: grab;
+}
+.map-canvas-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1400px;
+  height: 900px;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(circle at 30% 35%, #1e1b4b 0%, transparent 35%),
+    radial-gradient(circle at 72% 25%, #311042 0%, transparent 30%),
+    linear-gradient(180deg, #0b0f26 0%, #060812 100%);
+}
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--blue-neon);
+  color: #fff;
+  padding: 0.28rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guide-layout { display: grid; grid-template-columns: 270px 1fr; gap: 1.25rem; }
+@media (max-width: 840px) { .guide-layout { grid-template-columns: 1fr; } }
+.guide-sidebar { display: flex; flex-direction: column; gap: 0.45rem; }
+.guide-tab {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+.guide-tab.active { border-color: var(--blue-neon); background: rgba(56, 189, 248, 0.12); color: var(--blue-neon); }

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Mundi — Crónicas de Hummun</title>
+  <link rel="stylesheet" href="Css/style.css" />
+  <link rel="stylesheet" href="Css/components.css" />
+</head>
+<body>
+  <header id="global-header" class="site-header"></header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h2>🌍 Mapa Mundi de Hummun</h2>
+        <p>Usa la rueda del ratón o los botones para hacer zoom y arrastra para explorar los continentes.</p>
+      </div>
+      <div style="display:flex; gap:0.45rem;">
+        <button class="btn btn-dark" onclick="zoomMundi(0.2)">➕ Acercar</button>
+        <button class="btn btn-dark" onclick="zoomMundi(-0.2)">➖ Alejar</button>
+        <button class="btn btn-gold" onclick="resetMundi()">🎯 Centrar</button>
+      </div>
+    </div>
+
+    <div class="map-viewport" id="mundiViewport">
+      <div class="map-canvas-layer" id="mundiLayer">
+        <svg width="1400" height="900" viewBox="0 0 1400 900" style="opacity:0.65;">
+          <path d="M180,220 Q340,110 520,190 T760,260 Q820,420 640,510 T310,470 Q150,370 180,220 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M840,180 Q1050,130 1210,250 T1160,540 Q960,610 860,440 Z" fill="#1f2421" stroke="#10b981" stroke-width="2"/>
+          <path d="M420,580 Q650,550 810,670 T690,820 Q460,830 420,580 Z" fill="#291d24" stroke="#e11d48" stroke-width="2"/>
+        </svg>
+        <div id="mundiPins"></div>
+      </div>
+    </div>
+
+    <div id="mundiInfo" class="card" style="margin-top:0.85rem;">
+      <b>📍 Haz clic en un marcador del mapa</b> para consultar la información de la región.
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/pages/page-mundi.js"></script>
+</body>
+</html>

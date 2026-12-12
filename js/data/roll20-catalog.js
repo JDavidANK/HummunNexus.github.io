@@ -1,0 +1,81 @@
+window.ROLL20_CATALOG = {
+  races: [
+    "🦅Aarakocra", "😇Aasimar", "😈Ángel Caído", "👼Ángel Guardián", "🤖Autognomo",
+    "🌀Cambiaformas", "🐎Centauro",
+    "🐲🔵Dracónido Azul", "🐲⚪Dracónido Blanco", "🐲🟢Dracónido Bronce", "🐲🔴Dracónido Cobre",
+    "🐲🟡Dracónido Dorado", "🐲⚫Dracónido Negro", "🐲🟡Dracónido Oropel", "🐲⚪Dracónido Plateado",
+    "🐲🔴Dracónido Rojo", "🐲🟢Dracónido Verde",
+    "🌑Drow", "⛏️Duergar", "🍂Eladrin",
+    "🧝Elfo Alto", "✨Elfo Astral", "🧝Elfo del Bosque", "🧝Elfo del Mar",
+    "🐉Enano Cola Verde", "👘Enano Cuerno Lila", "🪙Enano Cuello Rubio",
+    "💎Enano Punta Diamante", "👹Enano Sangriento", "🌵Enano Zafiro",
+    "🌲Entelfo", "🪈Fauno", "🌲Firbolg", "⚙️Forjado",
+    "🌊Genasi de Agua", "🌪️Genasi de Aire", "🔥Genasi de Fuego", "🪨Genasi de Tierra",
+    "🦛Giff", "⚔️Githyanki", "🧘‍♂️Githzerai",
+    "🌳Gnomo del Bosque", "🎩Gnomo de Piedra", "🧿Gnomo Oscuro",
+    "👺Goblin", "🏋️Goliat",
+    "🧚‍♂️🌌Hada Aromática", "🧚‍♂️☀️Hada Brillante", "🧚‍♂️🌫️Hada Brumosa", "🧚‍♂️🐜Hada Insecto",
+    "🧚‍♂️🌚Hada Nocturna", "🧚‍♂️🐦Hada Pájaro", "🧚‍♂️😮‍💨Hada Serena", "🧚‍♂️🦄Hada Unicornio",
+    "🦧Hadozee", "🐰Harengon", "👺Hobgoblin",
+    "🏴‍☠️Humano Domusco", "🚶Humano Latgosino", "👘Humanos Lusnaseraku", "🤖Humano Numorikan",
+    "🐲Humano Oacixano", "☠️Humano Okantíl", "🎃Humanos de Greenge",
+    "🐦Kenku", "🦊Kitsune", "🦎Kobold", "🐙Kuthuliano", "🦁Leónido", "🐘Loxodonte",
+    "🧒Mediano Fornido", "👦Mediano Pies ligeros", "🧝‍♂️Medio Elfo", "🧌Medio Orco",
+    "🐂Minotauro", "💀No Muerto",
+    "🏴‍☠️Orco Hidra Negra", "🐍Orco Magüiduna", "🥶Orco Orkadul", "🩸Orco Rojo",
+    "👺Osgo", "🦉Owlin", "🧫Plasmoide", "🧜‍♀️Sirénido", "🐱Tabaxi", "🦗Thri-Kreen",
+    "😈Tiflin de Asmodeo", "😈Tiflin de Belcebú", "😈Tiflin de Dispater", "😈Tiflin de Fierna",
+    "😈Tiflin de Glasya", "😈Tiflin de Levistus", "😈Tiflin de Mammon", "😈Tiflin de Mefistófeles", "😈Tiflin de Zariel",
+    "🐢Tortoga", "🌊Tritón", "🐍Yuan-Ti"
+  ],
+  classes: {
+    "⚖️Astrólogo": ["☀️Astrólogo Secta Diurna", "🌙Astrólogo Secta Nocturna", "✨Astrólogo Secta Etérea"],
+    "🔧Artífice": ["🧪Artífice Alquimista", "🛡️Artífice Armero", "💥Artífice Artillero", "⚔️Artífice Herrero de Batalla"],
+    "💪Bárbaro": ["🌩️Bárbaro Sendero de las Tormentas", "🐻Bárbaro Sendero del Totem", "🐺Bárbaro Sendero Bestial", "🔥Bárbaro Sendero del Fanático", "🎲Bárbaro Sendero de Magia Salvaje", "😡Bárbaro Berserker", "👻Bárbaro Guardian Ancestral"],
+    "🎻Bardo": ["🎶Bardo Colegio de Creación", "🗣️Bardo Colegio de Elocuencia", "⚔️Bardo Colegio de Espadas", "✨Bardo Colegio de Glamur", "🤫Bardo Colegio de Susurros", "📜Bardo Colegio de Lore", "🛡️Bardo Colegio del Valor"],
+    "👹Brujo": ["🌊Brujo Pacto Abismal", "☀️Brujo Pacto Celestial", "⚔️Brujo Pacto del Arma", "🌀Brujo Pacto del Antiguo", "🧚‍♂️Brujo Pacto del Archifey", "🪔Brujo Pacto del Genio", "🔥Brujo Pacto Demoniaco"],
+    "😇Clérigo": ["⛈️Clérigo de las Tormentas", "🌞Clérigo de la Vida", "🕊️Clérigo de la Paz", "🛡️Clérigo de la Guerra", "🔥Clérigo de la Forja", "🧠Clérigo del Conocimiento", "💀Clérigo de la Muerte", "🌑Clérigo del Crepúsculo", "🔥Clérigo de la Luz", "👻Clérigo del Engaño", "⚖️Clérigo del Orden", "🌱Clérigo de la Naturaleza"],
+    "🌿Druida": ["❤️‍🔥Druida Círculo del Fuego", "🐑Druida Círculo del Pastor", "🌾Druida Círculo de la Tierra", "🍄Druida Círculo de Esporas", "🌠Druida Círculo de Estrellas", "💤Druida Círculo de Sueños", "🌙Druida Círculo Lunar"],
+    "🏹Explorador": ["🌘Explorador Acechador Sombrío", "🦁Explorador Amo de Bestias", "👹Explorador Asesino de Monstruos", "🌍Explorador Caminante de Horizontes", "🏹Explorador Cazador", "🧚‍♂️Explorador Errante del Fey", "🐝Explorador Guardián del Enjambre"],
+    "⚔️Guerrero": ["🏹Guerrero Arquero Arcano", "🐎Guerrero Caballero", "✨Guerrero Caballero Eldritch", "🪨Guerrero Caballero Rúnico", "🛡️Guerrero Campeón", "🧠Guerrero Psíquico", "⚔️Guerrero Maestro de batalla", "👘Guerrero Samurai"],
+    "🔥Hechicero": ["😇Hechicero Alma divina", "🐉Hechicero Magia de Dragón", "⚙️Hechicero Alma de relojería", "😱Hechicero Magia Salvaje", "🌑Hechicero Alma de Sombras", "⛈️Hechicero Alma de Tormenta", "🧠Hechicero Mente Aberrante"],
+    "🧙‍♂️Mago": ["🔮Mago Adivino", "🛡️Mago Abjurador", "🌀Mago Conjurador", "🧠Mago Encantador", "🔥Mago Evocador", "💫Mago Transmutador", "🪞Mago Ilusionista", "☠️Mago Nigromante", "⚔️Mago Orden de la Guerra", "⚔️Mago Orden de las Espadas", "📖Mago Orden de los Escribas"],
+    "📿Monje": ["☀️Monje Alma Solar", "💉Monje Camino de la Misericordia", "🌑Monje Camino de la Sombra", "🐉Monje Camino del Dragón", "🍶Monje Maestro Borracho", "✋Monje Camino de la Mano Abierta", "🌊Monje Elemental", "🗡️Monje Kensei", "🌌Monje Ser Astral"],
+    "🛡️Paladín": ["🌿Paladín Juramento de los Antiguos", "☠️Paladín Juramento de Conquista", "🛡️Paladín Juramento de Devoción", "🦅Paladín Juramento de Gloria", "🕊️Paladín Juramento de Redención", "🔥Paladín Juramento de Venganza", "👁️Paladín Juramento de Vigilia"],
+    "🕴️Pícaro": ["🌲Pícaro Scout", "🕵️‍♂️Pícaro Mente Maestra", "🗝️Pícaro Ladrón", "🧐Pícaro Inquisitivo", "👻Pícaro Fantasma", "🤺Pícaro Espadachín", "✨Pícaro Embaucador", "🔪Pícaro Filo del Alma", "🥷Pícaro Asesino"]
+  },
+  statsBase: {
+    "Bárbaro":    { str: 15, dex: 13, con: 14, int: 10, wis: 12, cha: 8,  hd: "d12", saves: "Fuerza, Constitución" },
+    "Bardo":      { str: 8,  dex: 14, con: 12, int: 13, wis: 10, cha: 15, hd: "d8",  saves: "Destreza, Carisma" },
+    "Clérigo":    { str: 14, dex: 8,  con: 13, int: 10, wis: 15, cha: 12, hd: "d8",  saves: "Sabiduría, Carisma" },
+    "Druida":     { str: 8,  dex: 12, con: 14, int: 13, wis: 15, cha: 10, hd: "d8",  saves: "Inteligencia, Sabiduría" },
+    "Guerrero":   { str: 15, dex: 14, con: 13, int: 8,  wis: 10, cha: 12, hd: "d10", saves: "Fuerza, Constitución" },
+    "Monje":      { str: 12, dex: 15, con: 13, int: 10, wis: 14, cha: 8,  hd: "d8",  saves: "Fuerza, Destreza" },
+    "Paladín":    { str: 15, dex: 10, con: 13, int: 8,  wis: 12, cha: 14, hd: "d10", saves: "Sabiduría, Carisma" },
+    "Explorador": { str: 12, dex: 15, con: 13, int: 8,  wis: 14, cha: 10, hd: "d10", saves: "Fuerza, Destreza" },
+    "Pícaro":     { str: 12, dex: 15, con: 13, int: 14, wis: 10, cha: 8,  hd: "d8",  saves: "Destreza, Inteligencia" },
+    "Hechicero":  { str: 10, dex: 13, con: 14, int: 8,  wis: 12, cha: 15, hd: "d6",  saves: "Constitución, Carisma" },
+    "Brujo":      { str: 8,  dex: 14, con: 13, int: 12, wis: 10, cha: 15, hd: "d8",  saves: "Sabiduría, Carisma" },
+    "Mago":       { str: 8,  dex: 12, con: 13, int: 15, wis: 14, cha: 10, hd: "d6",  saves: "Inteligencia, Sabiduría" },
+    "Astrólogo":  { str: 8,  dex: 12, con: 13, int: 14, wis: 15, cha: 10, hd: "d8",  saves: "Inteligencia, Sabiduría" },
+    "Artífice":   { str: 10, dex: 13, con: 14, int: 15, wis: 12, cha: 8,  hd: "d8",  saves: "Constitución, Inteligencia" }
+  },
+  backgrounds: [
+    "🏛️ Acólito", "🤷‍♂️ Charlatán", "🥷 Criminal", "🤹‍♂️ Artista", "🦸‍♂️ Héroe Local",
+    "💎 Artesano", "🚶‍♀️‍➡️ Ermitaño", "🤴 Noble", "🧝 Forastero", "🧙‍♂️ Sabio",
+    "⚓ Marinero", "🪖 Soldado", "🗡️ Pillo"
+  ],
+  cultures: [
+    "☀️El Imperio del Sol", "🌑El Imperio Oscuro", "🌳La Gaianata", "💎Reino Diamante",
+    "⛩️Imperio de Nopaj", "🐲El Valhalla Vikingo", "🪙El Monopolio Dorado", "👹Reino Ruby",
+    "🏞️Las Tunas Libres", "⛓️‍💥Las Profundidades Duergar", "👹La Luz Menfirál", "🎃El Aquelarre de Greenge",
+    "🤖República de Áciral", "⛩️Lusnaseraku", "🦁El Leonario de Hummurtar", "🔱La Marina de Domus",
+    "🏞️Los Pueblos Libres de Latgosine", "☠️La Okantilia", "🐉Reino de Oaxixum", "🔥Reino de Ádalak",
+    "🏴‍☠️Las Hidras Negras", "✨La Magüiduna Orca", "🏜️El Alto Orden de las Arenas Rojas", "❄️La Orkadulia",
+    "🔥Magmaria", "❄️El Gelidominio", "🤮Chorytophania", "☣️Penumbrana", "🌩️Geophenia"
+  ],
+  religions: [
+    "🐉Draco", "🎨Colorum", "💎Gemma", "⚔️Gladius", "⚒️Martellus", "🏮Lucerna",
+    "☠️Osseus", "🌙Luna", "☀️Corona", "💰Fortuna", "👹Serpens", "🍃Arbor"
+  ]
+};

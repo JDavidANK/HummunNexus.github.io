@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galería de Arte y Media — Hummun</title>
+  <link rel="stylesheet" href="Css/style.css" />
+  <link rel="stylesheet" href="Css/components.css" />
+  <style>
+    .carousel-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      overflow: hidden;
+      padding: 1.5rem 0 2.25rem 0;
+    }
+
+    .carousel-side {
+      width: 26%;
+      min-width: 190px;
+      height: 230px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      opacity: 0.45;
+      transform: scale(0.9);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 1rem;
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+
+    .carousel-side:hover {
+      opacity: 0.85;
+      border-color: var(--lavender);
+      transform: scale(0.94);
+    }
+
+    .carousel-center {
+      width: 56%;
+      min-width: 320px;
+      background: var(--bg-surface);
+      border: 2px solid var(--blue-neon);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 0 32px var(--purple-glow);
+      z-index: 2;
+      transition: all 0.3s ease;
+    }
+
+    .carousel-center iframe {
+      width: 100%;
+      height: 360px;
+      border: none;
+      display: block;
+      background: #060812;
+    }
+
+    @media (max-width: 860px) {
+      .carousel-side { display: none; }
+      .carousel-center { width: 100%; }
+      .carousel-center iframe { height: 240px; }
+    }
+
+    .art-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .art-card:hover {
+      border-color: var(--blue-neon);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 26px var(--purple-glow);
+    }
+    .art-thumb {
+      height: 210px;
+      background: linear-gradient(135deg, #1d1b4b, #311042, #0f172a);
+      display: grid;
+      place-items: center;
+      color: var(--lavender-bright);
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      padding: 1rem;
+      text-align: center;
+    }
+    .art-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <header id="global-header" class="topbar"></header>
+
+  <main class="main-wrap">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <h2 style="font-family:Georgia,serif; font-size:2.1rem; text-transform:uppercase; letter-spacing:2px; color:var(--blue-neon);">
+        Galería de Arte y Multimedia
+      </h2>
+      <p style="color:var(--text-muted);">Intros de campañas, retratos de HeroForge e ilustraciones del universo de Hummun.</p>
+    </div>
+
+    <!-- CARRUSEL DE INTROS DE CAMPAÑA -->
+    <section>
+      <div class="carousel-stage" id="videoCarouselStage"></div>
+      <div style="display:flex; justify-content:center; gap:0.75rem; margin-bottom:2.5rem;">
+        <button class="btn btn-outline" onclick="stepVideoCarousel(-1)">&larr; Anterior Campaña</button>
+        <button class="btn btn-neon-outline" onclick="stepVideoCarousel(1)">Siguiente Campaña &rarr;</button>
+      </div>
+    </section>
+
+    <!-- PANEL EXCLUSIVO PARA ADMINS (PUBLICAR ARTE O VIDEO DIRECTO) -->
+    <section id="adminMediaPanel" class="panel" style="display:none; margin-bottom:2rem; border-color:var(--blue-neon);">
+      <h3>Panel de Administración — Añadir Arte o Video Intro</h3>
+      <div class="cards-grid">
+        <div>
+          <label>Tipo de Publicación</label>
+          <select id="admMediaType">
+            <option value="personajes">Arte de Personaje / HeroForge</option>
+            <option value="concept">Concept Art / Reliquia</option>
+            <option value="video">Video Intro de Campaña (YouTube)</option>
+          </select>
+        </div>
+        <div><label>Título o Nombre de la Obra</label><input id="admMediaTitle" placeholder="Ej: Fawn Asterion — Batalla" /></div>
+        <div><label>Autor o Campaña</label><input id="admMediaAuthor" placeholder="Ej: David / Los Chascarrillos" /></div>
+        <div><label>Enlace Directo de Imagen o ID de YouTube</label><input id="admMediaUrl" placeholder="URL de imagen o ID de YouTube (ej: dQw4w9WgXcQ)" /></div>
+      </div>
+      <label>Descripción</label>
+      <textarea id="admMediaDesc" rows="2" placeholder="Detalles de la ilustración o video..."></textarea>
+      <div style="margin-top:0.85rem; display:flex; gap:0.6rem;">
+        <button class="btn btn-lavender" onclick="publishMediaAsAdmin()">Publicar en Galería</button>
+      </div>
+    </section>
+
+    <!-- BOTÓN DE SOLICITUD (REQUEST) PARA SUBIR ARTE -->
+    <section class="panel" style="margin-bottom:2.5rem; border-color:var(--border-neon);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+        <div>
+          <h3>¿Quieres publicar tu personaje de HeroForge o ilustración en la galería?</h3>
+          <p style="color:var(--text-muted); font-size:0.88rem;">Envía una solicitud con tu imagen al equipo de Hummun para que sea añadida al archivo oficial.</p>
+        </div>
+        <button class="btn btn-lavender" onclick="toggleArtRequestForm()">Solicitar Publicación de Arte</button>
+      </div>
+
+      <div id="artRequestBox" style="display:none; margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--border-subtle);">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem;">
+          <div>
+            <label>Categoría</label>
+            <select id="reqArtCat">
+              <option value="Personajes / HeroForge">Personajes / HeroForge</option>
+              <option value="Concept Art / Escenarios">Concept Art / Escenarios</option>
+              <option value="Reliquias y Criaturas">Reliquias y Criaturas</option>
+            </select>
+          </div>
+          <div><label>Título de la Obra o Personaje</label><input id="reqArtTitle" placeholder="Ej: Fawn Asterion — HeroForge" /></div>
+          <div><label>Autor / Jugador</label><input id="reqArtAuthor" placeholder="Tu nombre o alias" /></div>
+          <div><label>Seleccionar Imagen (PNG, JPG, WebP)</label><input id="reqArtFile" type="file" accept="image/*" onchange="previewArtRequest(event)" /></div>
+        </div>
+        <label>Descripción o Campaña a la que pertenece</label>
+        <textarea id="reqArtDesc" rows="2" placeholder="Describe brevemente tu personaje o ilustración..."></textarea>
+
+        <div id="reqArtPreviewWrap" style="display:none; margin-top:0.75rem; text-align:center;">
+          <img id="reqArtPreviewImg" src="" alt="Vista previa solicitud" style="max-height:160px; border-radius:8px; border:1px solid var(--blue-neon);" />
+        </div>
+
+        <div style="margin-top:0.9rem; display:flex; gap:0.6rem;">
+          <button class="btn btn-neon-outline" onclick="sendArtRequestToGmail()">Enviar Solicitud por Gmail &rarr;</button>
+          <button class="btn btn-outline" onclick="toggleArtRequestForm()">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 1: PERSONAJES Y HEROFORGE -->
+    <div class="section-heading">
+      <div>
+        <h2>Personajes &amp; HeroForge</h2>
+        <p style="color:var(--text-muted);">Diseños, miniaturas y retratos de los protagonistas de cada mesa.</p>
+      </div>
+    </div>
+    <div id="artPersonajesGrid" class="cards-grid" style="margin-bottom:2.75rem;"></div>
+
+    <!-- SECCIÓN 2: CONCEPT ART -->
+    <div class="section-heading">
+      <div>
+        <h2>Concept Art &amp; Reliquias</h2>
+        <p style="color:var(--text-muted);">Arte conceptual de regiones, santuarios y objetos de Hummun.</p>
+      </div>
+    </div>
+    <div id="artConceptGrid" class="cards-grid"></div>
+  </main>
+
+  <footer class="site-footer">Hummun &bull; Galería de Arte y Multimedia</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data/accounts-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/github-cms.js"></script>
+  <script src="js/data/media-data.js"></script>
+  <script src="js/pages/page-media.js"></script>
+</body>
+</html>

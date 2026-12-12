@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear Ficha — Hummun</title>
+  <link rel="stylesheet" href="Css/style.css" />
+  <link rel="stylesheet" href="Css/components.css" />
+</head>
+<body>
+  <header id="global-header" class="topbar"></header>
+
+  <main class="main-wrap">
+    <div class="section-heading">
+      <div>
+        <h2>Creador de Ficha Roll20 &amp; Envío al DM</h2>
+        <p style="color:var(--text-muted);">Arma tu ficha sin necesidad de iniciar sesión, sube tu retrato de HeroForge y envíalo al Gmail de tu DM.</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+        <a href="https://www.heroforge.com/" target="_blank" class="btn btn-neon-outline">Diseñar en HeroForge &rarr;</a>
+        <a href="Wiki/guias.html" class="btn btn-outline">Ver Guía de Creación</a>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <section class="panel">
+        <h3>Hoja Automática (Sistema Master Unificado v10.9)</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <div><label>Nombre del Personaje</label><input id="charName" placeholder="Ej: Fawn" /></div>
+          <div><label>Raza</label><select id="charRace"></select></div>
+          <div><label>Clase</label><select id="charClass" onchange="updateSubclasses(); updateStatsPreview();"></select></div>
+          <div><label>Subclase</label><select id="charSubclass"></select></div>
+          <div><label>Trasfondo</label><select id="charBg"></select></div>
+          <div><label>Cultura</label><select id="charCulture"></select></div>
+          <div><label>Religión</label><select id="charReligion"></select></div>
+          <div>
+            <label>Subir Imagen / Retrato (PNG, JPG, WebP)</label>
+            <input id="charImageFile" type="file" accept="image/*" onchange="previewCharacterImage(event)" />
+          </div>
+        </div>
+
+        <div id="imagePreviewBox" style="display:none; margin-top:0.85rem; text-align:center; background:var(--bg-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-neon);">
+          <img id="charImagePreview" src="" alt="Vista previa del personaje" style="max-height:170px; border-radius:8px; border:1.5px solid var(--blue-neon);" />
+          <div id="charImageName" style="font-size:0.78rem; color:var(--lavender); margin-top:0.4rem;"></div>
+        </div>
+
+        <div id="statsPreview" class="code-box"></div>
+        <button class="btn btn-outline" onclick="copyRoll20Commands()">Copiar Comandos para Roll20</button>
+      </section>
+
+      <section class="panel">
+        <h3>Seleccionar DM y Enviar Ficha por Gmail</h3>
+        <p style="color:var(--text-muted);">Elige a tu Dungeon Master para vincular automáticamente su correo electrónico y enviarle tus comandos:</p>
+        <label>Dungeon Master de la Campaña</label>
+        <select id="dmSelect" onchange="updateSelectedDmInfo()"></select>
+        <div id="selectedDmInfo" class="code-box" style="color:var(--lavender-bright);"></div>
+
+        <button class="btn btn-lavender" style="width:100%; margin-top:0.65rem;" onclick="sendSheetToDmGmail()">
+          Enviar Ficha al Gmail del DM &rarr;
+        </button>
+
+        <!-- BLOQUE EXCLUSIVO PARA ADMINISTRADORES (OCULTO PARA JUGADORES) -->
+        <div id="adminAddDmBlock" style="display:none;">
+          <hr style="border-color:var(--border-subtle); margin:1.5rem 0;" />
+          <h4 style="font-size:0.95rem; color:var(--blue-neon); font-family:Georgia,serif; text-transform:uppercase; letter-spacing:1px;">
+            Registrar Nuevo DM en la Lista
+          </h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+            <div><label>Nombre DM</label><input id="newDmName" placeholder="Ej: DM Kael" /></div>
+            <div><label>Gmail DM</label><input id="newDmGmail" placeholder="kael@gmail.com" /></div>
+            <div><label>Discord</label><input id="newDmDiscord" placeholder="kael_gm" /></div>
+            <div><label>WhatsApp (código país)</label><input id="newDmWa" placeholder="50688888888" /></div>
+          </div>
+          <button class="btn btn-neon-outline" style="margin-top:0.95rem;" onclick="addNewDmFromForm()">Agregar DM</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">Hummun &bull; Creador de Fichas Roll20</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data/accounts-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/data/dms-data.js"></script>
+  <script src="js/data/roll20-catalog.js"></script>
+  <script src="js/pages/page-personaje.js"></script>
+</body>
+</html>

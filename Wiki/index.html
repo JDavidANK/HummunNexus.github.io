@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiki — Crónicas de Hummun</title>
+  <link rel="stylesheet" href="../Css/style.css" />
+  <link rel="stylesheet" href="../Css/components.css" />
+  <style>
+    /* CABECERA CENTRADA ESTILO REFERENCIA */
+    .wiki-centered-hero {
+      text-align: center;
+      padding: 3rem 1.5rem 2.75rem 1.5rem;
+      border-bottom: 1px solid var(--border-neon);
+      background:
+        radial-gradient(circle at top center, rgba(139, 92, 246, 0.22), transparent 65%),
+        linear-gradient(180deg, rgba(18, 21, 43, 0.85) 0%, rgba(7, 8, 18, 0.95) 100%);
+      margin-bottom: 2.75rem;
+    }
+
+    .wiki-centered-hero h1 {
+      font-family: 'Georgia', serif;
+      font-size: clamp(1.9rem, 3.5vw, 2.7rem);
+      text-transform: uppercase;
+      letter-spacing: 2.4px;
+      color: var(--blue-neon);
+      margin-bottom: 0.4rem;
+    }
+
+    .wiki-centered-hero p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 640px;
+      margin: 0 auto 1.35rem auto;
+    }
+
+    .wiki-search-bar {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    /* BANDAS DE CATEGORÍA CON SEPARACIÓN MARCADA */
+    .wiki-showcase-band {
+      max-width: 1320px;
+      margin: 0 auto 4.25rem auto;
+      padding: 0 2rem;
+      scroll-margin-top: 90px;
+    }
+
+    .wiki-band-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .wiki-band-divider h2 {
+      font-family: 'Georgia', serif;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--lavender-bright);
+      white-space: nowrap;
+    }
+
+    .wiki-band-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue-neon), rgba(139, 92, 246, 0.25), transparent);
+    }
+
+    /* BLOQUES ALTERNADOS CON ESPACIO, BORDE Y SEPARACIÓN CENTRAL */
+    .wiki-split-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 360px;
+      margin-bottom: 2.5rem;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #101326;
+      border: 1px solid rgba(196, 181, 253, 0.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
+      cursor: pointer;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .wiki-split-row:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue-neon);
+      box-shadow: 0 22px 50px rgba(56, 189, 248, 0.16), 0 0 24px rgba(139, 92, 246, 0.22);
+    }
+
+    .wiki-split-row.reverse .wiki-split-media {
+      order: -1;
+      border-left: none;
+      border-right: 1px solid var(--border-neon);
+    }
+
+    @media (max-width: 860px) {
+      .wiki-split-row {
+        grid-template-columns: 1fr;
+      }
+      .wiki-split-row.reverse .wiki-split-media {
+        order: 0;
+        border-right: none;
+      }
+    }
+
+    .wiki-split-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.75rem clamp(1.75rem, 4vw, 3.75rem);
+      background: linear-gradient(180deg, #12152b 0%, #0d1021 100%);
+    }
+
+    .wiki-split-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--lavender);
+      margin-bottom: 0.5rem;
+    }
+
+    .wiki-split-text h3 {
+      font-family: 'Georgia', serif;
+      font-size: 1.55rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--blue-neon);
+      margin-bottom: 0.85rem;
+      line-height: 1.25;
+    }
+
+    .wiki-split-text p {
+      color: #cfd5e6;
+      font-size: 0.94rem;
+      line-height: 1.75;
+      max-width: 520px;
+      margin-bottom: 1.5rem;
+    }
+
+    .wiki-split-media {
+      position: relative;
+      min-height: 280px;
+      overflow: hidden;
+      border-left: 1px solid var(--border-neon);
+      background:
+        radial-gradient(circle at center, rgba(139, 92, 246, 0.36) 0%, rgba(15, 23, 42, 0.96) 78%),
+        linear-gradient(135deg, #2e1065, #1e1b4b);
+      display: grid;
+      place-items: center;
+    }
+
+    .wiki-split-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wiki-split-row:hover .wiki-split-media img {
+      transform: scale(1.06);
+    }
+
+    .wiki-media-placeholder {
+      text-align: center;
+      padding: 2rem;
+      font-family: 'Georgia', serif;
+      font-size: 1.35rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--lavender-bright);
+      text-shadow: 0 0 20px var(--purple-glow);
+    }
+
+    /* NAVEGACIÓN LATERAL CON PUNTITOS Y ABANICO SEMICIRCULAR */
+    .wheel-nav-dock {
+      position: fixed;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 95;
+      display: flex;
+      align-items: center;
+    }
+
+    .wheel-dots-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px 8px;
+      background: rgba(11, 13, 28, 0.92);
+      border: 1px solid var(--border-neon);
+      border-radius: 999px;
+      box-shadow: 0 0 22px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+    }
+
+    .wheel-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--lavender);
+      opacity: 0.45;
+      transition: all 0.25s ease;
+    }
+    .wheel-dot.active, .wheel-dot:hover {
+      background: var(--blue-neon);
+      opacity: 1;
+      transform: scale(1.38);
+      box-shadow: 0 0 10px var(--blue-glow);
+    }
+
+    .wheel-semicircle {
+      position: absolute;
+      left: 28px;
+      width: 245px;
+      height: 360px;
+      border-radius: 0 180px 180px 0;
+      background: radial-gradient(circle at left center, rgba(25, 29, 58, 0.98) 0%, rgba(11, 13, 28, 0.97) 100%);
+      border: 1px solid var(--blue-neon);
+      border-left: none;
+      box-shadow: 12px 0 35px var(--purple-glow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 18px;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-25px) scale(0.92);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wheel-nav-dock:hover .wheel-semicircle {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .wheel-link {
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .wheel-link:hover {
+      color: var(--blue-neon);
+      background: rgba(56, 189, 248, 0.12);
+      transform: translateX(6px);
+    }
+    .wheel-link:nth-child(1), .wheel-link:nth-child(8) { margin-left: 0px; }
+    .wheel-link:nth-child(2), .wheel-link:nth-child(7) { margin-left: 16px; }
+    .wheel-link:nth-child(3), .wheel-link:nth-child(6) { margin-left: 28px; }
+    .wheel-link:nth-child(4), .wheel-link:nth-child(5) { margin-left: 34px; }
+
+    @media (max-width: 768px) {
+      .wheel-nav-dock { display: none; }
+      .wiki-showcase-band { padding: 0 1rem; }
+    }
+
+    .wiki-table-section {
+      max-width: 1320px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+      scroll-margin-top: 90px;
+    }
+  </style>
+</head>
+<body>
+  <header id="global-header" class="topbar"></header>
+
+  <!-- NAVEGACIÓN LATERAL CON PUNTITOS Y SEMICÍRCULO AL PASAR EL MOUSE -->
+  <aside class="wheel-nav-dock" aria-label="Navegación rápida de la Wiki">
+    <div class="wheel-dots-column">
+      <span class="wheel-dot active" data-target="sec-cronicas" title="Crónicas"></span>
+      <span class="wheel-dot" data-target="sec-mundo" title="Mundo"></span>
+      <span class="wheel-dot" data-target="sec-clase" title="Clases"></span>
+      <span class="wheel-dot" data-target="sec-raza" title="Razas"></span>
+      <span class="wheel-dot" data-target="sec-cultura" title="Culturas"></span>
+      <span class="wheel-dot" data-target="sec-religion" title="Religiones"></span>
+      <span class="wheel-dot" data-target="sec-armas" title="Armas 5e"></span>
+      <span class="wheel-dot" data-target="sec-bestiario" title="Bestiario"></span>
+    </div>
+    <div class="wheel-semicircle">
+      <a href="#sec-cronicas" class="wheel-link">Crónicas</a>
+      <a href="#sec-mundo" class="wheel-link">Mundo</a>
+      <a href="#sec-clase" class="wheel-link">Clases</a>
+      <a href="#sec-raza" class="wheel-link">Razas</a>
+      <a href="#sec-cultura" class="wheel-link">Culturas</a>
+      <a href="#sec-religion" class="wheel-link">Religiones</a>
+      <a href="#sec-armas" class="wheel-link">Armas 5e</a>
+      <a href="#sec-bestiario" class="wheel-link">Bestiario</a>
+    </div>
+  </aside>
+
+  <!-- CABECERA CENTRADA -->
+  <section class="wiki-centered-hero">
+    <h1>Enciclopedia de Hummun</h1>
+    <p>Descubre los pilares, reinos, linajes, armamento y criaturas que dan vida a nuestro universo.</p>
+    <div class="wiki-search-bar">
+      <input id="wikiSearchInput" placeholder="Buscar artículo, arma o criatura..." oninput="renderFullWiki()" style="margin-top:0;" />
+    </div>
+  </section>
+
+  <!-- PANEL EXCLUSIVO PARA ADMINS -->
+  <div style="max-width:1320px; margin:0 auto; padding:0 2rem;">
+    <section id="adminWikiEditor" class="panel" style="display:none; margin:0 0 2.5rem 0; border-color:var(--blue-neon);">
+      <h3>Panel de Administración — Añadir Entrada a la Wiki</h3>
+      <div class="cards-grid">
+        <div>
+          <label>Categoría</label>
+          <select id="edCategory">
+            <option value="cronicas">Crónicas de Campaña</option>
+            <option value="mundo">Mundo y Cosmología</option>
+            <option value="clase">Clases y Subclases</option>
+            <option value="raza">Razas y Linajes</option>
+            <option value="cultura">Culturas y Naciones</option>
+            <option value="religion">Religiones y Deidades</option>
+          </select>
+        </div>
+        <div><label>Título</label><input id="edTitle" placeholder="Ej: Reino de Oáxixum" /></div>
+        <div><label>Subtítulo</label><input id="edSubtitle" placeholder="Ej: Región Selvática" /></div>
+        <div><label>Enlace Imagen Portada (Drive)</label><input id="edDrive" placeholder="https://drive.google.com/..." /></div>
+      </div>
+      <label>Contenido Completo</label>
+      <textarea id="edDesc" rows="3" placeholder="Escribe el artículo completo..."></textarea>
+      <button class="btn btn-lavender" style="margin-top:0.85rem;" onclick="addWikiEntryFromAdmin()">Publicar en la Wiki</button>
+    </section>
+  </div>
+
+  <!-- CONTENEDOR DE BLOQUES CON SEPARACIÓN MARCADA -->
+  <main id="wikiSectionsContainer" style="flex:1;"></main>
+
+  <footer class="site-footer">Crónicas de Hummun &bull; Archivo del Saber</footer>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/data/accounts-data.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/github-cms.js"></script>
+  <script src="../js/data/wiki-lore.js"></script>
+  <script src="../js/data/wiki-armas.js"></script>
+  <script src="../js/data/wiki-bestiario.js"></script>
+  <script src="../js/pages/page-wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historia de Hummun — Crónicas de Hummun</title>
+  <link rel="stylesheet" href="../Css/style.css" />
+  <link rel="stylesheet" href="../Css/components.css" />
+</head>
+<body>
+  <header id="global-header" class="site-header"></header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h2>⏳ Historia de Hummun — Línea Temporal</h2>
+        <p>Desplázate verticalmente por las eras de Hummun o busca acontecimientos específicos.</p>
+      </div>
+      <div style="min-width:260px;">
+        <input id="historiaSearch" placeholder="🔍 Filtrar por era, reino o evento..." oninput="renderHistoria()" />
+      </div>
+    </div>
+
+    <div id="timelineList" class="timeline"></div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/data/historia-data.js"></script>
+  <script src="../js/pages/page-historia.js"></script>
+</body>
+</html>
