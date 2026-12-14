@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <a href="${prefix}index.html" class="nav-item ${!inSubfolder && currentFile === "index.html" ? "active" : ""}">Inicio</a>
         <a href="${prefix}campanas.html" class="nav-item ${currentFile === "campanas.html" ? "active" : ""}">Campañas</a>
         <a href="${prefix}personaje.html" class="nav-item ${currentFile === "personaje.html" ? "active" : ""}">Crear Ficha</a>
+        <a href="${prefix}demo-combate-hummun.html" class="nav-item ${currentFile === "demo-combate-hummun.html" ? "active" : ""}">Arena 5e</a>
         <a href="${prefix}Wiki/index.html" class="nav-item ${path.includes("/Wiki/index.html") ? "active" : ""}">Wiki</a>
         <a href="${prefix}media.html" class="nav-item ${currentFile === "media.html" ? "active" : ""}">Media</a>
         <a href="${prefix}dms.html" class="nav-item ${currentFile === "dms.html" ? "active" : ""}">DMs</a>

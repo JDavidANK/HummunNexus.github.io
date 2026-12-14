@@ -229,9 +229,23 @@
     /* ACCESOS RÁPIDOS DEBAJO DEL DESTACADO */
     .quick-portals-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 1.25rem;
       margin: 2.5rem 0;
+    }
+
+    /* BOTÓN DESTACADO DE LA ARENA TÁCTICA */
+    .btn-arena-glow {
+      border: 1px solid #38bdf8;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(139, 92, 246, 0.24));
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+      transition: all 0.25s ease;
+    }
+    .btn-arena-glow:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.32), rgba(139, 92, 246, 0.38));
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.48);
+      transform: translateY(-2px);
     }
   </style>
 </head>
@@ -254,6 +268,7 @@
       <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:1rem;">
         <a href="campanas.html" class="btn btn-neon-outline">Todas las Campañas &rarr;</a>
         <a href="personaje.html" class="btn btn-lavender">Crear Ficha Roll20</a>
+        <a href="demo-combate-hummun.html" class="btn btn-arena-glow">⚔️ Arena Táctica 5e</a>
       </div>
     </section>
 
@@ -296,6 +311,13 @@
         <h3 style="margin-top:0.35rem;">Enciclopedia de Hummun</h3>
         <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.1rem;">Razas, las 14 clases (Astrólogo y Artífice), armas con sistema de filo (PF) y bestiario.</p>
         <a href="Wiki/index.html" class="btn btn-neon-outline" style="width:100%;">Explorar Wiki &rarr;</a>
+      </article>
+
+      <article class="panel" style="border-color: rgba(56, 189, 248, 0.45);">
+        <span style="font-size:0.72rem; color:var(--blue-neon); text-transform:uppercase; letter-spacing:1.4px; font-weight:700;">Simulador &amp; Grimorio</span>
+        <h3 style="margin-top:0.35rem;">Arena Táctica 5e</h3>
+        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.1rem;">Prueba los 360+ hechizos, pociones, multiclase, combate por turnos en metros y jefes colosales.</p>
+        <a href="demo-combate-hummun.html" class="btn btn-arena-glow" style="width:100%;">Entrar a la Arena &rarr;</a>
       </article>
 
       <article class="panel">

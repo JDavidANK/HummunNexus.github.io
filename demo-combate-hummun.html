@@ -1,0 +1,3805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hummun — Arena Táctica VTT &amp; Laboratorio Arcano 5e</title>
+  <link rel="stylesheet" href="Css/style.css" />
+  <link rel="stylesheet" href="Css/components.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-deep: #05070e;
+      --bg-surface: #0c1021;
+      --bg-elevated: #141933;
+      --blue-neon: #38bdf8;
+      --lavender: #a78bfa;
+      --lavender-bright: #c4b5fd;
+      --purple: #8b5cf6;
+      --border-neon: rgba(56, 189, 248, 0.32);
+      --text-main: #eef2ff;
+      --text-muted: #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #05070e;
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    #global-header {
+      width: 100%;
+      z-index: 60;
+      flex-shrink: 0;
+    }
+
+    .vtt-viewport {
+      display: flex;
+      width: 100%;
+      height: calc(100vh - 64px);
+      position: relative;
+      overflow: hidden;
+      background: #04060c;
+    }
+
+    .font-serif-hummun { font-family: Georgia, 'Times New Roman', serif; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .glass-hud {
+      background: rgba(10, 13, 28, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .vtt-tool-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      background: rgba(17, 22, 44, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vtt-tool-btn:hover {
+      border-color: #a78bfa;
+      color: #fff;
+      transform: translateX(2px);
+    }
+    .vtt-tool-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(139, 92, 246, 0.32));
+      border-color: #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .hotbar-slot {
+      background: rgba(12, 16, 33, 0.92);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      transition: all 0.14s ease;
+      cursor: pointer;
+      text-align: left;
+      position: relative;
+    }
+    .hotbar-slot:hover {
+      border-color: #c4b5fd;
+      background: rgba(24, 30, 62, 0.96);
+      transform: translateY(-2px);
+    }
+    .hotbar-slot.selected {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(139, 92, 246, 0.28));
+      border-color: #38bdf8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+    .hotbar-slot.selected.guts-glow {
+      border-color: #f87171;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.4);
+    }
+
+    /* ROLL20 INLINE ROLL BADGES & HOVER TOOLTIP */
+    .r20-roll {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 12.5px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      background: #1e2444;
+      border: 1.5px solid #6366f1;
+      color: #ffffff;
+      cursor: help;
+      user-select: none;
+    }
+    .r20-roll:hover { transform: scale(1.08); }
+    .r20-roll.crit { background: #14532d; border-color: #22c55e; color: #86efac; box-shadow: 0 0 10px rgba(34, 197, 94, 0.35); }
+    .r20-roll.fumble { background: #450a0a; border-color: #ef4444; color: #fca5a5; box-shadow: 0 0 10px rgba(239, 68, 68, 0.35); }
+    .r20-roll.dmg { background: #2e1065; border-color: #a78bfa; color: #f3e8ff; }
+    .r20-roll.heal { background: #064e3b; border-color: #34d399; color: #a7f3d0; }
+
+    #r20Tooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background: #090b16;
+      border: 1.5px solid #fde047;
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-family: 'Consolas', monospace;
+      font-size: 11.5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.38); border-radius: 99px; }
+  </style>
+</head>
+<body class="flex flex-col">
+  <!-- BARRA DE NAVEGACIÓN GLOBAL DE HUMMUN -->
+  <header id="global-header" class="topbar"></header>
+
+  <!-- TOOLTIP FLOTANTE ESTILO ROLL20 -->
+  <div id="r20Tooltip"></div>
+
+  <!-- MESA VTT DE PANTALLA COMPLETA -->
+  <div class="vtt-viewport">
+
+    <!-- ÁREA DEL MAPA TÁCTICO -->
+    <div class="relative flex-1 h-full overflow-hidden" id="canvasWrap">
+      <canvas id="fxCanvas"></canvas>
+
+      <!-- BARRA SUPERIOR FLOTANTE COMPACTA -->
+      <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-20">
+        <div class="flex items-center gap-2 pointer-events-auto flex-wrap">
+          <a href="index.html" class="glass-hud px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#38bdf8] hover:bg-[#38bdf8]/20 transition">
+            &larr; Inicio
+          </a>
+          <div id="heroSummaryStrip" class="glass-hud px-3 py-1.5 rounded-xl flex items-center gap-2.5 text-[11.5px]"></div>
+          <button type="button" onclick="openEntityBuilder('player')"
+            class="glass-hud px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#8b5cf6]/80 to-[#6366f1]/80 text-white hover:brightness-110 transition cursor-pointer">
+            🧙‍♂️ Editar Ficha / Grimorio
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <div class="glass-hud flex items-center gap-1 p-1 rounded-xl">
+            <button type="button" id="btnModeSandbox" onclick="setGameMode('sandbox')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition cursor-pointer bg-[#38bdf8] text-[#070812]">
+              ⚡ Libre
+            </button>
+            <button type="button" id="btnModeTurn" onclick="setGameMode('turn')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition cursor-pointer text-[#94a3b8] hover:text-white">
+              🎲 Turnos 5e
+            </button>
+          </div>
+
+          <div class="glass-hud flex items-center gap-1 p-1 rounded-xl">
+            <button type="button" onclick="adjustZoom(-0.15)" class="w-6 h-6 rounded-lg bg-[#171c38] hover:bg-[#38bdf8]/25 text-white font-bold text-xs cursor-pointer" title="Alejar">−</button>
+            <span id="zoomLevelBadge" class="px-1.5 text-[11px] font-bold text-[#38bdf8] min-w-[40px] text-center">85%</span>
+            <button type="button" onclick="adjustZoom(0.15)" class="w-6 h-6 rounded-lg bg-[#171c38] hover:bg-[#38bdf8]/25 text-white font-bold text-xs cursor-pointer" title="Acercar">+</button>
+            <button type="button" onclick="resetCameraView()" class="px-1.5 h-6 rounded-lg bg-[#171c38] hover:bg-[#a78bfa]/25 text-[10px] font-bold text-[#c4b5fd] cursor-pointer" title="Centrar Vista">🎯</button>
+          </div>
+
+          <button type="button" onclick="toggleRightDrawer()" id="btnToggleDrawer"
+            class="glass-hud px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#c4b5fd] hover:text-white cursor-pointer"
+            title="Mostrar / Ocultar Chat Roll20">
+            💬 Panel
+          </button>
+        </div>
+      </div>
+
+      <!-- TRACKER DE INICIATIVA FLOTANTE (MODO TURNOS 5e) -->
+      <div id="initiativeBar" class="hidden absolute top-14 left-16 right-4 z-20 flex flex-wrap items-center justify-between gap-2 glass-hud px-3 py-1.5 rounded-xl">
+        <div class="flex items-center gap-1.5 flex-wrap" id="initiativeOrderList"></div>
+        <div class="flex items-center gap-2">
+          <span id="turnResourcesBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#171c38] border border-[#38bdf8]/35 text-[#eef2ff]">
+            Mov: 9.0/9.0 m | Acción: ✅ | Adic: ✅
+          </span>
+          <button type="button" id="btnEndTurn" onclick="endPlayerTurn()"
+            class="px-3 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#8b5cf6] to-[#38bdf8] text-[#070812] hover:brightness-110 transition cursor-pointer shadow">
+            Fin Turno &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- BARRA DE HERRAMIENTAS IZQUIERDA ESTILO ROLL20 -->
+      <div class="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-1.5 glass-hud p-1.5 rounded-2xl">
+        <button type="button" id="toolSelect" onclick="setVttTool('select')" class="vtt-tool-btn active" title="Combate / Seleccionar (Clic Izq: Atacar, Clic Der: Mover)">
+          ⚔️
+        </button>
+        <button type="button" id="toolRuler" onclick="setVttTool('ruler')" class="vtt-tool-btn" title="Regla de Medición Láser en Metros (Arrastra en el mapa)">
+          📏
+        </button>
+        <button type="button" id="toolTemplate" onclick="cycleTemplateOverlay()" class="vtt-tool-btn" title="Plantilla Táctica (Cono 18m / Esfera 6m / Línea 30m)">
+          📐
+        </button>
+        <div class="h-px bg-white/10 my-0.5"></div>
+        <button type="button" id="toolSpawnToggle" onclick="toggleSpawnPopover()" class="vtt-tool-btn" title="Desplegar Héroe, Aliados, Monstruos, Dragones o Tarrasque">
+          ➕
+        </button>
+        <button type="button" onclick="generateRandomObstacles()" class="vtt-tool-btn" title="Generar Rocas y Cobertura (+2 CA)">
+          🪨
+        </button>
+        <button type="button" onclick="clearObstacles()" class="vtt-tool-btn" title="Despejar Obstáculos del Mapa">
+          🧹
+        </button>
+        <button type="button" onclick="resetArena()" class="vtt-tool-btn text-red-300" title="Reiniciar Mesa Táctica">
+          ↺
+        </button>
+      </div>
+
+      <!-- POPOVER FLOTANTE DE DESPLIEGUE DE UNIDADES -->
+      <div id="spawnPopover" class="hidden absolute left-16 top-1/2 -translate-y-1/2 z-30 w-72 glass-hud p-3.5 rounded-2xl space-y-2.5 text-xs">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold uppercase tracking-wider text-[#38bdf8] text-[11px]">📍 Desplegar en Arena</span>
+          <button type="button" onclick="togglePlaceMode()" id="btnPlaceMode"
+            class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] cursor-pointer">
+            Aleatoria
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="requestSpawn('player_hero')" class="px-2.5 py-2 rounded-lg font-bold bg-[#38bdf8]/20 border border-[#38bdf8] text-[#38bdf8] hover:bg-[#38bdf8]/35 cursor-pointer text-left">
+            🧙‍♂️ + Tu Héroe
+          </button>
+          <button type="button" onclick="requestSpawn('ally_npc')" class="px-2.5 py-2 rounded-lg font-bold bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/35 cursor-pointer text-left">
+            🛡️ + Aliado NPC
+          </button>
+          <button type="button" onclick="requestSpawn('enemy_npc')" class="col-span-2 px-2.5 py-1.5 rounded-lg font-bold bg-[#8b5cf6]/25 border border-[#a78bfa] text-[#c4b5fd] hover:bg-[#8b5cf6]/40 cursor-pointer text-left">
+            🧙 + Enemigo NPC con Clase
+          </button>
+        </div>
+
+        <div class="space-y-1 pt-1 border-t border-white/10">
+          <label class="text-[10px] text-[#94a3b8] uppercase font-bold">Monstruo con Multiataque</label>
+          <div class="flex gap-1">
+            <select id="monsterArchetypeSelect" class="flex-1 bg-[#141933] border border-[#a78bfa]/40 rounded-lg px-2 py-1.5 text-[11px] font-bold text-white">
+              <option value="orc_brute">🪓 Bruto Orco</option>
+              <option value="shadow_assassin">🗡️ Asesino Sombrío</option>
+              <option value="undead_knight">💀 Caballero No-Muerto</option>
+            </select>
+            <button type="button" onclick="requestSpawn(document.getElementById('monsterArchetypeSelect').value)" class="px-2.5 py-1.5 rounded-lg font-bold bg-indigo-500/30 border border-indigo-400 text-white cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[10px] text-[#94a3b8] uppercase font-bold">Dragón Elemental (Cono 18m)</label>
+          <div class="flex gap-1">
+            <select id="dragonTypeSelect" class="flex-1 bg-[#141933] border border-orange-500/45 rounded-lg px-2 py-1.5 text-[11px] font-bold text-orange-200">
+              <option value="red">🐉 Dragón Rojo (Fuego)</option>
+              <option value="blue">🐉 Dragón Azul (Rayo)</option>
+              <option value="white">🐉 Dragón Blanco (Frío)</option>
+              <option value="green">🐉 Dragón Verde (Veneno)</option>
+              <option value="black">🐉 Dragón Negro (Ácido)</option>
+            </select>
+            <button type="button" onclick="requestSpawn('dragon_' + document.getElementById('dragonTypeSelect').value)" class="px-2.5 py-1.5 rounded-lg font-bold bg-orange-600/35 border border-orange-500 text-orange-200 cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="requestSpawn('tarrasque')"
+          class="w-full py-2 rounded-lg font-extrabold uppercase tracking-wider bg-red-600/30 border border-red-500 text-red-200 hover:bg-red-600/50 cursor-pointer shadow">
+          🦖 + LA TARRASQUE (Colosal)
+        </button>
+      </div>
+
+      <!-- BANNER DE COLOCACIÓN -->
+      <div id="placementBanner" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-[#38bdf8] text-[#070812] text-xs font-extrabold uppercase tracking-wider shadow-xl animate-pulse pointer-events-none">
+        📍 Haz clic en el mapa para desplegar la unidad...
+      </div>
+
+      <!-- HOTBAR FLOTANTE INFERIOR -->
+      <div class="absolute bottom-3 left-16 right-3 z-20 flex flex-col items-center pointer-events-none">
+        <div id="classFeaturesHud" class="flex flex-wrap justify-center gap-1.5 mb-1.5 pointer-events-auto"></div>
+
+        <div class="glass-hud rounded-2xl p-2 w-full max-w-[920px] pointer-events-auto">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 mb-1.5 border-b border-white/10">
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="setActionTab('weapons')" id="tabWeapons" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-[#38bdf8] text-[#070812] cursor-pointer">⚔️ Armas</button>
+              <button type="button" onclick="setActionTab('spells')" id="tabSpells" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-white/5 text-[#94a3b8] hover:text-white cursor-pointer">✨ Grimorio</button>
+              <button type="button" onclick="setActionTab('scrolls')" id="tabScrolls" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-white/5 text-[#94a3b8] hover:text-white cursor-pointer">📜 Pergaminos</button>
+              <button type="button" onclick="setActionTab('potions')" id="tabPotions" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-white/5 text-[#94a3b8] hover:text-white cursor-pointer">🧪 Pociones</button>
+              <button type="button" onclick="setActionTab('maneuvers')" id="tabManeuvers" class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-white/5 text-[#94a3b8] hover:text-white cursor-pointer">⛓️ Maniobras</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="equippedHud" class="text-[11px] font-semibold text-[#eef2ff] hidden md:inline">Activo: Espadón</span>
+              <input id="deckSearchInput" type="text" placeholder="Buscar..." oninput="renderActionDeck()"
+                class="w-24 sm:w-32 px-2 py-0.5 rounded-lg bg-[#05070e] border border-[#38bdf8]/35 text-[11px] text-white focus:outline-none" />
+              <span id="spellSlotsBadge" class="text-[10px] font-bold text-[#c4b5fd] bg-[#171c38] px-2 py-0.5 rounded border border-[#a78bfa]/30">Todo Desbloqueado</span>
+              <button type="button" onclick="toggleHotbarCollapse()" id="btnCollapseHotbar" class="text-[11px] px-1.5 py-0.5 rounded bg-white/10 text-[#94a3b8] hover:text-white cursor-pointer" title="Minimizar/Expandir Barra">▼</button>
+            </div>
+          </div>
+
+          <div id="actionDeckGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5 max-h-24 overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL LATERAL DERECHO ESTILO ROLL20 -->
+    <aside id="rightSidebar" class="w-80 lg:w-96 h-full bg-[#080a16] border-l border-[#38bdf8]/25 flex flex-col shrink-0 z-20">
+      <div class="p-2.5 border-b border-[#38bdf8]/20 bg-[#0b0e1f]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#38bdf8]">🎭 Unidades en Mesa (⚙️ Equipar)</span>
+          <span id="unitCounterBadge" class="text-[10px] text-[#94a3b8] font-semibold">0 activas</span>
+        </div>
+        <div id="rosterCardsList" class="flex gap-1.5 overflow-x-auto custom-scroll pb-1"></div>
+      </div>
+
+      <div class="flex-1 flex flex-col min-h-0 p-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#a78bfa]">🎲 Registro Roll20</span>
+            <span class="block text-[9.5px] text-[#94a3b8]">Pasa el mouse sobre un resultado para ver dados</span>
+          </div>
+          <button type="button" onclick="clearLog()" class="text-[10.5px] px-2 py-0.5 rounded bg-white/5 text-[#94a3b8] hover:text-white cursor-pointer">Limpiar</button>
+        </div>
+        <div id="combatLogBox" class="custom-scroll flex-1 bg-[#050710] border border-[#a78bfa]/25 rounded-xl p-2 text-xs space-y-2 overflow-y-auto"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL EDITOR DE PERSONAJES Y NPCS -->
+  <div id="builderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#0c1021] border border-[#38bdf8]/40 shadow-2xl w-full max-w-6xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 bg-[#080b18] border-b border-[#38bdf8]/35 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-[#a78bfa] font-bold">Editor de Personajes y NPCs con Clase</span>
+            <h2 class="font-serif-hummun text-lg sm:text-xl font-bold text-[#38bdf8]">Configurar Héroe, Aliados y Enemigos</h2>
+          </div>
+          <select id="editingEntitySelect" onchange="switchEditingEntity(this.value)"
+            class="bg-[#171c38] border border-[#38bdf8] rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+          </select>
+        </div>
+        <button type="button" onclick="closeBuilderModal()"
+          class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#38bdf8] to-[#8b5cf6] text-[#070812] cursor-pointer shadow">
+          ✅ Guardar y Volver al Tablero
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 px-5 py-2.5 bg-[#0d1124] border-b border-white/10">
+        <button type="button" onclick="setBuilderTab('stats')" id="bTabStats" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#38bdf8] text-[#070812] cursor-pointer">1. Atributos, Clases y Subclases</button>
+        <button type="button" onclick="setBuilderTab('gear')" id="bTabGear" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#171c38] text-[#94a3b8] hover:text-white cursor-pointer">2. Armas y Armadura</button>
+        <button type="button" onclick="setBuilderTab('spells')" id="bTabSpells" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#171c38] text-[#94a3b8] hover:text-white cursor-pointer">3. Grimorio (Trucos 0–9)</button>
+        <button type="button" onclick="setBuilderTab('scrolls')" id="bTabScrolls" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#171c38] text-[#94a3b8] hover:text-white cursor-pointer">4. Pergaminos Mágicos</button>
+        <button type="button" onclick="setBuilderTab('potions')" id="bTabPotions" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#171c38] text-[#94a3b8] hover:text-white cursor-pointer">5. Pociones (41)</button>
+      </div>
+
+      <div id="builderContent" class="p-5 overflow-y-auto custom-scroll flex-1 space-y-5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Módulos de datos y animaciones VFX de la Arena -->
+  <script src="js/hummun-arena-data.js"></script>
+  <script src="js/hummun-vfx.js"></script>
+
+  <script>
+    const {
+      cleanKey,
+      CLASSES_DB,
+      CLASS_SPELL_ALLOWLIST,
+      ALL_SPELLS,
+      POTIONS_DB,
+      WEAPONS_DB,
+      ARMORS_DB,
+      MANEUVERS_CATALOG
+    } = window.HUMMUN_ARENA_DATA;
+
+    const VFX = window.HummunVFX;
+
+    // =========================================================================
+    // 1. ESCALA MÉTRICA Y DIMENSIONES DEL GRAN TABLERO (45 x 30 CUADROS = 67.5m x 45m)
+    // =========================================================================
+    const GRID_PX = 44;
+    const METERS_PER_CELL = 1.5;
+    const MAP_COLS = 45;
+    const MAP_ROWS = 30;
+    const WORLD_W = MAP_COLS * GRID_PX;
+    const WORLD_H = MAP_ROWS * GRID_PX;
+
+    function pxToMeters(px) { return Number(((px / GRID_PX) * METERS_PER_CELL).toFixed(1)); }
+    function metersToPx(m) { return (m / METERS_PER_CELL) * GRID_PX; }
+    function formatM(m) { return `${Number(m.toFixed(1))} m`; }
+
+    // =========================================================================
+    // 2. VISOR DE DADOS ESTILO ROLL20 CON HOVER TOOLTIP
+    // =========================================================================
+    const r20Tooltip = document.getElementById("r20Tooltip");
+
+    function makeR20Badge(total, breakdownText, variant = "normal") {
+      const safeTip = String(breakdownText).replace(/"/g, "&quot;");
+      return `<span class="r20-roll ${variant}" data-r20tip="${safeTip}">${total}</span>`;
+    }
+
+    document.addEventListener("mouseover", e => {
+      const badge = e.target.closest(".r20-roll");
+      if (!badge) return;
+      r20Tooltip.textContent = badge.getAttribute("data-r20tip");
+      r20Tooltip.style.opacity = "1";
+    });
+
+    document.addEventListener("mousemove", e => {
+      if (r20Tooltip.style.opacity === "1") {
+        r20Tooltip.style.left = Math.min(window.innerWidth - r20Tooltip.offsetWidth - 12, e.clientX + 12) + "px";
+        r20Tooltip.style.top = Math.max(8, e.clientY - 34) + "px";
+      }
+    });
+
+    document.addEventListener("mouseout", e => {
+      if (e.target.closest(".r20-roll")) r20Tooltip.style.opacity = "0";
+    });
+
+    // =========================================================================
+    // 3. CÁLCULOS DE FICHA PARA CUALQUIER ENTIDAD CON CLASE
+    // =========================================================================
+    function getStatMod(score) { return Math.floor((score - 10) / 2); }
+    function fmtMod(m) { return m >= 0 ? `+${m}` : `${m}`; }
+
+    function createClassBuild(opts = {}) {
+      const pClass = opts.primaryClass || "guerrero";
+      const pSub = opts.primarySub || Object.keys(CLASSES_DB[pClass].subclasses)[0];
+      const build = {
+        stats: opts.stats || { str: 16, dex: 14, con: 14, int: 14, wis: 12, cha: 12 },
+        primaryClass: pClass,
+        primarySub: pSub,
+        primaryLvl: opts.primaryLvl || 5,
+        multiClass: opts.multiClass || "none",
+        multiSub: opts.multiSub || "",
+        multiLvl: opts.multiLvl || 2,
+        filterSpellsByClass: true,
+        equippedWeapons: opts.equippedWeapons || ["longsword", "longbow"],
+        armorId: opts.armorId || "chainmail",
+        hasShield: !!opts.hasShield,
+        preparedSpells: opts.preparedSpells || [],
+        scrollsBelt: opts.scrollsBelt || {},
+        potionsBelt: opts.potionsBelt || { p_cur_menor: 2, p_cur_mayor: 1 }
+      };
+      if (!build.preparedSpells.length) {
+        build.preparedSpells = getAllowedSpellsForBuild(build).slice(0, 14).map(s => s.id);
+      }
+      return build;
+    }
+
+    function getAllowedSpellsForBuild(build) {
+      if (!build.filterSpellsByClass) return ALL_SPELLS;
+      const c1 = CLASSES_DB[build.primaryClass];
+      const sub1 = c1?.subclasses?.[build.primarySub];
+      const c2 = build.multiClass !== "none" ? CLASSES_DB[build.multiClass] : null;
+      const sub2 = c2?.subclasses?.[build.multiSub];
+
+      const allowKeywords = [
+        ...(CLASS_SPELL_ALLOWLIST[build.primaryClass] || []),
+        ...(sub1 ? sub1.extraSpells.map(cleanKey) : []),
+        ...(c2 ? (CLASS_SPELL_ALLOWLIST[build.multiClass] || []) : []),
+        ...(sub2 ? sub2.extraSpells.map(cleanKey) : []),
+        "arponarcano"
+      ];
+      return ALL_SPELLS.filter(sp => allowKeywords.some(kw => sp.key.includes(cleanKey(kw)) || cleanKey(kw).includes(sp.key)));
+    }
+
+    function computeBuildStats(build, unitRef = null) {
+      const mLvl = build.multiClass !== "none" ? build.multiLvl : 0;
+      const totalLevel = Math.min(20, Math.max(1, build.primaryLvl + mLvl));
+      const prof = Math.ceil(totalLevel / 4) + 1;
+
+      const effectiveStr = (unitRef && unitRef.giantStrOverride) ? Math.max(unitRef.giantStrOverride, build.stats.str) : build.stats.str;
+      const mods = {
+        str: getStatMod(effectiveStr),
+        dex: getStatMod(build.stats.dex),
+        con: getStatMod(build.stats.con),
+        int: getStatMod(build.stats.int),
+        wis: getStatMod(build.stats.wis),
+        cha: getStatMod(build.stats.cha)
+      };
+
+      const c1 = CLASSES_DB[build.primaryClass];
+      const c2 = build.multiClass !== "none" ? CLASSES_DB[build.multiClass] : null;
+      const spellMods = [mods[c1.spellAbility] || 0];
+      if (c2) spellMods.push(mods[c2.spellAbility] || 0);
+      const spellMod = Math.max(...spellMods, mods.int, mods.wis, mods.cha);
+      const spellDC = 8 + prof + spellMod;
+      const spellAtk = prof + spellMod;
+
+      const armor = ARMORS_DB.find(a => a.id === build.armorId) || ARMORS_DB[0];
+      let ac = armor.baseAC + Math.min(mods.dex, armor.maxDex);
+      if (armor.id === "none" && build.primaryClass === "barbaro") ac = 10 + mods.dex + mods.con;
+      if (build.hasShield) ac += 2;
+      if (unitRef) {
+        if (unitRef.shieldSpellBonus) ac += 5;
+        if (unitRef.hasteActive) ac += 2;
+        if (unitRef.dodging) ac += 2;
+        ac += (unitRef.tempACBonus || 0);
+      }
+
+      const hp1 = (c1.hitDie + mods.con) + Math.max(0, build.primaryLvl - 1) * (Math.floor(c1.hitDie / 2) + 1 + mods.con);
+      const hp2 = c2 ? build.multiLvl * (Math.floor(c2.hitDie / 2) + 1 + mods.con) : 0;
+      const maxHp = Math.max(10, hp1 + hp2);
+
+      const unlockedFeatures = [];
+      c1.features.forEach(f => { if (build.primaryLvl >= f.lvl) unlockedFeatures.push({ ...f, sourceClass: c1.name }); });
+      if (c2 && build.multiLvl > 0) {
+        c2.features.forEach(f => { if (build.multiLvl >= f.lvl && !unlockedFeatures.some(x => x.id === f.id)) unlockedFeatures.push({ ...f, sourceClass: c2.name }); });
+      }
+
+      let attacksPerAction = 1;
+      if ((build.primaryClass === "guerrero" && build.primaryLvl >= 11) || (build.multiClass === "guerrero" && build.multiLvl >= 11)) attacksPerAction = 3;
+      else if (unlockedFeatures.some(f => f.id === "extra_attack")) attacksPerAction = 2;
+
+      const casterLvl =
+        (c1.casterType === "full" ? build.primaryLvl : c1.casterType === "half" ? Math.ceil(build.primaryLvl / 2) : 0) +
+        (c2 ? (c2.casterType === "full" ? build.multiLvl : c2.casterType === "half" ? Math.ceil(build.multiLvl / 2) : 0) : 0);
+      const maxSpellLevel = casterLvl >= 17 ? 9 : casterLvl >= 15 ? 8 : casterLvl >= 13 ? 7 : casterLvl >= 11 ? 6 : casterLvl >= 9 ? 5 : casterLvl >= 7 ? 4 : casterLvl >= 5 ? 3 : casterLvl >= 3 ? 2 : casterLvl >= 1 ? 1 : 0;
+
+      return { mods, prof, ac, maxHp, spellMod, spellDC, spellAtk, athletics: mods.str + prof, unlockedFeatures, attacksPerAction, maxSpellLevel, totalLevel };
+    }
+
+    // =========================================================================
+    // 4. MOTOR VTT DEL TABLERO, CÁMARA, TEXTURA DE PIEDRA Y HERRAMIENTAS
+    // =========================================================================
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    const logBox = document.getElementById("combatLogBox");
+
+    let viewW = 0, viewH = 0;
+    const camera = { x: 0, y: 0, zoom: 0.85 };
+    let isPanning = false, spaceDown = false, panStart = { x: 0, y: 0 };
+    let shakeTime = 0, shakeIntensity = 0;
+
+    let vttTool = "select";
+    let templateOverlay = null;
+    let rulerStart = null;
+    let hotbarCollapsed = false;
+
+    let gameMode = "sandbox", activeActionTab = "weapons", activeBuilderTab = "stats";
+    let selectedAction = { category: "weapons", id: "guts" };
+    let randomPlacement = true, pendingSpawnKey = null;
+    let editingUnitId = "player";
+
+    const mouse = { screenX: 400, screenY: 250, worldX: 400, worldY: 250, inside: false };
+
+    let units = [], turnOrder = [], currentTurnIdx = 0, isAiRunning = false, slotsUsed = 0;
+    let obstacles = [];
+    const particles = [], shockwaves = [], slashArcs = [], runeRings = [], floatingTexts = [], scorchMarks = [];
+    let activeEffect = null;
+
+    // Textura procedural de losas de piedra oscura estilo VTT
+    const stonePatternCanvas = document.createElement("canvas");
+    stonePatternCanvas.width = GRID_PX * 2;
+    stonePatternCanvas.height = GRID_PX * 2;
+    const spCtx = stonePatternCanvas.getContext("2d");
+    spCtx.fillStyle = "#080b16";
+    spCtx.fillRect(0, 0, GRID_PX * 2, GRID_PX * 2);
+    spCtx.fillStyle = "#0b0f1e";
+    spCtx.fillRect(1, 1, GRID_PX - 2, GRID_PX - 2);
+    spCtx.fillRect(GRID_PX + 1, GRID_PX + 1, GRID_PX - 2, GRID_PX - 2);
+    spCtx.fillStyle = "#090d1a";
+    spCtx.fillRect(GRID_PX + 1, 1, GRID_PX - 2, GRID_PX - 2);
+    spCtx.fillRect(1, GRID_PX + 1, GRID_PX - 2, GRID_PX - 2);
+    for (let i = 0; i < 45; i++) {
+      spCtx.fillStyle = i % 2 === 0 ? "rgba(56, 189, 248, 0.025)" : "rgba(0, 0, 0, 0.25)";
+      spCtx.fillRect(Math.random() * GRID_PX * 2, Math.random() * GRID_PX * 2, 2, 2);
+    }
+    const stonePattern = ctx.createPattern(stonePatternCanvas, "repeat");
+
+    function setVttTool(tool) {
+      vttTool = tool;
+      rulerStart = null;
+      document.getElementById("toolSelect").classList.toggle("active", tool === "select");
+      document.getElementById("toolRuler").classList.toggle("active", tool === "ruler");
+      canvas.style.cursor = tool === "ruler" ? "cell" : "crosshair";
+    }
+
+    function cycleTemplateOverlay() {
+      const order = [null, "cone18", "sphere6", "line30"];
+      const next = order[(order.indexOf(templateOverlay) + 1) % order.length];
+      templateOverlay = next;
+      const btn = document.getElementById("toolTemplate");
+      btn.classList.toggle("active", !!templateOverlay);
+      const names = { cone18: "Cono 18 m", sphere6: "Esfera 6 m", line30: "Línea 30 m" };
+      if (next) appendRoll20Card("📐 Plantilla Táctica Activa", `Previsualizando <b>${names[next]}</b> desde tu héroe.`, "#38bdf8");
+    }
+
+    function toggleSpawnPopover() {
+      const pop = document.getElementById("spawnPopover");
+      pop.classList.toggle("hidden");
+      document.getElementById("toolSpawnToggle").classList.toggle("active", !pop.classList.contains("hidden"));
+    }
+
+    function toggleRightDrawer() {
+      const sb = document.getElementById("rightSidebar");
+      sb.classList.toggle("hidden");
+      setTimeout(resizeCanvas, 50);
+    }
+
+    function toggleHotbarCollapse() {
+      hotbarCollapsed = !hotbarCollapsed;
+      document.getElementById("actionDeckGrid").classList.toggle("hidden", hotbarCollapsed);
+      document.getElementById("btnCollapseHotbar").textContent = hotbarCollapsed ? "▲" : "▼";
+    }
+
+    function generateRandomObstacles() {
+      obstacles = [];
+      const count = 9 + Math.floor(Math.random() * 6);
+      const types = ["boulder", "pillar", "ruin_wall"];
+
+      for (let i = 0; i < count; i++) {
+        const type = types[Math.floor(Math.random() * types.length)];
+        const ox = 160 + Math.random() * (WORLD_W - 320);
+        const oy = 140 + Math.random() * (WORLD_H - 280);
+
+        const tooCloseToUnit = units.some(u => Math.hypot(u.x - ox, u.y - oy) < u.radius + 75);
+        const tooCloseToObs = obstacles.some(o => Math.hypot(o.x - ox, o.y - oy) < 115);
+        if (tooCloseToUnit || tooCloseToObs) continue;
+
+        if (type === "boulder") {
+          const r = 24 + Math.floor(Math.random() * 18);
+          const pts = [];
+          for (let s = 0; s < 7; s++) {
+            const ang = (s / 7) * Math.PI * 2;
+            const rad = r * (0.82 + Math.random() * 0.34);
+            pts.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad });
+          }
+          obstacles.push({ id: "obs-" + i, type, label: "Roca", x: ox, y: oy, radius: r, w: r * 2, h: r * 2, pts });
+        } else if (type === "pillar") {
+          const r = 22;
+          obstacles.push({ id: "obs-" + i, type, label: "Pilar Rúnico", x: ox, y: oy, radius: r, w: r * 2, h: r * 2 });
+        } else {
+          const horiz = Math.random() > 0.45;
+          const w = horiz ? (84 + Math.floor(Math.random() * 40)) : 28;
+          const h = horiz ? 28 : (84 + Math.floor(Math.random() * 40));
+          obstacles.push({ id: "obs-" + i, type, label: "Muro Ruinas", x: ox, y: oy, radius: Math.max(w, h) * 0.45, w, h });
+        }
+      }
+      appendRoll20Card("🪨 Terreno Generado", `<b>${obstacles.length}</b> estructuras colocadas (+2 CA Cobertura Media).`, "#fbbf24");
+    }
+
+    function clearObstacles() {
+      obstacles = [];
+      scorchMarks.length = 0;
+      appendRoll20Card("🧹 Terreno Despejado", "Se retiraron obstáculos y marcas del suelo.", "#94a3b8");
+    }
+
+    function pointHitsObstacle(px, py, pad = 12) {
+      return obstacles.find(o => {
+        if (o.type === "ruin_wall") {
+          return Math.abs(px - o.x) <= (o.w / 2 + pad) && Math.abs(py - o.y) <= (o.h / 2 + pad);
+        }
+        return Math.hypot(px - o.x, py - o.y) <= (o.radius + pad);
+      }) || null;
+    }
+
+    function lineHasCover(x1, y1, x2, y2) {
+      const steps = 18;
+      for (let i = 2; i < steps - 1; i++) {
+        const t = i / steps;
+        const sx = x1 + (x2 - x1) * t;
+        const sy = y1 + (y2 - y1) * t;
+        if (pointHitsObstacle(sx, sy, 4)) return true;
+      }
+      return false;
+    }
+
+    function adjustZoom(delta, centerScreenX = viewW / 2, centerScreenY = viewH / 2) {
+      const oldZoom = camera.zoom;
+      const newZoom = Math.min(2.2, Math.max(0.45, Number((oldZoom + delta).toFixed(2))));
+      if (newZoom === oldZoom) return;
+
+      const worldBefore = screenToWorld(centerScreenX, centerScreenY);
+      camera.zoom = newZoom;
+      camera.x = centerScreenX - worldBefore.x * newZoom;
+      camera.y = centerScreenY - worldBefore.y * newZoom;
+      clampCamera();
+      document.getElementById("zoomLevelBadge").textContent = `${Math.round(camera.zoom * 100)}%`;
+    }
+
+    function clampCamera() {
+      const minX = viewW - WORLD_W * camera.zoom;
+      const minY = viewH - WORLD_H * camera.zoom;
+      camera.x = minX >= 0 ? minX / 2 : Math.min(60, Math.max(minX - 60, camera.x));
+      camera.y = minY >= 0 ? minY / 2 : Math.min(60, Math.max(minY - 60, camera.y));
+    }
+
+    function resetCameraView() {
+      const p = getPlayer();
+      camera.zoom = 0.85;
+      if (p) {
+        camera.x = viewW * 0.35 - p.x * camera.zoom;
+        camera.y = viewH * 0.48 - p.y * camera.zoom;
+      } else {
+        camera.x = 30; camera.y = 30;
+      }
+      clampCamera();
+      document.getElementById("zoomLevelBadge").textContent = `${Math.round(camera.zoom * 100)}%`;
+    }
+
+    function rollD20() { return Math.floor(Math.random() * 20) + 1; }
+    function rollDice(count, sides) {
+      const rolls = [];
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        const v = Math.floor(Math.random() * sides) + 1;
+        rolls.push(v); total += v;
+      }
+      return { total, rolls };
+    }
+
+    function appendRoll20Card(header, bodyHtml, borderColor = "#6366f1") {
+      const div = document.createElement("div");
+      div.style.borderLeft = `3px solid ${borderColor}`;
+      div.className = "bg-[#0d1022] border border-white/10 rounded-lg p-2 shadow-sm";
+      div.innerHTML = `
+        <div class="text-[10.5px] font-bold text-[#c4b5fd] mb-0.5">${header}</div>
+        <div class="text-[11.5px] text-[#e2e8f0] leading-snug">${bodyHtml}</div>
+      `;
+      logBox.prepend(div);
+    }
+
+    function clearLog() { logBox.innerHTML = ""; }
+    function addFloatingText(x, y, text, color) { floatingTexts.push({ x, y, text, color, alpha: 1, vy: -1.1 }); }
+
+    function spawnParticles(x, y, count, palette, speedMin, speedMax, sizeMin, sizeMax, life) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = speedMin + Math.random() * (speedMax - speedMin);
+        particles.push({
+          x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          size: sizeMin + Math.random() * (sizeMax - sizeMin),
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life, maxLife: life
+        });
+      }
+    }
+
+    function getPlayer() { return units.find(u => u.id === "player"); }
+
+    function createUnit(opts) {
+      const gridTiles = opts.gridTiles || 1;
+      const radius = (gridTiles * GRID_PX) * 0.46;
+      const u = {
+        id: opts.id, name: opts.name, team: opts.team, x: opts.x, y: opts.y,
+        moveTarget: null, moveSpeedPx: opts.moveSpeedPx || 7.5, stepTimer: 0,
+        gridTiles, radius,
+        hp: opts.hp, maxHp: opts.hp, tempHp: 0, ac: opts.ac,
+        speedM: opts.speedM || 9.0, movedM: 0,
+        mods: opts.mods || { str: 2, dex: 2, con: 2, int: 0, wis: 0, cha: 0 },
+        athMod: opts.athMod || 2,
+        facingAngle: opts.team === "enemy" ? Math.PI : 0,
+        swingProgress: 0, hitFlash: 0, initiative: 0,
+        actionUsed: false, bonusUsed: false, attacksLeft: 1,
+        conditions: [], resistances: [], grappledBy: null, grapplingTarget: null,
+        build: opts.build || null,
+        monsterType: opts.monsterType || null,
+        dragonElement: opts.dragonElement || null,
+        breathReady: true,
+        legendaryRes: opts.legendaryRes || 0,
+        reflectiveCarapace: !!opts.reflectiveCarapace,
+        raging: false, reckless: false, smiteReady: false, huntersMark: false, hexActive: false,
+        quickened: false, empowered: false, inspired: false,
+        shieldSpellBonus: false, dodging: false, hasteActive: false, enlarged: false,
+        invisible: false, poisonCoat: false, invuln: false, sharpness: false,
+        trueSightBonus: 0, tempACBonus: 0, giantStrOverride: 0, surgeUsed: false
+      };
+      if (u.build) syncUnitFromBuild(u, true);
+      return u;
+    }
+
+    function syncUnitFromBuild(u, isInitial = false) {
+      if (!u || !u.build) return;
+      const comp = computeBuildStats(u.build, u);
+      const prevMax = u.maxHp || comp.maxHp;
+      u.maxHp = comp.maxHp;
+      if (isInitial) {
+        u.hp = comp.maxHp;
+      } else if (u.hp > 0) {
+        u.hp = Math.min(comp.maxHp, u.hp + Math.max(0, comp.maxHp - prevMax));
+      }
+      u.ac = comp.ac;
+      u.mods = comp.mods;
+      u.athMod = comp.athletics;
+    }
+
+    // =========================================================================
+    // 5. DESPLIEGUE DE ALIADOS, ENEMIGOS NPC, DRAGONES Y TARRASQUE
+    // =========================================================================
+    let savedHeroName = "Héroe Hummun";
+    let savedHeroBuild = createClassBuild({
+      primaryClass: "guerrero", primarySub: "caballero_arcano", primaryLvl: 5,
+      multiClass: "astrologo", multiSub: "diurna", multiLvl: 3,
+      stats: { str: 16, dex: 14, con: 14, int: 16, wis: 12, cha: 12 },
+      equippedWeapons: ["guts", "longsword", "longbow"], armorId: "chainmail", hasShield: false,
+      potionsBelt: { p_cur_menor: 2, p_cur_mayor: 1, p_res_fuego: 1, p_str_piedra: 1, p_velocidad: 1, p_filo: 1 }
+    });
+
+    function togglePlaceMode() {
+      randomPlacement = !randomPlacement;
+      const btn = document.getElementById("btnPlaceMode");
+      if (randomPlacement) {
+        pendingSpawnKey = null;
+        document.getElementById("placementBanner").classList.add("hidden");
+        btn.textContent = "Aleatoria";
+      } else {
+        btn.textContent = "Clic Mapa";
+      }
+    }
+
+    function requestSpawn(spawnKey) {
+      if (randomPlacement) {
+        const isAlly = spawnKey === "player_hero" || spawnKey.startsWith("ally");
+        const rx = isAlly ? (240 + Math.random() * 340) : (640 + Math.random() * 820);
+        const ry = 220 + Math.random() * (WORLD_H - 440);
+        executeSpawnAt(spawnKey, rx, ry);
+      } else {
+        pendingSpawnKey = spawnKey;
+        document.getElementById("spawnPopover").classList.add("hidden");
+        document.getElementById("toolSpawnToggle").classList.remove("active");
+        document.getElementById("placementBanner").classList.remove("hidden");
+      }
+    }
+
+    function executeSpawnAt(spawnKey, wx, wy) {
+      const cx = Math.min(WORLD_W - 110, Math.max(110, wx));
+      const cy = Math.min(WORLD_H - 110, Math.max(110, wy));
+      let created = null;
+
+      if (spawnKey === "player_hero") {
+        const existing = getPlayer();
+        if (existing) {
+          existing.x = cx; existing.y = cy;
+          syncUnitFromBuild(existing);
+          existing.hp = existing.maxHp;
+          shockwaves.push({ x: cx, y: cy, r: 10, maxR: 60, color: "#38bdf8", alpha: 1, lineWidth: 4 });
+          refreshAllUI();
+          appendRoll20Card("🧙‍♂️ Héroe Reubicado", `<b>${existing.name}</b> desplegado en (${pxToMeters(cx)} m, ${pxToMeters(cy)} m).`, "#38bdf8");
+          return;
+        }
+        const heroStats = computeBuildStats(savedHeroBuild);
+        created = createUnit({ id: "player", name: savedHeroName, team: "player", x: cx, y: cy, hp: heroStats.maxHp, ac: heroStats.ac, build: savedHeroBuild });
+      } else if (spawnKey === "ally_npc") {
+        const presets = [
+          { name: "Lyra (Clériga)", cls: "clerigo", sub: "vida", stats: { str: 10, dex: 14, con: 14, int: 12, wis: 17, cha: 13 }, wpn: ["mace"], arm: "chainmail", shd: true },
+          { name: "Kael (Explorador)", cls: "explorador", sub: "cazador", stats: { str: 12, dex: 17, con: 14, int: 11, wis: 15, cha: 10 }, wpn: ["longbow", "dagger"], arm: "studded", shd: false },
+          { name: "Sora (Astróloga)", cls: "astrologo", sub: "diurna", stats: { str: 8, dex: 14, con: 14, int: 18, wis: 13, cha: 12 }, wpn: ["quarterstaff"], arm: "none", shd: false },
+          { name: "Bram (Paladín)", cls: "paladin", sub: "venganza", stats: { str: 17, dex: 10, con: 15, int: 10, wis: 12, cha: 16 }, wpn: ["greatsword", "longsword"], arm: "plate", shd: false }
+        ];
+        const p = presets[units.filter(u => u.team === "ally").length % presets.length];
+        const build = createClassBuild({ primaryClass: p.cls, primarySub: p.sub, primaryLvl: 6, stats: p.stats, equippedWeapons: p.wpn, armorId: p.arm, hasShield: p.shd });
+        const bStats = computeBuildStats(build);
+        created = createUnit({ id: "ally-" + Date.now(), name: p.name, team: "ally", x: cx, y: cy, hp: bStats.maxHp, ac: bStats.ac, build });
+      } else if (spawnKey === "enemy_npc") {
+        const presets = [
+          { name: "Malakor (Brujo Infernal)", cls: "brujo", sub: "infernal", stats: { str: 10, dex: 14, con: 14, int: 12, wis: 12, cha: 18 }, wpn: ["quarterstaff"], arm: "studded", shd: false },
+          { name: "Varek (Bárbaro Berserker)", cls: "barbaro", sub: "berserker", stats: { str: 18, dex: 14, con: 16, int: 8, wis: 10, cha: 10 }, wpn: ["guts", "halberd"], arm: "none", shd: false },
+          { name: "Zelena (Maga Evocadora)", cls: "mago", sub: "evocacion", stats: { str: 8, dex: 14, con: 14, int: 18, wis: 12, cha: 11 }, wpn: ["dagger"], arm: "none", shd: false }
+        ];
+        const p = presets[units.filter(u => u.team === "enemy" && u.build).length % presets.length];
+        const build = createClassBuild({ primaryClass: p.cls, primarySub: p.sub, primaryLvl: 7, stats: p.stats, equippedWeapons: p.wpn, armorId: p.arm, hasShield: p.shd });
+        const bStats = computeBuildStats(build);
+        created = createUnit({ id: "enpc-" + Date.now(), name: p.name, team: "enemy", x: cx, y: cy, hp: bStats.maxHp, ac: bStats.ac, build });
+      } else if (spawnKey === "orc_brute") {
+        created = createUnit({
+          id: "mon-" + Date.now(), name: "🪓 Bruto Orco", team: "enemy", x: cx, y: cy,
+          hp: 68, ac: 15, mods: { str: 4, dex: 1, con: 3, int: -1, wis: 0, cha: 0 }, athMod: 6, monsterType: "orc_brute"
+        });
+      } else if (spawnKey === "shadow_assassin") {
+        created = createUnit({
+          id: "mon-" + Date.now(), name: "🗡️ Asesino Sombrío", team: "enemy", x: cx, y: cy, speedM: 12.0,
+          hp: 58, ac: 16, mods: { str: 1, dex: 4, con: 2, int: 2, wis: 1, cha: 1 }, athMod: 2, monsterType: "shadow_assassin"
+        });
+      } else if (spawnKey === "undead_knight") {
+        created = createUnit({
+          id: "mon-" + Date.now(), name: "💀 Caballero No-Muerto", team: "enemy", x: cx, y: cy,
+          hp: 84, ac: 18, mods: { str: 4, dex: 1, con: 3, int: 1, wis: 2, cha: 3 }, athMod: 7, monsterType: "undead_knight"
+        });
+      } else if (spawnKey.startsWith("dragon_")) {
+        const elKey = spawnKey.replace("dragon_", "");
+        const dragons = {
+          red: { name: "🐉 Dragón Rojo Adulto", el: "fuego", color: "#f97316", hp: 256, ac: 19, save: "dex" },
+          blue: { name: "🐉 Dragón Azul Adulto", el: "relámpago", color: "#38bdf8", hp: 225, ac: 19, save: "dex" },
+          white: { name: "🐉 Dragón Blanco Adulto", el: "frío", color: "#67e8f9", hp: 200, ac: 18, save: "con" },
+          green: { name: "🐉 Dragón Verde Adulto", el: "veneno", color: "#4ade80", hp: 207, ac: 19, save: "con" },
+          black: { name: "🐉 Dragón Negro Adulto", el: "ácido", color: "#a3e635", hp: 195, ac: 19, save: "dex" }
+        };
+        const d = dragons[elKey] || dragons.red;
+        created = createUnit({
+          id: "dragon-" + Date.now(), name: d.name, team: "enemy", x: cx, y: cy, gridTiles: 3, speedM: 12.0,
+          hp: d.hp, ac: d.ac, mods: { str: 7, dex: 2, con: 6, int: 3, wis: 3, cha: 5 }, athMod: 12,
+          monsterType: "dragon", dragonElement: { type: d.el, color: d.color, saveAttr: d.save }, legendaryRes: 3
+        });
+      } else if (spawnKey === "tarrasque") {
+        created = createUnit({
+          id: "tarrasque-" + Date.now(), name: "🦖 LA TARRASQUE", team: "enemy", x: cx, y: cy, gridTiles: 4, speedM: 12.0,
+          hp: 676, ac: 25, mods: { str: 10, dex: 0, con: 10, int: -4, wis: 0, cha: 0 }, athMod: 19,
+          monsterType: "tarrasque", legendaryRes: 3, reflectiveCarapace: true
+        });
+      }
+
+      if (created) {
+        created.initiative = rollD20() + created.mods.dex;
+        units.push(created);
+        shockwaves.push({ x: cx, y: cy, r: 10, maxR: created.radius + 35, color: created.team === "player" ? "#38bdf8" : created.team === "ally" ? "#34d399" : "#a78bfa", alpha: 1, lineWidth: 4 });
+        refreshAllUI();
+        if (gameMode === "turn") rebuildInitiativeOrder();
+        appendRoll20Card(`📍 Unidad Desplegada`, `<b>${created.name}</b> entra al tablero (CA ${created.ac}, ${created.hp} PG).`, created.team === "player" ? "#38bdf8" : created.team === "ally" ? "#34d399" : "#a78bfa");
+      }
+    }
+
+    function resetArena() {
+      activeEffect = null;
+      isAiRunning = false;
+      slotsUsed = 0;
+      units = [];
+      turnOrder = [];
+      currentTurnIdx = 0;
+      scorchMarks.length = 0;
+      VFX.clear();
+      generateRandomObstacles();
+
+      camera.zoom = 0.85;
+      camera.x = 30;
+      camera.y = 30;
+      clampCamera();
+      document.getElementById("zoomLevelBadge").textContent = `${Math.round(camera.zoom * 100)}%`;
+
+      refreshAllUI();
+      if (gameMode === "turn") renderInitiativeBar();
+      appendRoll20Card("🗺️ Mesa VTT Lista (67.5 m × 45 m)", "En <b>Modo Libre</b> tienes todas las armas, hechizos, pergaminos y pociones desbloqueados. Abre <b>➕</b> a la izquierda para desplegar unidades.", "#38bdf8");
+    }
+
+    // =========================================================================
+    // 6. TURNOS Y MOTOR DE IA INTELIGENTE
+    // =========================================================================
+    function setGameMode(mode) {
+      gameMode = mode;
+      const btnFree = document.getElementById("btnModeSandbox");
+      const btnTurn = document.getElementById("btnModeTurn");
+      const initBar = document.getElementById("initiativeBar");
+      const slotsBadge = document.getElementById("spellSlotsBadge");
+
+      if (mode === "sandbox") {
+        btnFree.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition cursor-pointer bg-[#38bdf8] text-[#070812]";
+        btnTurn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition cursor-pointer text-[#94a3b8] hover:text-white";
+        initBar.classList.add("hidden");
+        slotsBadge.textContent = "Todo Desbloqueado";
+        units.forEach(u => { u.movedM = 0; u.actionUsed = false; u.bonusUsed = false; });
+        renderActionDeck();
+      } else {
+        btnTurn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition cursor-pointer bg-[#8b5cf6] text-white";
+        btnFree.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase transition cursor-pointer text-[#94a3b8] hover:text-white";
+        initBar.classList.remove("hidden");
+        startTurnBasedCombat();
+        renderActionDeck();
+      }
+    }
+
+    function startTurnBasedCombat() {
+      if (!units.filter(u => u.hp > 0).length) {
+        appendRoll20Card("⚠️ Tablero Vacío", "Despliega al menos a <b>+ Tu Héroe</b> y un enemigo desde el botón <b>➕</b>.", "#f59e0b");
+        setGameMode("sandbox");
+        return;
+      }
+      slotsUsed = 0;
+      units.forEach(u => {
+        if (u.hp > 0) u.initiative = rollD20() + u.mods.dex;
+        u.movedM = 0; u.actionUsed = false; u.bonusUsed = false;
+      });
+      rebuildInitiativeOrder();
+      currentTurnIdx = 0;
+      beginCurrentTurn();
+    }
+
+    function rebuildInitiativeOrder() {
+      turnOrder = units.filter(u => u.hp > 0).sort((a, b) => b.initiative - a.initiative);
+      renderInitiativeBar();
+    }
+
+    function renderInitiativeBar() {
+      const list = document.getElementById("initiativeOrderList");
+      if (!list) return;
+      list.innerHTML = turnOrder.map((u, idx) => {
+        const active = idx === currentTurnIdx;
+        const c = u.team === "player" ? "text-[#38bdf8]" : (u.team === "ally" ? "text-[#6ee7b7]" : "text-[#f87171]");
+        return `
+          <div class="px-2 py-0.5 rounded-lg text-[10.5px] flex items-center gap-1 border ${active ? "bg-[#1e2448] border-[#38bdf8] shadow" : "bg-[#101326] border-white/10 opacity-70"}">
+            <span class="font-bold text-[#a78bfa]">${u.initiative}</span>
+            <span class="font-bold ${c} truncate max-w-[100px]">${u.name}</span>
+          </div>
+        `;
+      }).join("");
+
+      const player = getPlayer();
+      if (player && player.build) {
+        const comp = computeBuildStats(player.build, player);
+        const remM = Math.max(0, player.speedM - player.movedM);
+        document.getElementById("turnResourcesBadge").innerHTML =
+          `Mov: <b class="text-[#38bdf8]">${formatM(remM)}/${formatM(player.speedM)}</b> | Acc: <b>${player.actionUsed ? "❌" : `✅ (${player.attacksLeft})`}</b> | Adic: <b>${player.bonusUsed ? "❌" : "✅"}</b>`;
+        const maxSlots = Math.max(2, comp.maxSpellLevel * 2);
+        document.getElementById("spellSlotsBadge").textContent = `Ranuras: ${Math.max(0, maxSlots - slotsUsed)}/${maxSlots}`;
+      }
+    }
+
+    function beginCurrentTurn() {
+      if (gameMode !== "turn") return;
+      rebuildInitiativeOrder();
+      if (!turnOrder.length) return;
+      if (currentTurnIdx >= turnOrder.length) currentTurnIdx = 0;
+      const u = turnOrder[currentTurnIdx];
+      u.movedM = 0; u.actionUsed = false; u.bonusUsed = false; u.shieldSpellBonus = false; u.dodging = false;
+      if (u.build) {
+        syncUnitFromBuild(u);
+        u.attacksLeft = computeBuildStats(u.build, u).attacksPerAction;
+      }
+      renderInitiativeBar();
+
+      const btnEnd = document.getElementById("btnEndTurn");
+      if (u.team === "player") {
+        isAiRunning = false;
+        btnEnd.disabled = false; btnEnd.classList.remove("opacity-40");
+      } else {
+        isAiRunning = true;
+        btnEnd.disabled = true; btnEnd.classList.add("opacity-40");
+        setTimeout(() => runSmartAiTurn(u), 550);
+      }
+    }
+
+    function endPlayerTurn() {
+      if (gameMode !== "turn" || isAiRunning) return;
+      currentTurnIdx = (currentTurnIdx + 1) % turnOrder.length;
+      beginCurrentTurn();
+    }
+
+    function advanceAiTurn() {
+      if (gameMode !== "turn") return;
+      rebuildInitiativeOrder();
+      currentTurnIdx = (currentTurnIdx + 1) % turnOrder.length;
+      beginCurrentTurn();
+    }
+
+    function pickTacticalDestination(unit, targetX, targetY, desiredRangeM) {
+      const ang = Math.atan2(targetY - unit.y, targetX - unit.x);
+      const totalDistPx = Math.hypot(targetX - unit.x, targetY - unit.y);
+      const maxStepPx = metersToPx(unit.speedM);
+      const neededPx = Math.max(0, totalDistPx - metersToPx(desiredRangeM));
+      const travelPx = Math.min(maxStepPx, neededPx);
+
+      const angleOffsets = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05];
+      for (const offset of angleOffsets) {
+        const testAng = ang + offset;
+        const candX = Math.min(WORLD_W - 65, Math.max(65, unit.x + Math.cos(testAng) * travelPx));
+        const candY = Math.min(WORLD_H - 65, Math.max(65, unit.y + Math.sin(testAng) * travelPx));
+        if (!pointHitsObstacle(candX, candY, unit.radius * 0.7)) {
+          return { x: candX, y: candY };
+        }
+      }
+      return {
+        x: Math.min(WORLD_W - 65, Math.max(65, unit.x + Math.cos(ang) * travelPx)),
+        y: Math.min(WORLD_H - 65, Math.max(65, unit.y + Math.sin(ang) * travelPx))
+      };
+    }
+
+    function orderUnitMove(unit, destX, destY, onArrival) {
+      const dist = Math.hypot(destX - unit.x, destY - unit.y);
+      if (dist < 6) {
+        if (onArrival) onArrival();
+        return;
+      }
+      unit.facingAngle = Math.atan2(destY - unit.y, destX - unit.x);
+      unit.moveTarget = { x: destX, y: destY, onDone: onArrival || null };
+      shockwaves.push({
+        x: destX, y: destY, r: 4, maxR: 26,
+        color: unit.team === "ally" ? "#34d399" : (unit.dragonElement ? unit.dragonElement.color : "#f87171"),
+        alpha: 0.9, lineWidth: 2
+      });
+    }
+
+    function runSmartAiTurn(unit) {
+      if (gameMode !== "turn" || unit.hp <= 0) { advanceAiTurn(); return; }
+      if (unit.conditions.includes("paralyzed")) {
+        appendRoll20Card(`⚡ Turno de ${unit.name}`, "Está <b>Paralizado</b> y pierde su acción.", "#a78bfa");
+        setTimeout(advanceAiTurn, 600);
+        return;
+      }
+
+      const isAllySide = unit.team === "ally";
+      const friends = units.filter(u => (isAllySide ? (u.team === "player" || u.team === "ally") : u.team === "enemy") && u.hp > 0);
+      const foes = units.filter(u => (isAllySide ? u.team === "enemy" : (u.team === "player" || u.team === "ally")) && u.hp > 0);
+      if (!foes.length) { setTimeout(advanceAiTurn, 500); return; }
+
+      if (unit.build) {
+        const comp = computeBuildStats(unit.build, unit);
+        const clsObj = CLASSES_DB[unit.build.primaryClass];
+        const aiStyle = clsObj ? clsObj.aiStyle : "melee";
+        const nearestFoe = foes.sort((a, b) => Math.hypot(a.x - unit.x, a.y - unit.y) - Math.hypot(b.x - unit.x, b.y - unit.y))[0];
+        let distM = pxToMeters(Math.hypot(nearestFoe.x - unit.x, nearestFoe.y - unit.y) - unit.radius - nearestFoe.radius);
+
+        const hasFeat = id => comp.unlockedFeatures.some(f => f.id === id);
+        let usedFeatureLogs = [];
+
+        if (hasFeat("second_wind") && unit.hp < unit.maxHp * 0.55 && !unit.bonusUsed) {
+          const sw = rollDice(1, 10).total + unit.build.primaryLvl;
+          unit.hp = Math.min(unit.maxHp, unit.hp + sw);
+          unit.bonusUsed = true;
+          usedFeatureLogs.push(`💚 Tomar Aliento (+${sw} PG)`);
+        }
+        if (hasFeat("rage") && !unit.raging && !unit.bonusUsed) {
+          unit.raging = true; unit.bonusUsed = true; usedFeatureLogs.push(`🔥 Furia`);
+        }
+        if (hasFeat("hunters_mark") && !unit.huntersMark && !unit.bonusUsed) {
+          unit.huntersMark = true; unit.bonusUsed = true; usedFeatureLogs.push(`🎯 Marca del Cazador`);
+        }
+        if (hasFeat("hex") && !unit.hexActive && !unit.bonusUsed) {
+          unit.hexActive = true; unit.bonusUsed = true; usedFeatureLogs.push(`🧹 Maleficio`);
+        }
+        if (hasFeat("reckless") && !unit.reckless && aiStyle === "melee") {
+          unit.reckless = true; usedFeatureLogs.push(`⚔️ Temerario`);
+        }
+
+        if (aiStyle === "support") {
+          const wounded = friends.find(f => f.hp < f.maxHp * 0.72);
+          if (wounded) {
+            const healDistM = pxToMeters(Math.hypot(wounded.x - unit.x, wounded.y - unit.y) - unit.radius - wounded.radius);
+            const executeHeal = () => {
+              unit.facingAngle = Math.atan2(wounded.y - unit.y, wounded.x - unit.x);
+              const hRes = rollDice(2, 8);
+              const heal = hRes.total + comp.spellMod + (hasFeat("disciple_life") ? 3 : 0);
+              wounded.hp = Math.min(wounded.maxHp, wounded.hp + heal);
+              runeRings.push({ x: unit.x, y: unit.y, radius: 28, rotation: 0, alpha: 1, color: "#34d399" });
+              runeRings.push({ x: wounded.x, y: wounded.y, radius: 34, rotation: 0, alpha: 1, color: "#34d399" });
+              VFX.spawn("solar_pillar", wounded.x, wounded.y, 32, "#34d399");
+              addFloatingText(wounded.x, wounded.y - wounded.radius - 14, `+${heal} PG`, "#34d399");
+              shockwaves.push({ x: wounded.x, y: wounded.y, r: 8, maxR: 50, color: "#34d399", alpha: 1, lineWidth: 3 });
+              spawnParticles(wounded.x, wounded.y, 24, ["#34d399", "#fde047", "#ffffff"], 1, 4.5, 2, 5, 24);
+              const badge = makeR20Badge(heal, `Rolling 2d8 + ${comp.spellMod} = (${hRes.rolls.join("+")}) + ${comp.spellMod} = ${heal}`, "heal");
+              appendRoll20Card(`💚 ${unit.name} — Curación`, `Sana a <b>${wounded.name}</b> por ${badge} PG.`, "#34d399");
+              refreshAllUI();
+              setTimeout(advanceAiTurn, 700);
+            };
+            if (healDistM > 9 && !unit.conditions.includes("restrained") && !unit.grappledBy) {
+              const dest = pickTacticalDestination(unit, wounded.x, wounded.y, 6);
+              orderUnitMove(unit, dest.x, dest.y, executeHeal);
+            } else {
+              executeHeal();
+            }
+            return;
+          }
+        }
+
+        if (aiStyle === "caster") {
+          const prepSpells = ALL_SPELLS.filter(s => unit.build.preparedSpells.includes(s.id) && s.diceCount > 0);
+          const chosenSpell = prepSpells[Math.floor(Math.random() * prepSpells.length)] || ALL_SPELLS.find(s => s.key.includes("voltio"));
+          if (chosenSpell) {
+            const castSpellNow = () => {
+              unit.facingAngle = Math.atan2(nearestFoe.y - unit.y, nearestFoe.x - unit.x);
+              const atkD20 = rollD20();
+              const atkTot = atkD20 + comp.spellAtk;
+              const hit = atkD20 === 20 || (atkD20 !== 1 && atkTot >= nearestFoe.ac);
+              const atkBadge = makeR20Badge(atkTot, `Rolling 1d20 + ${comp.spellAtk} = (${atkD20}) + ${comp.spellAtk} = ${atkTot}`, atkD20 === 20 ? "crit" : atkD20 === 1 ? "fumble" : "normal");
+              const featBanner = usedFeatureLogs.length ? `<div class="text-[10.5px] text-[#fde047] mb-1">${usedFeatureLogs.join(" • ")}</div>` : "";
+
+              runeRings.push({ x: unit.x, y: unit.y, radius: 30, rotation: 0, alpha: 1, color: chosenSpell.color });
+              activeEffect = {
+                type: "ai_spell", caster: unit, target: nearestFoe, spell: chosenSpell,
+                x: unit.x, y: unit.y, progress: 0, hit, atkBadge, featBanner,
+                spellMod: comp.spellMod, bonusHex: unit.hexActive ? rollDice(1, 6).total : 0,
+                onComplete: () => { refreshAllUI(); setTimeout(advanceAiTurn, 500); }
+              };
+            };
+            if (distM > (chosenSpell.rangeM || 18) && !unit.conditions.includes("restrained") && !unit.grappledBy) {
+              const dest = pickTacticalDestination(unit, nearestFoe.x, nearestFoe.y, (chosenSpell.rangeM || 18) - 2);
+              orderUnitMove(unit, dest.x, dest.y, castSpellNow);
+            } else {
+              castSpellNow();
+            }
+            return;
+          }
+        }
+
+        const wpn = WEAPONS_DB.find(w => unit.build.equippedWeapons.includes(w.id)) || WEAPONS_DB[0];
+        const isRanged = wpn.rangeM > 3;
+
+        const resolveNpcWeaponStrike = () => {
+          const curDistM = pxToMeters(Math.hypot(nearestFoe.x - unit.x, nearestFoe.y - unit.y) - unit.radius - nearestFoe.radius);
+          unit.facingAngle = Math.atan2(nearestFoe.y - unit.y, nearestFoe.x - unit.x);
+          if (curDistM <= wpn.reachM + 1.2) {
+            const extraSurge = (hasFeat("action_surge") && !unit.surgeUsed && Math.random() < 0.35) ? 1 : 0;
+            if (extraSurge) { unit.surgeUsed = true; usedFeatureLogs.push("⚡ ¡Acción Súbita!"); }
+            const totalAttacks = comp.attacksPerAction * (1 + extraSurge) + (hasFeat("frenzy") && unit.raging ? 1 : 0);
+
+            let atkLines = [];
+            if (usedFeatureLogs.length) atkLines.push(`<span class="text-[#fde047] font-bold">${usedFeatureLogs.join(" • ")}</span>`);
+
+            if (isRanged) {
+              activeEffect = {
+                type: "ai_ranged", shooter: unit, target: nearestFoe, weapon: wpn, x: unit.x, y: unit.y, progress: 0,
+                onComplete: () => {
+                  for (let a = 0; a < totalAttacks; a++) {
+                    if (nearestFoe.hp <= 0) break;
+                    const mod = wpn.stat === "dex" ? comp.mods.dex : comp.mods.str;
+                    const atkBonus = comp.prof + mod + (hasFeat("infuse_weapon") ? 1 : 0);
+                    const d20 = rollD20();
+                    const tot = d20 + atkBonus;
+                    const isCrit = d20 === 20;
+                    const hit = isCrit || (d20 !== 1 && tot >= nearestFoe.ac);
+                    const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${atkBonus} = (${d20}) + ${atkBonus} = ${tot}`, isCrit ? "crit" : d20 === 1 ? "fumble" : "normal");
+
+                    if (hit) {
+                      const dRes = rollDice(wpn.diceCount, wpn.diceSides);
+                      let dmg = dRes.total + mod + (isCrit ? rollDice(wpn.diceCount, wpn.diceSides).total : 0);
+                      let extraTag = "";
+                      if (unit.huntersMark || unit.hexActive) { const mk = rollDice(1, 6).total; dmg += mk; extraTag += ` +${mk} Marca`; }
+                      if (hasFeat("sneak_attack") && a === 0) { const sn = rollDice(Math.ceil(comp.totalLevel / 2), 6).total; dmg += sn; extraTag += ` +${sn} Furtivo`; }
+                      applyDamageToTarget(nearestFoe, dmg, wpn.dmgType);
+                      spawnParticles(nearestFoe.x, nearestFoe.y, 16, [wpn.color, "#ffffff"], 1.5, 5, 2, 4, 18);
+                      const dmgBadge = makeR20Badge(dmg, `Rolling ${wpn.diceCount}d${wpn.diceSides}+${mod} = (${dRes.rolls.join("+")})+${mod} = ${dmg}`, "dmg");
+                      addFloatingText(nearestFoe.x, nearestFoe.y - nearestFoe.radius - 14, `-${dmg}`, wpn.color);
+                      atkLines.push(`• Disparo ${a + 1}: ${atkBadge} &rarr; <b class="text-emerald-400">${isCrit ? "¡CRÍTICO!" : "¡IMPACTO!"}</b> (${dmgBadge}${extraTag})`);
+                    } else {
+                      addFloatingText(nearestFoe.x, nearestFoe.y - nearestFoe.radius - 14, "FALLO", "#94a3b8");
+                      atkLines.push(`• Disparo ${a + 1}: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`);
+                    }
+                  }
+                  appendRoll20Card(`🏹 ${unit.name} — ${wpn.name} vs ${nearestFoe.name} (CA ${nearestFoe.ac})`, atkLines.join("<br>"), wpn.color);
+                  refreshAllUI();
+                  setTimeout(advanceAiTurn, 500);
+                }
+              };
+              return;
+            }
+
+            unit.swingProgress = 1;
+            for (let a = 0; a < totalAttacks; a++) {
+              if (nearestFoe.hp <= 0) break;
+              const mod = wpn.stat === "dex" ? comp.mods.dex : comp.mods.str;
+              const atkBonus = comp.prof + mod + (hasFeat("infuse_weapon") ? 1 : 0);
+              const r1 = rollD20(), r2 = rollD20();
+              const d20 = unit.reckless ? Math.max(r1, r2) : r1;
+              const tot = d20 + atkBonus;
+              const isCrit = d20 === 20;
+              const hit = isCrit || (d20 !== 1 && tot >= nearestFoe.ac);
+              const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${atkBonus} = (${d20}) + ${atkBonus} = ${tot}`, isCrit ? "crit" : d20 === 1 ? "fumble" : "normal");
+
+              slashArcs.push({ x: unit.x, y: unit.y, radius: metersToPx(wpn.reachM + 0.6), angle: Math.atan2(nearestFoe.y - unit.y, nearestFoe.x - unit.x), spread: 1.45, color: wpn.color, width: wpn.id === "guts" ? 20 : 14, alpha: 1 });
+
+              if (hit) {
+                const dRes = rollDice(wpn.diceCount, wpn.diceSides);
+                let dmg = dRes.total + mod + (isCrit ? rollDice(wpn.diceCount, wpn.diceSides).total : 0);
+                let extraTag = "";
+                if (unit.raging) { dmg += 2; extraTag += " +2 Furia"; }
+                if (unit.huntersMark || unit.hexActive) { const mk = rollDice(1, 6).total; dmg += mk; extraTag += ` +${mk} Marca`; }
+                if (hasFeat("divine_smite") && a === 0 && Math.random() < 0.5) {
+                  const sm = rollDice(2, 8).total; dmg += sm; extraTag += ` +${sm} Castigo`;
+                  VFX.spawn("divine_smite", nearestFoe.x, nearestFoe.y, 38, "#fde047");
+                }
+                if (hasFeat("sneak_attack") && a === 0) { const sn = rollDice(Math.ceil(comp.totalLevel / 2), 6).total; dmg += sn; extraTag += ` +${sn} Furtivo`; }
+
+                applyDamageToTarget(nearestFoe, dmg, wpn.dmgType);
+                spawnParticles(nearestFoe.x, nearestFoe.y, 18, [wpn.color, "#ffffff"], 1.5, 6, 2, 5, 20);
+                const dmgBadge = makeR20Badge(dmg, `Rolling ${wpn.diceCount}d${wpn.diceSides}+${mod} = (${dRes.rolls.join("+")})+${mod} = ${dmg}`, "dmg");
+                addFloatingText(nearestFoe.x, nearestFoe.y - nearestFoe.radius - 14, `-${dmg}`, wpn.color);
+                atkLines.push(`• Ataque ${a + 1}: ${atkBadge} &rarr; <b class="text-emerald-400">${isCrit ? "¡CRÍTICO!" : "¡IMPACTO!"}</b> (${dmgBadge}${extraTag})`);
+              } else {
+                addFloatingText(nearestFoe.x, nearestFoe.y - nearestFoe.radius - 14, "FALLO", "#94a3b8");
+                atkLines.push(`• Ataque ${a + 1}: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`);
+              }
+            }
+            appendRoll20Card(`⚔️ ${unit.name} — ${wpn.name} vs ${nearestFoe.name} (CA ${nearestFoe.ac})`, atkLines.join("<br>"), wpn.color);
+            refreshAllUI();
+          }
+          setTimeout(advanceAiTurn, 650);
+        };
+
+        if (!isRanged && distM > wpn.reachM + 0.8 && !unit.conditions.includes("restrained") && !unit.grappledBy) {
+          const dest = pickTacticalDestination(unit, nearestFoe.x, nearestFoe.y, wpn.reachM + 0.5);
+          orderUnitMove(unit, dest.x, dest.y, resolveNpcWeaponStrike);
+        } else {
+          resolveNpcWeaponStrike();
+        }
+        return;
+      }
+
+      const target = foes.sort((a, b) => Math.hypot(a.x - unit.x, a.y - unit.y) - Math.hypot(b.x - unit.x, b.y - unit.y))[0];
+      let distM = pxToMeters(Math.hypot(target.x - unit.x, target.y - unit.y) - unit.radius - target.radius);
+
+      if (unit.monsterType === "dragon") {
+        if (!unit.breathReady) {
+          const rechargeRoll = Math.floor(Math.random() * 6) + 1;
+          if (rechargeRoll >= 5) {
+            unit.breathReady = true;
+            appendRoll20Card(`🐉 ${unit.name} — ¡Aliento Recargado!`, `Tirada de Recarga (5–6): <b>${rechargeRoll}</b>.`, (unit.dragonElement && unit.dragonElement.color) || "#f97316");
+          }
+        }
+
+        const resolveDragonBreath = () => {
+          const curDistM = pxToMeters(Math.hypot(target.x - unit.x, target.y - unit.y) - unit.radius - target.radius);
+          if (unit.breathReady && curDistM <= 18.5) {
+            unit.breathReady = false;
+            const el = unit.dragonElement || { type: "fuego", color: "#f97316", saveAttr: "dex" };
+            const coneAngle = Math.atan2(target.y - unit.y, target.x - unit.x);
+            const coneLenPx = metersToPx(18);
+            unit.facingAngle = coneAngle;
+            activeEffect = { type: "dragon_breath", x: unit.x, y: unit.y, angle: coneAngle, lengthPx: coneLenPx, color: el.color, timer: 40 };
+            shakeTime = 18; shakeIntensity = 11;
+
+            const dRes = rollDice(12, 6);
+            const fullDmg = dRes.total;
+            const dmgBadge = makeR20Badge(fullDmg, `Rolling 12d6 = (${dRes.rolls.join("+")}) = ${fullDmg}`, "dmg");
+            let hitNames = [];
+
+            foes.forEach(f => {
+              const dPx = Math.hypot(f.x - unit.x, f.y - unit.y) - unit.radius - f.radius;
+              const ang = Math.atan2(f.y - unit.y, f.x - unit.x);
+              const diff = Math.abs(Math.atan2(Math.sin(ang - coneAngle), Math.cos(ang - coneAngle)));
+              if (dPx <= coneLenPx && diff <= 0.52) {
+                const sRoll = rollD20();
+                const sTot = sRoll + (f.mods[el.saveAttr] || 0);
+                const saved = sTot >= 18;
+                const taken = saved ? Math.floor(fullDmg / 2) : fullDmg;
+                applyDamageToTarget(f, taken, el.type);
+                addFloatingText(f.x, f.y - f.radius - 14, `-${taken} ${el.type.toUpperCase()}`, el.color);
+                hitNames.push(`${f.name} (${saved ? "Salvó ½" : "Falló"}: ${taken})`);
+              }
+            });
+
+            appendRoll20Card(`🐉 ${unit.name} — Aliento de ${el.type.toUpperCase()} (Cono 18 m, CD 18)`, `Daño base: ${dmgBadge} &bull; ${hitNames.length ? hitNames.join(", ") : "Fuera de cono"}`, el.color);
+            refreshAllUI();
+          }
+          setTimeout(advanceAiTurn, 850);
+        };
+
+        if (unit.breathReady) {
+          if (distM > 16 && !unit.conditions.includes("restrained") && !unit.grappledBy) {
+            const dest = pickTacticalDestination(unit, target.x, target.y, 12);
+            orderUnitMove(unit, dest.x, dest.y, resolveDragonBreath);
+          } else {
+            resolveDragonBreath();
+          }
+          return;
+        }
+      }
+
+      const reachM = unit.monsterType === "tarrasque" ? 4.5 : (unit.monsterType === "dragon" ? 3.0 : 1.5);
+      const resolveMonsterMultiattack = () => {
+        const curDistM = pxToMeters(Math.hypot(target.x - unit.x, target.y - unit.y) - unit.radius - target.radius);
+        if (curDistM <= reachM + 1.2) {
+          const dragonColor = (unit.dragonElement && unit.dragonElement.color) || "#f97316";
+          const routines = {
+            orc_brute: [
+              { name: "Gran Hacha", bonus: 7, dc: 1, ds: 12, mod: 4, type: "cortante", color: "#ef4444" },
+              { name: "Embate de Escudo", bonus: 7, dc: 1, ds: 8, mod: 4, type: "contundente", color: "#f97316" }
+            ],
+            shadow_assassin: [
+              { name: "Daga Sombría", bonus: 8, dc: 1, ds: 6, mod: 4, type: "perforante", color: "#a78bfa" },
+              { name: "Golpe Furtivo Envenenado", bonus: 8, dc: 3, ds: 6, mod: 4, type: "veneno", color: "#4ade80" }
+            ],
+            undead_knight: [
+              { name: "Mandoble Maldito", bonus: 7, dc: 2, ds: 6, mod: 4, type: "cortante", color: "#38bdf8" },
+              { name: "Tajo Necrótico", bonus: 7, dc: 2, ds: 8, mod: 4, type: "necrótico", color: "#c084fc" }
+            ],
+            dragon: [
+              { name: "Mordisco Dracónico", bonus: 14, dc: 2, ds: 10, mod: 7, type: "perforante", color: dragonColor },
+              { name: "Garra Izquierda", bonus: 14, dc: 2, ds: 6, mod: 7, type: "cortante", color: dragonColor },
+              { name: "Garra Derecha", bonus: 14, dc: 2, ds: 6, mod: 7, type: "cortante", color: dragonColor }
+            ],
+            tarrasque: [
+              { name: "Mordisco Titánico", bonus: 19, dc: 4, ds: 12, mod: 10, type: "perforante", color: "#ef4444" },
+              { name: "Garras Devastadoras", bonus: 19, dc: 4, ds: 8, mod: 10, type: "cortante", color: "#f87171" },
+              { name: "Cornada Sísmica", bonus: 19, dc: 4, ds: 10, mod: 10, type: "perforante", color: "#fb923c" },
+              { name: "Coletazo Colosal", bonus: 19, dc: 4, ds: 6, mod: 10, type: "contundente", color: "#fde047" }
+            ]
+          };
+
+          const attacks = routines[unit.monsterType] || routines.orc_brute;
+          let summaryParts = [];
+          attacks.forEach(atk => {
+            if (target.hp <= 0) return;
+            const d20 = rollD20();
+            const tot = d20 + atk.bonus;
+            const isCrit = d20 === 20;
+            const hit = isCrit || (d20 !== 1 && tot >= target.ac);
+            const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${atk.bonus} = (${d20}) + ${atk.bonus} = ${tot}`, isCrit ? "crit" : d20 === 1 ? "fumble" : "normal");
+
+            if (hit) {
+              const dRes = rollDice(atk.dc, atk.ds);
+              const dmg = dRes.total + atk.mod + (isCrit ? rollDice(atk.dc, atk.ds).total : 0);
+              applyDamageToTarget(target, dmg, atk.type);
+              const dmgBadge = makeR20Badge(dmg, `Rolling ${atk.dc}d${atk.ds}+${atk.mod} = (${dRes.rolls.join("+")})+${atk.mod} = ${dmg}`, "dmg");
+              addFloatingText(target.x, target.y - target.radius - 14, `-${dmg}`, atk.color);
+              summaryParts.push(`• <b>${atk.name}:</b> ${atkBadge} &rarr; <b class="text-emerald-400">¡IMPACTO!</b> (${dmgBadge})`);
+            } else {
+              summaryParts.push(`• <b>${atk.name}:</b> ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`);
+            }
+          });
+
+          slashArcs.push({ x: unit.x, y: unit.y, radius: unit.radius + metersToPx(reachM), angle: Math.atan2(target.y - unit.y, target.x - unit.x), spread: 1.6, color: "#ef4444", width: 20, alpha: 1 });
+          appendRoll20Card(`👹 ${unit.name} — Multiataque vs ${target.name} (CA ${target.ac})`, summaryParts.join("<br>"), "#ef4444");
+          refreshAllUI();
+        }
+        setTimeout(advanceAiTurn, 700);
+      };
+
+      if (distM > reachM && !unit.conditions.includes("restrained") && !unit.grappledBy) {
+        const dest = pickTacticalDestination(unit, target.x, target.y, reachM);
+        orderUnitMove(unit, dest.x, dest.y, resolveMonsterMultiattack);
+      } else {
+        resolveMonsterMultiattack();
+      }
+    }
+
+    function checkLegendarySave(unit, originalSaved) {
+      if (originalSaved) return { saved: true, usedLegendary: false };
+      if (unit.legendaryRes > 0) {
+        unit.legendaryRes--;
+        return { saved: true, usedLegendary: true };
+      }
+      return { saved: false, usedLegendary: false };
+    }
+
+    function applyDamageToTarget(target, rawDmg, dmgType) {
+      let dmg = rawDmg;
+      if (target.raging || target.invuln || target.resistances.includes(dmgType)) dmg = Math.max(1, Math.floor(dmg / 2));
+      if (target.tempHp > 0) {
+        const abs = Math.min(target.tempHp, dmg);
+        target.tempHp -= abs; dmg -= abs;
+      }
+      target.hp = Math.max(0, target.hp - dmg);
+      target.hitFlash = 7;
+      if (target.hp <= 0) {
+        releaseGrapple(target);
+        if (target.id === "player") {
+          addFloatingText(target.x, target.y - target.radius - 26, "¡HAS CAÍDO (0 PG)!", "#ef4444");
+          appendRoll20Card("💀 ¡Héroe Derrotado!", `<b>${target.name}</b> llegó a <b>0 PG</b>. Usa <b>➕ &rarr; Tu Héroe</b> o <b>↺</b> para volver.`, "#ef4444");
+          if (gameMode === "turn") {
+            isAiRunning = false;
+            rebuildInitiativeOrder();
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. ACCIONES DEL JUGADOR
+    // =========================================================================
+    function applyGrapple(grappler, target) {
+      releaseGrapple(target);
+      grappler.grapplingTarget = target.id;
+      target.grappledBy = grappler.id;
+    }
+
+    function releaseGrapple(unit) {
+      if (unit.grappledBy) {
+        const g = units.find(u => u.id === unit.grappledBy);
+        if (g) g.grapplingTarget = null;
+        unit.grappledBy = null;
+      }
+      if (unit.grapplingTarget) {
+        const t = units.find(u => u.id === unit.grapplingTarget);
+        if (t) t.grappledBy = null;
+        unit.grapplingTarget = null;
+      }
+    }
+
+    function movePlayerTo(wx, wy) {
+      const player = getPlayer();
+      if (!player || player.hp <= 0) return;
+      if (gameMode === "turn" && isAiRunning) return;
+      if (player.grappledBy || player.conditions.includes("restrained")) {
+        appendRoll20Card("⛓️ Inmovilizado", "Velocidad <b>0 m</b>. Usa <b>Soltar / Escapar</b>.", "#ef4444");
+        return;
+      }
+      const cx = Math.min(WORLD_W - 40, Math.max(40, wx));
+      const cy = Math.min(WORLD_H - 40, Math.max(40, wy));
+      if (pointHitsObstacle(cx, cy, player.radius * 0.75)) {
+        appendRoll20Card("🪨 Paso Bloqueado", "Hay un obstáculo en ese punto.", "#f59e0b");
+        return;
+      }
+      const distM = pxToMeters(Math.hypot(cx - player.x, cy - player.y));
+      if (distM < 0.15) return;
+
+      let destX = cx, destY = cy;
+      if (gameMode === "turn") {
+        const remM = player.speedM - player.movedM;
+        if (remM <= 0.1) return;
+        const stepM = Math.min(distM, remM);
+        const ang = Math.atan2(cy - player.y, cx - player.x);
+        destX = player.x + Math.cos(ang) * metersToPx(stepM);
+        destY = player.y + Math.sin(ang) * metersToPx(stepM);
+        player.movedM = Number((player.movedM + stepM).toFixed(1));
+        renderInitiativeBar();
+      }
+
+      player.moveTarget = { x: destX, y: destY, onDone: null };
+      player.facingAngle = Math.atan2(destY - player.y, destX - player.x);
+      shockwaves.push({ x: destX, y: destY, r: 4, maxR: 26, color: "#38bdf8", alpha: 0.9, lineWidth: 2 });
+    }
+
+    function canAct(isBonus = false, isWeaponAttack = false) {
+      if (gameMode !== "turn") return true;
+      const player = getPlayer();
+      if (!player || player.hp <= 0) {
+        appendRoll20Card("💀 Fuera de Combate", "Tu héroe tiene <b>0 PG</b>.", "#ef4444");
+        return false;
+      }
+      if (isAiRunning) {
+        appendRoll20Card("⏳ Turno en Curso", "Espera a que termine el turno actual.", "#f59e0b");
+        return false;
+      }
+      if (isBonus) {
+        if (player.bonusUsed) { appendRoll20Card("⚠️ Sin Acción Adicional", "Ya usaste tu Acción Adicional.", "#f59e0b"); return false; }
+        return true;
+      }
+      if (isWeaponAttack) {
+        if (player.actionUsed || player.attacksLeft <= 0) { appendRoll20Card("⚠️ Sin Ataques", "Pulsa <b>Fin Turno</b>.", "#f59e0b"); return false; }
+        return true;
+      }
+      if (player.actionUsed) { appendRoll20Card("⚠️ Sin Acción", "Pulsa <b>Fin Turno</b>.", "#f59e0b"); return false; }
+      return true;
+    }
+
+    function consumeWeaponAttack() {
+      const player = getPlayer();
+      if (gameMode !== "turn" || !player) return;
+      player.attacksLeft = Math.max(0, player.attacksLeft - 1);
+      if (player.attacksLeft === 0) player.actionUsed = true;
+      renderInitiativeBar();
+    }
+
+    function consumeStandardAction(isBonus = false) {
+      const player = getPlayer();
+      if (gameMode !== "turn" || !player) return;
+      if (isBonus) player.bonusUsed = true;
+      else { player.actionUsed = true; player.attacksLeft = 0; }
+      renderInitiativeBar();
+    }
+
+    function findUnitAt(wx, wy, extraPx = 14) {
+      let best = null, minD = Infinity;
+      for (const u of units) {
+        if (u.hp <= 0) continue;
+        const d = Math.hypot(u.x - wx, u.y - wy);
+        if (d <= u.radius + extraPx && d < minD) { minD = d; best = u; }
+      }
+      return best;
+    }
+
+    function triggerPlayerAction(wx, wy) {
+      const player = getPlayer();
+      if (!player || player.hp <= 0 || activeEffect) return;
+      const comp = computeBuildStats(player.build, player);
+
+      const clickedUnit = findUnitAt(wx, wy, 14);
+      const aimX = clickedUnit ? clickedUnit.x : wx;
+      const aimY = clickedUnit ? clickedUnit.y : wy;
+      const angle = Math.atan2(aimY - player.y, aimX - player.x);
+      player.facingAngle = angle;
+
+      if (selectedAction.category === "maneuvers") {
+        const mId = selectedAction.id;
+        if (mId === "dodge") {
+          if (!canAct(false, false)) return;
+          player.dodging = true; consumeStandardAction(false); refreshAllUI();
+          appendRoll20Card("💨 Esquivar", "Ganas <b>+2 CA</b> hasta tu próximo turno.", "#38bdf8");
+          return;
+        }
+        if (mId === "break_grapple") {
+          if (player.grapplingTarget) { releaseGrapple(player); appendRoll20Card("🔓 Soltar", "Soltaste el agarre.", "#94a3b8"); return; }
+          if (player.grappledBy) {
+            if (!canAct(false, false)) return;
+            const d20 = rollD20(), tot = d20 + comp.athletics;
+            consumeStandardAction(false);
+            const badge = makeR20Badge(tot, `Rolling 1d20 + ${comp.athletics} = (${d20}) + ${comp.athletics} = ${tot}`, d20 === 20 ? "crit" : "normal");
+            if (tot >= 13) { releaseGrapple(player); appendRoll20Card("🔓 Escapar", `Tirada: ${badge} vs CD 13 &rarr; <b class="text-emerald-400">¡LIBERADO!</b>`, "#34d399"); }
+            else appendRoll20Card("⛓️ Escapar", `Tirada: ${badge} vs CD 13 &rarr; <b class="text-red-400">FALLO</b>`, "#ef4444");
+          }
+          return;
+        }
+        if (mId === "grapple" || mId === "shove") {
+          if (!canAct(false, true)) return;
+          if (!clickedUnit || clickedUnit.team !== "enemy") return;
+          const edgeDistM = pxToMeters(Math.hypot(clickedUnit.x - player.x, clickedUnit.y - player.y) - clickedUnit.radius - player.radius);
+          if (edgeDistM > 2.2) { appendRoll20Card("⚠️ Fuera de Alcance", `Acércate a <b>1.5 m</b> (${formatM(edgeDistM)}).`, "#f59e0b"); return; }
+          const pRoll = rollD20(), eRoll = rollD20();
+          const pTot = pRoll + comp.athletics;
+          const eMod = Math.max(clickedUnit.athMod, clickedUnit.mods.dex);
+          const eTot = eRoll + eMod;
+          consumeWeaponAttack();
+
+          const pBadge = makeR20Badge(pTot, `Rolling 1d20 + ${comp.athletics} = (${pRoll}) + ${comp.athletics} = ${pTot}`, pRoll === 20 ? "crit" : "normal");
+          const eBadge = makeR20Badge(eTot, `Rolling 1d20 + ${eMod} = (${eRoll}) + ${eMod} = ${eTot}`, eRoll === 20 ? "crit" : "normal");
+
+          if (pTot >= eTot) {
+            if (mId === "grapple") {
+              applyGrapple(player, clickedUnit);
+              addFloatingText(clickedUnit.x, clickedUnit.y - clickedUnit.radius - 14, "¡AGARRADO!", "#c4b5fd");
+              appendRoll20Card(`⛓️ Agarrar vs ${clickedUnit.name}`, `Héroe: ${pBadge} vs Enemigo: ${eBadge} &rarr; <b class="text-emerald-400">¡ÉXITO!</b>`, "#a78bfa");
+            } else {
+              clickedUnit.x = Math.min(WORLD_W - 60, Math.max(60, clickedUnit.x + Math.cos(angle) * metersToPx(1.5)));
+              clickedUnit.y = Math.min(WORLD_H - 60, Math.max(60, clickedUnit.y + Math.sin(angle) * metersToPx(1.5)));
+              addFloatingText(clickedUnit.x, clickedUnit.y - clickedUnit.radius - 14, "¡EMPUJADO!", "#60a5fa");
+              appendRoll20Card(`🛡️ Empujón vs ${clickedUnit.name}`, `Héroe: ${pBadge} vs Enemigo: ${eBadge} &rarr; <b class="text-emerald-400">¡EMPUJADO 1.5 m!</b>`, "#38bdf8");
+            }
+          } else {
+            addFloatingText(clickedUnit.x, clickedUnit.y - clickedUnit.radius - 14, "EVADIDO", "#94a3b8");
+            appendRoll20Card(`⛓️ Maniobra vs ${clickedUnit.name}`, `Héroe: ${pBadge} vs Enemigo: ${eBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+          }
+          return;
+        }
+      }
+
+      if (selectedAction.category === "weapons") {
+        const w = WEAPONS_DB.find(x => x.id === selectedAction.id) || WEAPONS_DB[0];
+        if (!canAct(false, true)) return;
+        const edgeDistM = clickedUnit
+          ? Math.max(0, pxToMeters(Math.hypot(aimX - player.x, aimY - player.y) - clickedUnit.radius - player.radius))
+          : pxToMeters(Math.hypot(aimX - player.x, aimY - player.y));
+
+        if (edgeDistM > w.reachM + 0.6) {
+          appendRoll20Card("⚠️ Fuera de Alcance", `<b>${w.name}</b> alcanza <b>${formatM(w.reachM)}</b> (${formatM(edgeDistM)}).`, "#f59e0b");
+          return;
+        }
+        consumeWeaponAttack();
+        const isRanged = w.rangeM > 3;
+        const abilityMod = w.stat === "dex" ? comp.mods.dex : w.stat === "finesse" ? Math.max(comp.mods.str, comp.mods.dex) : comp.mods.str;
+        const extraAtk = (comp.unlockedFeatures.some(f => f.id === "infuse_weapon") ? 1 : 0) + (player.sharpness ? 3 : 0) + player.trueSightBonus;
+        const atkBonus = comp.prof + abilityMod + extraAtk;
+
+        if (isRanged && edgeDistM > 2.0) {
+          const coverBonus = (clickedUnit && lineHasCover(player.x, player.y, clickedUnit.x, clickedUnit.y)) ? 2 : 0;
+          activeEffect = { type: "ranged_weapon", weapon: w, x: player.x, y: player.y, angle, speed: 28, atkBonus, abilityMod: abilityMod + extraAtk, coverBonus };
+          return;
+        }
+
+        const isGuts = w.id === "guts";
+        const reachPx = metersToPx(w.reachM + 0.6);
+        player.swingProgress = 1;
+        shakeTime = isGuts ? 16 : 6; shakeIntensity = isGuts ? 10 : 4;
+        slashArcs.push({ x: player.x, y: player.y, radius: reachPx, angle, spread: isGuts ? 2.1 : 1.35, color: w.color, width: isGuts ? 24 : 14, alpha: 1 });
+        if (isGuts) {
+          slashArcs.push({ x: player.x, y: player.y, radius: reachPx * 0.72, angle: angle + 0.15, spread: 1.8, color: "#ffffff", width: 8, alpha: 0.9 });
+        }
+
+        const targets = units.filter(u => {
+          if (u.team !== "enemy" || u.hp <= 0) return false;
+          const d = Math.hypot(u.x - player.x, u.y - player.y) - u.radius - player.radius;
+          const eAng = Math.atan2(u.y - player.y, u.x - player.x);
+          const diff = Math.abs(Math.atan2(Math.sin(eAng - angle), Math.cos(eAng - angle)));
+          return d <= reachPx && diff <= (isGuts ? 1.15 : 0.85);
+        });
+
+        targets.forEach(t => {
+          const hasAdv = player.reckless || player.invisible || t.conditions.includes("paralyzed") || t.conditions.includes("restrained");
+          const r1 = rollD20(), r2 = rollD20();
+          const chosen = hasAdv ? Math.max(r1, r2) : r1;
+          const insp = player.inspired ? rollDice(1, 8).total : 0;
+          if (player.inspired) player.inspired = false;
+          const totalAtk = chosen + atkBonus + insp;
+          const isCrit = chosen === 20 || (t.conditions.includes("paralyzed") && totalAtk >= t.ac);
+          const isHit = isCrit || (chosen !== 1 && totalAtk >= t.ac);
+          player.invisible = false;
+
+          const rollDetail = hasAdv
+            ? `Rolling 2d20kh1 + ${atkBonus} = (${r1}, ${r2}) + ${atkBonus} = ${totalAtk}`
+            : `Rolling 1d20 + ${atkBonus} = (${r1}) + ${atkBonus} = ${totalAtk}`;
+          const atkBadge = makeR20Badge(totalAtk, rollDetail, isCrit ? "crit" : chosen === 1 ? "fumble" : "normal");
+
+          if (isHit) {
+            const dRes = rollDice(w.diceCount, w.diceSides);
+            let dmg = dRes.total + abilityMod + extraAtk;
+            let extraFormula = "";
+            if (isCrit) { const cr = rollDice(w.diceCount, w.diceSides); dmg += cr.total; extraFormula += ` + (${cr.rolls.join("+")}) crít`; }
+            if (player.raging) { dmg += 2; extraFormula += " + 2 furia"; }
+            if (player.smiteReady) {
+              const sm = rollDice(2, 8); dmg += sm.total; extraFormula += ` + (${sm.rolls.join("+")}) castigo`;
+              player.smiteReady = false;
+              VFX.spawn("divine_smite", t.x, t.y, 44, "#fde047");
+            }
+            if (player.huntersMark || player.hexActive) { const mk = rollDice(1, 6); dmg += mk; extraFormula += ` + (${mk.rolls.join("+")}) marca`; }
+            if (player.enlarged) { const en = rollDice(1, 4); dmg += en.total; extraFormula += ` + (${en.rolls.join("+")})`; }
+            if (player.poisonCoat) { const po = rollDice(2, 6); dmg += po.total; extraFormula += ` + (${po.rolls.join("+")}) veneno`; player.poisonCoat = false; }
+
+            applyDamageToTarget(t, dmg, w.dmgType);
+            spawnParticles(t.x, t.y, 24, [w.color, "#ffffff"], 1.5, 6.5, 2, 5, 22);
+            addFloatingText(t.x, t.y - t.radius - 14, `-${dmg}`, w.color);
+
+            const dmgBadge = makeR20Badge(dmg, `Rolling ${w.diceCount}d${w.diceSides} + ${abilityMod + extraAtk} = (${dRes.rolls.join("+")}) + ${abilityMod + extraAtk}${extraFormula} = ${dmg}`, "dmg");
+            appendRoll20Card(`⚔️ ${w.name} vs ${t.name} (CA ${t.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-emerald-400">${isCrit ? "¡CRÍTICO!" : "¡IMPACTO!"}</b> &bull; Daño: ${dmgBadge}`, w.color);
+
+            if (isGuts && !t.grappledBy && t.gridTiles <= 2) {
+              t.x = Math.min(WORLD_W - 60, Math.max(60, t.x + Math.cos(angle) * metersToPx(3.0)));
+              t.y = Math.min(WORLD_H - 60, Math.max(60, t.y + Math.sin(angle) * metersToPx(3.0)));
+            }
+          } else {
+            addFloatingText(t.x, t.y - t.radius - 14, "FALLO", "#94a3b8");
+            appendRoll20Card(`⚔️ ${w.name} vs ${t.name} (CA ${t.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+          }
+        });
+        refreshAllUI();
+        return;
+      }
+
+      if (selectedAction.category === "spells" || selectedAction.category === "scrolls") {
+        const isScroll = selectedAction.category === "scrolls";
+        const sp = ALL_SPELLS.find(s => s.id === selectedAction.id);
+        if (!sp) return;
+
+        const castDistM = clickedUnit
+          ? Math.max(0, pxToMeters(Math.hypot(aimX - player.x, aimY - player.y) - clickedUnit.radius - player.radius))
+          : pxToMeters(Math.hypot(aimX - player.x, aimY - player.y));
+
+        if (sp.rangeM > 0 && sp.mode !== "teleport" && castDistM > sp.rangeM + 0.8) {
+          appendRoll20Card("⚠️ Fuera de Alcance", `<b>${sp.name}</b> tiene alcance de <b>${formatM(sp.rangeM)}</b> (${formatM(castDistM)}).`, "#f59e0b");
+          return;
+        }
+
+        if (isScroll) {
+          if (gameMode === "turn") {
+            const qty = player.build.scrollsBelt[sp.id] || 0;
+            if (qty <= 0) return;
+            if (!canAct(false, false)) return;
+            player.build.scrollsBelt[sp.id] = qty - 1;
+            consumeStandardAction(false);
+          }
+        } else {
+          const isBonusSpell = sp.isBonus || player.quickened;
+          if (!canAct(isBonusSpell, false)) return;
+          if (gameMode === "turn" && sp.level > 0) {
+            const maxSlots = Math.max(2, comp.maxSpellLevel * 2);
+            if (sp.level > comp.maxSpellLevel || slotsUsed >= maxSlots) {
+              appendRoll20Card("⚠️ Sin Ranuras", "No quedan ranuras disponibles.", "#f59e0b");
+              return;
+            }
+            slotsUsed++;
+          }
+          if (player.quickened) player.quickened = false;
+          consumeStandardAction(isBonusSpell);
+        }
+
+        let diceCount = sp.diceCount || 0;
+        if (sp.level === 0 && diceCount > 0 && !isScroll) {
+          const lvl = comp.totalLevel;
+          diceCount = lvl >= 17 ? 4 : lvl >= 11 ? 3 : lvl >= 5 ? 2 : 1;
+        }
+        const spellMod = comp.spellMod;
+        const empBonus = player.empowered ? Math.max(1, spellMod) : 0;
+        if (player.empowered) player.empowered = false;
+        const scrollTag = isScroll ? ` <span class="text-[10px] text-amber-300 font-bold">[PERGAMINO]</span>` : "";
+
+        if (sp.mode === "teleport") {
+          const distM = pxToMeters(Math.hypot(wx - player.x, wy - player.y));
+          const finalM = Math.min(distM, sp.rangeM);
+          const oldX = player.x, oldY = player.y;
+          spawnParticles(oldX, oldY, 34, [sp.color, "#ffffff"], 1.5, 6, 2, 5, 24);
+          VFX.spawn("teleport_vortex", oldX, oldY, 40, sp.color);
+          player.x = Math.min(WORLD_W - 40, Math.max(40, player.x + Math.cos(angle) * metersToPx(finalM)));
+          player.y = Math.min(WORLD_H - 40, Math.max(40, player.y + Math.sin(angle) * metersToPx(finalM)));
+          releaseGrapple(player);
+          player.conditions = player.conditions.filter(c => c !== "restrained");
+          spawnParticles(player.x, player.y, 36, [sp.color, "#ffffff"], 1.5, 6, 2, 5, 26);
+          VFX.spawn("teleport_vortex", player.x, player.y, 44, "#ffffff");
+          appendRoll20Card(`🌫️ ${sp.name}${scrollTag}`, `Teletransporte de <b>${formatM(finalM)}</b>.`, sp.color);
+          renderActionDeck();
+          return;
+        }
+
+        if (sp.mode === "self_buff") {
+          player.shieldSpellBonus = true; refreshAllUI();
+          runeRings.push({ x: player.x, y: player.y, radius: 36, rotation: 0, alpha: 1, color: sp.color });
+          VFX.spawn("aegis_shield", player.x, player.y, 40, sp.color);
+          spawnParticles(player.x, player.y, 26, [sp.color, "#ffffff"], 1, 4, 2, 4, 24);
+          appendRoll20Card(`🛡️ ${sp.name}${scrollTag}`, `Tu CA sube a <b>${computeBuildStats(player.build, player).ac}</b> (+5).`, sp.color);
+          return;
+        }
+
+        if (sp.mode === "heal") {
+          const target = (clickedUnit && (clickedUnit.team === "player" || clickedUnit.team === "ally")) ? clickedUnit : player;
+          const res = rollDice(Math.max(1, diceCount), sp.diceSides);
+          const lifeBonus = comp.unlockedFeatures.some(f => f.id === "disciple_life") ? 3 : 0;
+          const totalHeal = res.total + spellMod + lifeBonus;
+          target.hp = Math.min(target.maxHp, target.hp + totalHeal);
+          runeRings.push({ x: target.x, y: target.y, radius: 34, rotation: 0, alpha: 1, color: "#34d399" });
+          VFX.spawn("solar_pillar", target.x, target.y, 34, "#34d399");
+          spawnParticles(target.x, target.y, 28, ["#34d399", "#fde047", "#ffffff"], 1, 4.5, 2, 5, 26);
+          addFloatingText(target.x, target.y - target.radius - 14, `+${totalHeal} PG`, "#34d399");
+          const hBadge = makeR20Badge(totalHeal, `Rolling ${Math.max(1, diceCount)}d${sp.diceSides} + ${spellMod + lifeBonus} = (${res.rolls.join("+")}) + ${spellMod + lifeBonus} = ${totalHeal}`, "heal");
+          appendRoll20Card(`💚 ${sp.name}${scrollTag}`, `Sana a <b>${target.name}</b>: ${hBadge} PG.`, "#34d399");
+          refreshAllUI();
+          return;
+        }
+
+        if (sp.mode === "auto_darts") {
+          const target = clickedUnit || units.find(u => u.team === "enemy" && u.hp > 0);
+          if (!target) return;
+          runeRings.push({ x: player.x, y: player.y, radius: 30, rotation: 0, alpha: 1, color: "#c4b5fd" });
+          activeEffect = { type: "magic_darts", x: player.x, y: player.y, target, progress: 0, scrollTag };
+          renderActionDeck();
+          return;
+        }
+
+        if (sp.mode === "harpoon_spell") {
+          runeRings.push({ x: player.x, y: player.y, radius: 34, rotation: 0, alpha: 1, color: "#38bdf8" });
+          activeEffect = {
+            type: "harpoon_spell", phase: "forward", x: player.x, y: player.y, tx: aimX, ty: aimY,
+            angle, speed: 24, holdTimer: 12, hookedUnit: null, spell: sp, spellAtk: comp.spellAtk, spellMod: spellMod + empBonus, scrollTag
+          };
+          renderActionDeck();
+          return;
+        }
+
+        if (sp.mode === "attack") {
+          runeRings.push({ x: player.x, y: player.y, radius: 30, rotation: 0, alpha: 1, color: sp.color });
+          const isBeam = sp.vfxType === "lightning_arc";
+          activeEffect = {
+            type: isBeam ? "spell_beam" : "spell_projectile", spell: sp, x: player.x, y: player.y, tx: aimX, ty: aimY,
+            angle, speed: 22, timer: 16, diceCount: Math.max(1, diceCount), spellAtk: comp.spellAtk,
+            extraBonus: (sp.key.includes("explosionsobrenatural") && comp.unlockedFeatures.some(f => f.id === "agonizing_blast") ? comp.mods.cha : 0) + empBonus,
+            scrollTag
+          };
+          renderActionDeck();
+          return;
+        }
+
+        if (sp.mode === "save") {
+          const target = clickedUnit || units.find(u => u.team === "enemy" && u.hp > 0);
+          if (!target) return;
+          runeRings.push({ x: player.x, y: player.y, radius: 32, rotation: 0, alpha: 1, color: sp.color });
+          runeRings.push({ x: target.x, y: target.y, radius: target.radius + 14, rotation: 0, alpha: 1, color: sp.color });
+          VFX.spawn(sp.vfxType, target.x, target.y, target.radius + 26, sp.color);
+          spawnParticles(target.x, target.y, 32, [sp.color, "#ffffff"], 1.5, 5.5, 2, 5, 25);
+
+          const sRoll = rollD20();
+          const sMod = target.mods[sp.saveAttr] || 0;
+          const sTot = sRoll + sMod;
+          const legCheck = checkLegendarySave(target, sTot >= comp.spellDC);
+          const saved = legCheck.saved;
+          const legTag = legCheck.usedLegendary ? ` <span class="text-amber-300 font-bold">[Res. Legendaria: ${target.legendaryRes}/3]</span>` : "";
+          const sBadge = makeR20Badge(sTot, `Rolling 1d20 + ${sMod} = (${sRoll}) + ${sMod} = ${sTot}`, sRoll === 20 ? "crit" : sRoll === 1 ? "fumble" : "normal");
+
+          if (sp.condition) {
+            if (!saved) {
+              target.conditions.push(sp.condition);
+              addFloatingText(target.x, target.y - target.radius - 14, "¡PARALIZADO!", sp.color);
+              appendRoll20Card(`⛓️ ${sp.name}${scrollTag} (CD ${comp.spellDC})`, `Salvación ${target.name}: ${sBadge} &rarr; <b class="text-emerald-400">¡PARALIZADO!</b>`, sp.color);
+            } else {
+              addFloatingText(target.x, target.y - target.radius - 14, "SALVADO", "#94a3b8");
+              appendRoll20Card(`⛓️ ${sp.name}${scrollTag} (CD ${comp.spellDC})`, `Salvación ${target.name}: ${sBadge} &rarr; <b class="text-amber-300">SALVACIÓN SUPERADA</b>${legTag}`, "#64748b");
+            }
+            renderActionDeck();
+            return;
+          }
+
+          const res = rollDice(Math.max(1, diceCount), sp.diceSides);
+          const fullDmg = res.total + (sp.flatBonus || 0) + empBonus;
+          const taken = saved ? (sp.halfOnSave ? Math.floor(fullDmg / 2) : 0) : fullDmg;
+          applyDamageToTarget(target, taken, sp.dmgType);
+          const dmgBadge = makeR20Badge(taken, `Rolling ${Math.max(1, diceCount)}d${sp.diceSides}+${sp.flatBonus || 0} = (${res.rolls.join("+")})+${sp.flatBonus || 0} = ${fullDmg}`, "dmg");
+          addFloatingText(target.x, target.y - target.radius - 14, taken > 0 ? `-${taken}` : "EVADIDO", sp.color);
+          appendRoll20Card(`✨ ${sp.name}${scrollTag} (CD ${comp.spellDC})`, `Salvación ${target.name}: ${sBadge} &rarr; <b>${saved ? "SALVACIÓN SUPERADA" : "SALVACIÓN FALLIDA"}</b>${legTag} &bull; Daño: ${dmgBadge}`, sp.color);
+          refreshAllUI();
+          renderActionDeck();
+          return;
+        }
+
+        if (sp.mode === "aoe" || sp.mode === "cone") {
+          runeRings.push({ x: player.x, y: player.y, radius: 36, rotation: 0, alpha: 1, color: sp.color });
+          const instantCast = sp.mode === "cone" || sp.vfxType === "meteor_shower" || sp.vfxType === "time_stop" || sp.vfxType === "earth_quake";
+          activeEffect = {
+            type: "aoe_blast", spell: sp, x: player.x, y: player.y, tx: wx, ty: wy,
+            angle, speed: instantCast ? 9999 : 20, diceCount, spellDC: comp.spellDC, empBonus,
+            sculptSafe: comp.unlockedFeatures.some(f => f.id === "sculpt_spells"), scrollTag
+          };
+          renderActionDeck();
+        }
+      }
+    }
+
+    function usePotion(potionId) {
+      const player = getPlayer();
+      const pot = POTIONS_DB.find(p => p.id === potionId);
+      if (!player || !pot) return;
+      if (gameMode === "turn") {
+        const qty = player.build.potionsBelt[potionId] || 0;
+        if (qty <= 0) return;
+        if (!canAct(true, false)) return;
+        player.build.potionsBelt[potionId] = qty - 1;
+        consumeStandardAction(true);
+      }
+      shockwaves.push({ x: player.x, y: player.y, r: 8, maxR: 52, color: "#34d399", alpha: 1, lineWidth: 3 });
+
+      if (pot.effect === "heal") {
+        const [c, s, b] = pot.dice;
+        const res = rollDice(c, s);
+        const tot = res.total + b;
+        player.hp = Math.min(player.maxHp, player.hp + tot);
+        VFX.spawn("solar_pillar", player.x, player.y, 28, "#34d399");
+        addFloatingText(player.x, player.y - player.radius - 14, `+${tot} PG`, "#34d399");
+        const badge = makeR20Badge(tot, `Rolling ${c}d${s} + ${b} = (${res.rolls.join("+")}) + ${b} = ${tot}`, "heal");
+        appendRoll20Card(`🧪 ${pot.name}`, `Recuperas ${badge} PG.`, "#34d399");
+      } else if (pot.effect === "res") {
+        player.resistances.push(pot.resType);
+        VFX.spawn("aegis_shield", player.x, player.y, 36, "#38bdf8");
+        appendRoll20Card(`🛡️ ${pot.name}`, `Resistencia (½ daño) a <b>${pot.resType}</b>.`, "#38bdf8");
+      } else if (pot.effect === "giant_str") {
+        player.giantStrOverride = pot.strVal;
+        appendRoll20Card(`💪 ${pot.name}`, `Tu FUE sube a <b>${pot.strVal}</b>.`, "#ef4444");
+      } else if (pot.effect === "speed") {
+        player.speedM = pot.speedM;
+        VFX.spawn("wind_gust", player.x, player.y, 34, "#bae6fd");
+        appendRoll20Card(`⚡ ${pot.name}`, `Velocidad aumentada a <b>${pot.speedM} m</b>.`, "#38bdf8");
+      } else if (pot.effect === "haste") {
+        player.hasteActive = true; player.speedM = 18.0; player.attacksLeft += 1;
+        VFX.spawn("time_stop", player.x, player.y, 40, "#38bdf8");
+        appendRoll20Card(`⚡ ${pot.name}`, `+2 CA, 18 m movimiento y +1 ataque.`, "#38bdf8");
+      } else if (pot.effect === "enlarge") {
+        player.enlarged = true;
+        appendRoll20Card(`📏 ${pot.name}`, `+1d4 daño adicional en armas.`, "#f59e0b");
+      } else if (pot.effect === "ac_buff") {
+        player.tempACBonus += pot.bonusAC;
+        VFX.spawn("aegis_shield", player.x, player.y, 36, "#38bdf8");
+        appendRoll20Card(`🛡️ ${pot.name}`, `+${pot.bonusAC} CA.`, "#38bdf8");
+      } else if (pot.effect === "invis") {
+        player.invisible = true;
+        appendRoll20Card(`👻 ${pot.name}`, `Invisible (ventaja en tu próximo ataque).`, "#c4b5fd");
+      } else if (pot.effect === "cleanse") {
+        player.conditions = []; releaseGrapple(player);
+        appendRoll20Card(`✨ ${pot.name}`, `Estados negativos eliminados.`, "#34d399");
+      } else if (pot.effect === "temp_hp") {
+        player.tempHp += pot.amount;
+        addFloatingText(player.x, player.y - player.radius - 14, `+${pot.amount} TEMP`, "#fde047");
+        appendRoll20Card(`✨ ${pot.name}`, `+${pot.amount} PG temporales.`, "#fde047");
+      } else if (pot.effect === "fire_breath") {
+        const enemy = units.find(u => u.team === "enemy" && u.hp > 0);
+        if (enemy) {
+          const res = rollDice(4, 6);
+          applyDamageToTarget(enemy, res.total, "fuego");
+          VFX.spawn("fire_burst", enemy.x, enemy.y, 42, "#f97316");
+          const badge = makeR20Badge(res.total, `Rolling 4d6 = (${res.rolls.join("+")}) = ${res.total}`, "dmg");
+          appendRoll20Card(`🔥 Poción de Aliento de Fuego`, `Inflige ${badge} fuego a <b>${enemy.name}</b>.`, "#f97316");
+        }
+      } else if (pot.effect === "poison_coat") {
+        player.poisonCoat = true;
+        appendRoll20Card(`☠️ Poción de Veneno`, `+2d6 veneno en tu próximo impacto con arma.`, "#4ade80");
+      } else if (pot.effect === "invuln") {
+        player.invuln = true;
+        VFX.spawn("aegis_shield", player.x, player.y, 40, "#fde047");
+        appendRoll20Card(`🛡️ Poción de Invulnerabilidad`, `Resistencia a TODO tipo de daño.`, "#fde047");
+      } else if (pot.effect === "sharpness") {
+        player.sharpness = true;
+        appendRoll20Card(`⚔️ Poción de Filo`, `+3 al ataque con arma.`, "#38bdf8");
+      } else if (pot.effect === "true_sight") {
+        player.trueSightBonus = 2; player.tempACBonus += 2;
+        appendRoll20Card(`🔮 ${pot.name}`, `+2 a ataques y +2 CA.`, "#a78bfa");
+      }
+
+      refreshAllUI();
+    }
+
+    // =========================================================================
+    // 8. EVENTOS DE CÁMARA, REGLA LÁSER, ZOOM Y RATÓN EN EL TABLERO
+    // =========================================================================
+    window.addEventListener("keydown", e => {
+      if (e.code === "Space" && document.activeElement.tagName !== "INPUT") { spaceDown = true; canvas.style.cursor = "grab"; }
+      if (document.activeElement.tagName !== "INPUT" && e.key >= "1" && e.key <= "7") {
+        const slots = document.querySelectorAll("#actionDeckGrid .hotbar-slot");
+        const idx = Number(e.key) - 1;
+        if (slots[idx]) slots[idx].click();
+      }
+    });
+    window.addEventListener("keyup", e => { if (e.code === "Space") { spaceDown = false; isPanning = false; canvas.style.cursor = vttTool === "ruler" ? "cell" : "crosshair"; } });
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      adjustZoom(e.deltaY < 0 ? 0.12 : -0.12, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    canvas.addEventListener("mousedown", e => {
+      const rect = canvas.getBoundingClientRect();
+      const wPos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+
+      if (e.button === 1 || (e.button === 0 && spaceDown)) {
+        e.preventDefault();
+        isPanning = true;
+        panStart = { x: e.clientX - camera.x, y: e.clientY - camera.y };
+        canvas.style.cursor = "grabbing";
+        return;
+      }
+
+      if (e.button === 0 && vttTool === "ruler") {
+        rulerStart = { x: wPos.x, y: wPos.y };
+      }
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (!isPanning) return;
+      camera.x = e.clientX - panStart.x;
+      camera.y = e.clientY - panStart.y;
+      clampCamera();
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (isPanning) { isPanning = false; canvas.style.cursor = spaceDown ? "grab" : (vttTool === "ruler" ? "cell" : "crosshair"); }
+    });
+
+    canvas.addEventListener("mousemove", e => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.screenX = e.clientX - rect.left;
+      mouse.screenY = e.clientY - rect.top;
+      const wPos = screenToWorld(mouse.screenX, mouse.screenY);
+      mouse.worldX = wPos.x; mouse.worldY = wPos.y; mouse.inside = true;
+      const p = getPlayer();
+      if (p && !activeEffect && !isPanning) p.facingAngle = Math.atan2(mouse.worldY - p.y, mouse.worldX - p.x);
+    });
+
+    canvas.addEventListener("mouseleave", () => { mouse.inside = false; });
+
+    canvas.addEventListener("click", e => {
+      if (isPanning || spaceDown || vttTool === "ruler") return;
+      const rect = canvas.getBoundingClientRect();
+      const wPos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+
+      if (pendingSpawnKey) {
+        executeSpawnAt(pendingSpawnKey, wPos.x, wPos.y);
+        pendingSpawnKey = null;
+        document.getElementById("placementBanner").classList.add("hidden");
+        return;
+      }
+
+      if (e.shiftKey) movePlayerTo(wPos.x, wPos.y);
+      else triggerPlayerAction(wPos.x, wPos.y);
+    });
+
+    canvas.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      if (vttTool === "ruler") { rulerStart = null; return; }
+      const rect = canvas.getBoundingClientRect();
+      const wPos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      movePlayerTo(wPos.x, wPos.y);
+    });
+
+    // =========================================================================
+    // 9. INTERFAZ Y MODAL BUILDER
+    // =========================================================================
+    function refreshAllUI() {
+      const player = getPlayer();
+      if (player) syncUnitFromBuild(player);
+      updateHeroSummaryStrip();
+      renderClassFeaturesHud();
+      renderRosterCards();
+      renderActionDeck();
+      if (gameMode === "turn") renderInitiativeBar();
+    }
+
+    function updateHeroSummaryStrip() {
+      const strip = document.getElementById("heroSummaryStrip");
+      const player = getPlayer();
+      const activeBuild = player ? player.build : savedHeroBuild;
+      const comp = computeBuildStats(activeBuild, player);
+      const c1 = CLASSES_DB[activeBuild.primaryClass];
+      const c2 = activeBuild.multiClass !== "none" ? CLASSES_DB[activeBuild.multiClass] : null;
+      const label = `${c1.name} ${activeBuild.primaryLvl}${c2 ? ` / ${c2.name} ${activeBuild.multiLvl}` : ""}`;
+      const hpDisplay = player ? `${player.hp}/${comp.maxHp}${player.tempHp ? ` (+${player.tempHp})` : ""}` : `${comp.maxHp}/${comp.maxHp}`;
+
+      strip.innerHTML = `
+        <span class="font-bold text-[#38bdf8]">🧙‍♂️ ${label}</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#171c38] border border-[#38bdf8]/30 font-bold text-white">CA ${comp.ac}</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#171c38] border border-emerald-400/30 font-bold text-emerald-300">PG ${hpDisplay}</span>
+        <span class="px-1.5 py-0.5 rounded bg-[#171c38] border border-[#a78bfa]/30 font-bold text-[#c4b5fd]">CD ${comp.spellDC}</span>
+      `;
+    }
+
+    function renderClassFeaturesHud() {
+      const hud = document.getElementById("classFeaturesHud");
+      const player = getPlayer();
+      if (!player || !player.build) { hud.innerHTML = ""; return; }
+      const comp = computeBuildStats(player.build, player);
+
+      hud.innerHTML = comp.unlockedFeatures.map(f => {
+        const active =
+          (f.id === "rage" && player.raging) || (f.id === "reckless" && player.reckless) ||
+          (f.id === "divine_smite" && player.smiteReady) || (f.id === "hunters_mark" && player.huntersMark) ||
+          (f.id === "hex" && player.hexActive) || (f.id === "quickened_spell" && player.quickened) ||
+          (f.id === "empowered_spell" && player.empowered) || (f.id === "bardic_inspiration" && player.inspired);
+        return `
+          <button type="button" onclick="activateClassFeature('${f.id}')" title="${f.desc}"
+            class="px-2 py-0.5 rounded-lg text-[10px] font-bold transition cursor-pointer backdrop-blur-sm border ${active ? "bg-[#a78bfa]/40 border-[#fde047] text-[#fde047]" : "bg-[#070812]/85 border-[#a78bfa]/45 text-[#c4b5fd] hover:border-[#38bdf8] hover:text-white"}">
+            ⚡ ${f.name}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function activateClassFeature(featureId) {
+      const player = getPlayer();
+      const comp = computeBuildStats(player.build, player);
+      if (!player || player.hp <= 0) return;
+
+      if (featureId === "rage") {
+        player.raging = !player.raging;
+        if (player.raging) {
+          shockwaves.push({ x: player.x, y: player.y, r: 8, maxR: 68, color: "#ef4444", alpha: 1, lineWidth: 4 });
+          spawnParticles(player.x, player.y, 32, ["#ef4444", "#dc2626", "#fca5a5"], 1.5, 6, 2, 5, 24);
+          shakeTime = 10; shakeIntensity = 6;
+        }
+        appendRoll20Card("🔥 Furia", player.raging ? "<b class='text-red-400'>¡ACTIVADA!</b> (+2 daño y resistencia física)." : "Desactivada.", "#ef4444");
+      }
+      else if (featureId === "reckless") { player.reckless = !player.reckless; appendRoll20Card("⚔️ Ataque Temerario", player.reckless ? "Ventaja en FUE." : "Desactivado.", "#ef4444"); }
+      else if (featureId === "second_wind") {
+        const r = rollDice(1, 10); const heal = r.total + player.build.primaryLvl;
+        player.hp = Math.min(player.maxHp, player.hp + heal);
+        VFX.spawn("solar_pillar", player.x, player.y, 28, "#34d399");
+        const badge = makeR20Badge(heal, `Rolling 1d10 + ${player.build.primaryLvl} = (${r.rolls[0]}) + ${player.build.primaryLvl} = ${heal}`, "heal");
+        appendRoll20Card("💚 Tomar Aliento", `Recuperas ${badge} PG.`, "#34d399");
+      } else if (featureId === "action_surge") {
+        player.actionUsed = false; player.attacksLeft = comp.attacksPerAction;
+        VFX.spawn("wind_gust", player.x, player.y, 38, "#38bdf8");
+        appendRoll20Card("⚡ ¡Acción Súbita!", "Ganas una Acción extra inmediata.", "#38bdf8");
+      } else if (featureId === "lay_on_hands") {
+        const heal = 5 * player.build.primaryLvl;
+        player.hp = Math.min(player.maxHp, player.hp + heal);
+        VFX.spawn("solar_pillar", player.x, player.y, 32, "#fde047");
+        appendRoll20Card("✨ Imposición de Manos", `Sanas <b>+${heal} PG</b>.`, "#fde047");
+      } else if (featureId === "divine_smite" || featureId === "eldritch_smite") {
+        player.smiteReady = !player.smiteReady;
+        appendRoll20Card("☀️ Castigo Preparado", player.smiteReady ? "+2d8 radiante en tu próximo impacto." : "Cancelado.", "#fde047");
+      } else if (featureId === "cunning_dash" || featureId === "step_wind") {
+        player.movedM = Math.max(0, player.movedM - 9.0);
+        VFX.spawn("wind_gust", player.x, player.y, 32, "#bae6fd");
+        appendRoll20Card("💨 Carrera Ágil", "+9.0 m de movimiento extra.", "#38bdf8");
+      } else if (featureId === "flurry_blows" || featureId === "frenzy") {
+        player.attacksLeft += 1;
+        appendRoll20Card("👊 Ataque Extra", "+1 ataque adicional.", "#38bdf8");
+      } else if (featureId === "hunters_mark") { player.huntersMark = !player.huntersMark; }
+      else if (featureId === "hex") { player.hexActive = !player.hexActive; }
+      else if (featureId === "quickened_spell") { player.quickened = !player.quickened; }
+      else if (featureId === "empowered_spell" || featureId === "star_map") { player.empowered = !player.empowered; }
+      else if (featureId === "bardic_inspiration" || featureId === "cosmic_omen") { player.inspired = true; }
+      else if (featureId === "arcane_recovery") { slotsUsed = 0; appendRoll20Card("📘 Recuperación Arcana", "Ranuras restauradas.", "#38bdf8"); }
+      else if (featureId === "wild_shape") { player.tempHp += 24; VFX.spawn("nature_vines", player.x, player.y, 36, "#22c55e"); appendRoll20Card("🐻 Forma Salvaje", "+24 PG temporales.", "#34d399"); }
+      else if (featureId === "channel_divinity" || featureId === "song_of_rest") {
+        const r = rollDice(2, 8); const heal = r.total + comp.totalLevel;
+        units.filter(u => (u.team === "player" || u.team === "ally") && u.hp > 0).forEach(u => {
+          u.hp = Math.min(u.maxHp, u.hp + heal);
+          VFX.spawn("solar_pillar", u.x, u.y, 30, "#fde047");
+        });
+        const badge = makeR20Badge(heal, `Rolling 2d8 + ${comp.totalLevel} = (${r.rolls.join("+")}) + ${comp.totalLevel} = ${heal}`, "heal");
+        appendRoll20Card("☀️ Sanación Grupal (9 m)", `Todos los aliados recuperan ${badge} PG.`, "#fde047");
+      }
+      refreshAllUI();
+    }
+
+    function renderRosterCards() {
+      const list = document.getElementById("rosterCardsList");
+      const activeCount = units.filter(u => u.hp > 0).length;
+      document.getElementById("unitCounterBadge").textContent = `${activeCount} activas`;
+
+      if (!units.length) {
+        list.innerHTML = `<div class="text-[10.5px] text-[#94a3b8] py-0.5">Tablero vacío. Pulsa <b>➕</b> a la izquierda para desplegar.</div>`;
+        return;
+      }
+
+      list.innerHTML = units.map(u => {
+        const isDead = u.hp <= 0;
+        const border = u.team === "player" ? "border-[#38bdf8]/50" : u.team === "ally" ? "border-emerald-400/50" : "border-[#a78bfa]/40";
+        return `
+          <div class="shrink-0 px-2 py-1 rounded-lg bg-[#12162e] border ${border} ${isDead ? "opacity-40" : ""} flex items-center gap-1.5">
+            <div>
+              <div class="text-[10.5px] font-bold text-white truncate max-w-[110px]">${u.name}</div>
+              <div class="text-[9.5px] text-[#94a3b8]">PG ${u.hp}/${u.maxHp} &bull; CA ${u.ac}</div>
+            </div>
+            ${u.build ? `<button type="button" onclick="openEntityBuilder('${u.id}')" class="px-1.5 py-0.5 rounded bg-[#38bdf8]/20 hover:bg-[#38bdf8]/40 text-[#38bdf8] text-[10.5px] font-bold cursor-pointer" title="Configurar Clase y Equipo">⚙️</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setActionTab(tab) {
+      activeActionTab = tab;
+      ["weapons", "spells", "scrolls", "potions", "maneuvers"].forEach(t => {
+        const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!el) return;
+        el.className = t === tab
+          ? "px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-[#38bdf8] text-[#070812] cursor-pointer"
+          : "px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-white/5 text-[#94a3b8] hover:text-white cursor-pointer";
+      });
+      renderActionDeck();
+    }
+
+    function selectCombatAction(category, id) {
+      selectedAction = { category, id };
+      setVttTool("select");
+      renderActionDeck();
+      updateEquippedHud();
+    }
+
+    function updateEquippedHud() {
+      const hud = document.getElementById("equippedHud");
+      const player = getPlayer();
+      const distM = player && mouse.inside ? pxToMeters(Math.hypot(mouse.worldX - player.x, mouse.worldY - player.y)) : 0;
+
+      let label = "Acción", color = "#38bdf8";
+      if (selectedAction.category === "weapons") {
+        const w = WEAPONS_DB.find(x => x.id === selectedAction.id);
+        if (w) { label = `⚔️ ${w.name} (${formatM(w.reachM)})`; color = w.color; }
+      } else if (selectedAction.category === "spells" || selectedAction.category === "scrolls") {
+        const s = ALL_SPELLS.find(x => x.id === selectedAction.id);
+        if (s) { label = `${s.rawName} (${formatM(s.rangeM || 18)})`; color = s.color; }
+      } else if (selectedAction.category === "maneuvers") {
+        const m = MANEUVERS_CATALOG.find(x => x.id === selectedAction.id);
+        if (m) { label = `${m.icon} ${m.name}`; color = "#c4b5fd"; }
+      }
+      hud.innerHTML = `<span style="color:${color}" class="font-bold">${label}</span> <span class="text-[#94a3b8]">(${formatM(distM)})</span>`;
+    }
+
+    function renderActionDeck() {
+      const grid = document.getElementById("actionDeckGrid");
+      const player = getPlayer();
+      const activeBuild = player ? player.build : savedHeroBuild;
+      const comp = computeBuildStats(activeBuild, player);
+      const q = cleanKey(document.getElementById("deckSearchInput")?.value || "");
+      const isFree = gameMode === "sandbox";
+
+      if (activeActionTab === "weapons") {
+        const list = WEAPONS_DB.filter(w => (isFree || activeBuild.equippedWeapons.includes(w.id)) && (!q || cleanKey(w.name).includes(q)));
+        grid.innerHTML = list.map((w, i) => {
+          const sel = selectedAction.category === "weapons" && selectedAction.id === w.id;
+          const mod = w.stat === "dex" ? comp.mods.dex : w.stat === "finesse" ? Math.max(comp.mods.str, comp.mods.dex) : comp.mods.str;
+          return `
+            <button type="button" onclick="selectCombatAction('weapons', '${w.id}')"
+              class="hotbar-slot ${sel ? "selected" : ""} ${w.id === "guts" ? "guts-glow" : ""} rounded-xl p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[9px] font-bold text-[#94a3b8]">${i < 7 ? `[${i + 1}]` : w.category}</span>
+                <span class="text-[9.5px] font-bold text-[#38bdf8]">${formatM(w.reachM)}</span>
+              </div>
+              <div class="text-[11px] font-bold text-white truncate">${w.name}</div>
+              <div class="text-[9.5px] font-semibold" style="color:${w.color}">1d20${fmtMod(comp.prof + mod)} | ${w.diceCount}d${w.diceSides}${fmtMod(mod)}</div>
+            </button>
+          `;
+        }).join("");
+      } else if (activeActionTab === "spells") {
+        const list = ALL_SPELLS.filter(s => (isFree || activeBuild.preparedSpells.includes(s.id)) && (!q || s.key.includes(q)));
+        grid.innerHTML = list.map((s, i) => {
+          const sel = selectedAction.category === "spells" && selectedAction.id === s.id;
+          return `
+            <button type="button" onclick="selectCombatAction('spells', '${s.id}')"
+              class="hotbar-slot ${sel ? "selected" : ""} rounded-xl p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[9px] font-bold text-[#c4b5fd]">${s.level === 0 ? "T" : `N${s.level}`} ${i < 7 ? `[${i + 1}]` : ""}</span>
+                <span class="text-[9.5px] font-bold text-[#38bdf8]">${formatM(s.rangeM)}</span>
+              </div>
+              <div class="text-[11px] font-bold text-white truncate">${s.rawName}</div>
+              <div class="text-[9.5px] font-semibold" style="color:${s.color}">${s.diceCount > 0 ? `${s.diceCount}d${s.diceSides}` : "Utilidad"}</div>
+            </button>
+          `;
+        }).join("");
+      } else if (activeActionTab === "scrolls") {
+        const sIds = Object.keys(activeBuild.scrollsBelt).filter(id => activeBuild.scrollsBelt[id] > 0);
+        const list = ALL_SPELLS.filter(s => (isFree || sIds.includes(s.id)) && (!q || s.key.includes(q)));
+        if (!list.length) {
+          grid.innerHTML = `<div class="col-span-full text-center text-[11px] text-[#94a3b8] py-2">Sin pergaminos equipados. Añádelos en <b>Editar Ficha</b> o cambia a <b>⚡ Libre</b>.</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(s => {
+          const sel = selectedAction.category === "scrolls" && selectedAction.id === s.id;
+          const qtyLabel = isFree ? "📜 ∞" : `📜 x${activeBuild.scrollsBelt[s.id]}`;
+          return `
+            <button type="button" onclick="selectCombatAction('scrolls', '${s.id}')"
+              class="hotbar-slot ${sel ? "selected" : ""} rounded-xl p-1.5 flex flex-col justify-between border-amber-500/40">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[9px] font-bold text-amber-300">${qtyLabel}</span>
+                <span class="text-[9.5px] font-bold text-[#38bdf8]">Nvl ${s.level}</span>
+              </div>
+              <div class="text-[11px] font-bold text-amber-200 truncate">${s.name}</div>
+              <div class="text-[9.5px] text-[#94a3b8]">${formatM(s.rangeM)}</div>
+            </button>
+          `;
+        }).join("");
+      } else if (activeActionTab === "potions") {
+        const list = POTIONS_DB.filter(p => (isFree || (activeBuild.potionsBelt[p.id] || 0) > 0) && (!q || cleanKey(p.name).includes(q)));
+        grid.innerHTML = list.map(p => {
+          const qtyLabel = isFree ? "∞" : `x${activeBuild.potionsBelt[p.id]}`;
+          return `
+            <button type="button" onclick="usePotion('${p.id}')"
+              class="hotbar-slot rounded-xl p-1.5 flex flex-col justify-between border-emerald-500/35">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-[9px] text-emerald-300 font-bold">🧪</span>
+                <span class="text-[9.5px] font-bold text-emerald-300">${qtyLabel}</span>
+              </div>
+              <div class="text-[11px] font-bold text-white truncate">${p.name.replace("⚗️ ", "")}</div>
+              <div class="text-[9.5px] text-[#94a3b8] truncate">${p.desc}</div>
+            </button>
+          `;
+        }).join("");
+      } else if (activeActionTab === "maneuvers") {
+        grid.innerHTML = MANEUVERS_CATALOG.map((m, i) => {
+          const sel = selectedAction.category === "maneuvers" && selectedAction.id === m.id;
+          return `
+            <button type="button" onclick="selectCombatAction('maneuvers', '${m.id}')"
+              class="hotbar-slot ${sel ? "selected" : ""} rounded-xl p-1.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs">${m.icon} [${i + 1}]</span>
+                <span class="text-[9px] font-bold text-[#c4b5fd]">${m.tag}</span>
+              </div>
+              <div class="text-[11px] font-bold text-white">${m.name}</div>
+              <div class="text-[9.5px] text-[#94a3b8] truncate">${m.desc}</div>
+            </button>
+          `;
+        }).join("");
+      }
+      updateEquippedHud();
+    }
+
+    // =========================================================================
+    // 10. MODAL EDITOR PARA CUALQUIER PERSONAJE CON CLASE
+    // =========================================================================
+    let modalSearchQuery = "", modalSpellLevelFilter = "all";
+
+    function openEntityBuilder(unitId = "player") {
+      const classUnits = units.filter(u => u.build);
+      const sel = document.getElementById("editingEntitySelect");
+
+      if (!classUnits.length) {
+        editingUnitId = "player_pre";
+        sel.innerHTML = `<option value="player_pre" selected>[Plantilla Héroe] ${savedHeroName}</option>`;
+      } else {
+        if (!classUnits.some(u => u.id === unitId)) unitId = classUnits[0].id;
+        editingUnitId = unitId;
+        sel.innerHTML = classUnits.map(u => {
+          const tag = u.team === "player" ? "Héroe" : u.team === "ally" ? "Aliado NPC" : "Enemigo NPC";
+          return `<option value="${u.id}" ${u.id === editingUnitId ? "selected" : ""}>[${tag}] ${u.name}</option>`;
+        }).join("");
+      }
+
+      document.getElementById("builderModal").classList.remove("hidden");
+      renderBuilderContent();
+    }
+
+    function closeBuilderModal() {
+      document.getElementById("builderModal").classList.add("hidden");
+      refreshAllUI();
+    }
+
+    function switchEditingEntity(unitId) {
+      editingUnitId = unitId;
+      renderBuilderContent();
+    }
+
+    function setBuilderTab(tab) {
+      activeBuilderTab = tab;
+      ["stats", "gear", "spells", "scrolls", "potions"].forEach(t => {
+        const el = document.getElementById("bTab" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!el) return;
+        el.className = t === tab
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#38bdf8] text-[#070812] cursor-pointer"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-[#171c38] text-[#94a3b8] hover:text-white cursor-pointer";
+      });
+      renderBuilderContent();
+    }
+
+    function getEditingUnit() {
+      const found = units.find(u => u.id === editingUnitId) || getPlayer();
+      if (found) return found;
+      return {
+        get name() { return savedHeroName; },
+        set name(v) { savedHeroName = v; },
+        build: savedHeroBuild
+      };
+    }
+
+    function renderBuilderContent() {
+      const container = document.getElementById("builderContent");
+      const unit = getEditingUnit();
+      const build = unit.build;
+      const comp = computeBuildStats(build, unit);
+
+      if (activeBuilderTab === "stats") {
+        const statLabels = [
+          { key: "str", label: "FUE" }, { key: "dex", label: "DES" }, { key: "con", label: "CON" },
+          { key: "int", label: "INT" }, { key: "wis", label: "SAB" }, { key: "cha", label: "CAR" }
+        ];
+        const c1 = CLASSES_DB[build.primaryClass];
+        const c2 = build.multiClass !== "none" ? CLASSES_DB[build.multiClass] : null;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[#0b0e1e] p-4 rounded-xl border border-[#38bdf8]/25 space-y-3">
+              <div>
+                <label class="text-[11px] text-[#94a3b8] block mb-1">Nombre del Personaje / NPC</label>
+                <input type="text" value="${unit.name}" onchange="getEditingUnit().name=this.value; renderRosterCards();"
+                  class="w-full bg-[#12162e] border border-[#38bdf8]/35 rounded-lg p-2 text-white font-bold" />
+              </div>
+              <h3 class="text-xs font-bold text-[#38bdf8] uppercase">Atributos Base (8–20)</h3>
+              <div class="grid grid-cols-3 gap-2">
+                ${statLabels.map(st => {
+                  const val = build.stats[st.key];
+                  return `
+                    <div class="bg-[#12162e] p-2 rounded-xl border border-white/10 text-center">
+                      <div class="text-[10px] font-bold text-[#94a3b8]">${st.label}</div>
+                      <div class="text-base font-extrabold text-white my-0.5">${val} <span class="text-xs text-[#38bdf8]">(${fmtMod(getStatMod(val))})</span></div>
+                      <div class="flex justify-center gap-1.5">
+                        <button type="button" onclick="getEditingUnit().build.stats['${st.key}']=Math.max(8,getEditingUnit().build.stats['${st.key}']-1); renderBuilderContent();" class="w-6 h-6 rounded bg-white/10 hover:bg-red-500/40 font-bold cursor-pointer">-</button>
+                        <button type="button" onclick="getEditingUnit().build.stats['${st.key}']=Math.min(20,getEditingUnit().build.stats['${st.key}']+1); renderBuilderContent();" class="w-6 h-6 rounded bg-white/10 hover:bg-emerald-500/40 font-bold cursor-pointer">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="bg-[#0b0e1e] p-4 rounded-xl border border-[#a78bfa]/30 space-y-3">
+              <h3 class="text-xs font-bold text-[#c4b5fd] uppercase">Clase Principal, Subclase y Multiclase</h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-[#94a3b8] block mb-1">Clase Principal</label>
+                  <select onchange="const b=getEditingUnit().build; b.primaryClass=this.value; b.primarySub=Object.keys(CLASSES_DB[this.value].subclasses)[0]; b.preparedSpells=getAllowedSpellsForBuild(b).slice(0,14).map(s=>s.id); renderBuilderContent();"
+                    class="w-full bg-[#12162e] border border-[#38bdf8]/35 rounded-lg p-2 text-white">
+                    ${Object.keys(CLASSES_DB).map(k => `<option value="${k}" ${build.primaryClass === k ? "selected" : ""}>${CLASSES_DB[k].name}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-[#94a3b8] block mb-1">Subclase</label>
+                  <select onchange="const b=getEditingUnit().build; b.primarySub=this.value; b.preparedSpells=getAllowedSpellsForBuild(b).slice(0,14).map(s=>s.id); renderBuilderContent();"
+                    class="w-full bg-[#12162e] border border-[#38bdf8]/35 rounded-lg p-2 text-white">
+                    ${Object.keys(c1.subclasses).map(sk => `<option value="${sk}" ${build.primarySub === sk ? "selected" : ""}>${c1.subclasses[sk].name}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-[#94a3b8] block mb-1">Nivel (1-20)</label>
+                  <input type="number" min="1" max="20" value="${build.primaryLvl}" onchange="getEditingUnit().build.primaryLvl=Math.min(20,Math.max(1,Number(this.value)||1)); renderBuilderContent();"
+                    class="w-full bg-[#12162e] border border-[#38bdf8]/35 rounded-lg p-2 text-white font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-[#94a3b8] block mb-1">Multiclase</label>
+                  <select onchange="const b=getEditingUnit().build; b.multiClass=this.value; if(this.value!=='none') b.multiSub=Object.keys(CLASSES_DB[this.value].subclasses)[0]; renderBuilderContent();"
+                    class="w-full bg-[#12162e] border border-[#a78bfa]/35 rounded-lg p-2 text-white">
+                    <option value="none" ${build.multiClass === "none" ? "selected" : ""}>— Ninguna —</option>
+                    ${Object.keys(CLASSES_DB).map(k => `<option value="${k}" ${build.multiClass === k ? "selected" : ""}>${CLASSES_DB[k].name}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-[#94a3b8] block mb-1">Subclase Multi</label>
+                  <select ${!c2 ? "disabled" : ""} onchange="getEditingUnit().build.multiSub=this.value; renderBuilderContent();"
+                    class="w-full bg-[#12162e] border border-[#a78bfa]/35 rounded-lg p-2 text-white disabled:opacity-40">
+                    ${c2 ? Object.keys(c2.subclasses).map(sk => `<option value="${sk}" ${build.multiSub === sk ? "selected" : ""}>${c2.subclasses[sk].name}</option>`).join("") : `<option>—</option>`}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-[#94a3b8] block mb-1">Nivel Multi</label>
+                  <input type="number" min="1" max="19" value="${build.multiLvl}" ${!c2 ? "disabled" : ""} onchange="getEditingUnit().build.multiLvl=Math.min(19,Math.max(1,Number(this.value)||1)); renderBuilderContent();"
+                    class="w-full bg-[#12162e] border border-[#a78bfa]/35 rounded-lg p-2 text-white font-bold disabled:opacity-40" />
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-white/10">
+                <div class="text-[11px] font-bold text-[#38bdf8] mb-1">Rasgos Desbloqueados (${comp.maxHp} PG | CA ${comp.ac}):</div>
+                <div class="space-y-1 max-h-36 overflow-y-auto custom-scroll">
+                  ${comp.unlockedFeatures.map(f => `<div class="p-1.5 rounded bg-[#12162e] border border-[#a78bfa]/20"><b class="text-[#c4b5fd]">${f.name}:</b> ${f.desc}</div>`).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeBuilderTab === "gear") {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="bg-[#0b0e1e] p-4 rounded-xl border border-[#38bdf8]/25">
+              <h3 class="text-xs font-bold text-[#38bdf8] uppercase mb-2">Armadura y Escudo (CA: ${comp.ac})</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                ${ARMORS_DB.map(a => `
+                  <button type="button" onclick="getEditingUnit().build.armorId='${a.id}'; renderBuilderContent();"
+                    class="p-2.5 rounded-xl border text-left cursor-pointer ${build.armorId === a.id ? "bg-[#38bdf8]/20 border-[#38bdf8] text-white" : "bg-[#12162e] border-white/10 text-[#94a3b8]"}">
+                    <div class="font-bold">${a.name}</div>
+                    <div class="text-[10.5px] text-[#38bdf8]">CA Base ${a.baseAC}</div>
+                  </button>
+                `).join("")}
+                <button type="button" onclick="const b=getEditingUnit().build; b.hasShield=!b.hasShield; renderBuilderContent();"
+                  class="p-2.5 rounded-xl border text-left cursor-pointer ${build.hasShield ? "bg-[#a78bfa]/25 border-[#a78bfa] text-white" : "bg-[#12162e] border-white/10 text-[#94a3b8]"}">
+                  <div class="font-bold">🛡️ Escudo</div>
+                  <div class="text-[10.5px] text-[#c4b5fd]">${build.hasShield ? "+2 CA" : "No"}</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-[#0b0e1e] p-4 rounded-xl border border-[#a78bfa]/25">
+              <h3 class="text-xs font-bold text-[#c4b5fd] uppercase mb-2">Armas Equipadas (Máx. 7)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                ${WEAPONS_DB.map(w => {
+                  const eq = build.equippedWeapons.includes(w.id);
+                  return `
+                    <button type="button" onclick="const b=getEditingUnit().build; const i=b.equippedWeapons.indexOf('${w.id}'); if(i!==-1){if(b.equippedWeapons.length>1)b.equippedWeapons.splice(i,1);}else if(b.equippedWeapons.length<7){b.equippedWeapons.push('${w.id}');} renderBuilderContent();"
+                      class="p-2.5 rounded-xl border text-left cursor-pointer ${eq ? "bg-[#38bdf8]/20 border-[#38bdf8] text-white" : "bg-[#12162e] border-white/10 text-[#94a3b8]"}">
+                      <div class="flex justify-between text-[10px]"><span>${w.category}</span><span class="text-[#38bdf8] font-bold">${formatM(w.reachM)}</span></div>
+                      <div class="font-bold">${eq ? "✅ " : ""}${w.name}</div>
+                      <div class="text-[10.5px]" style="color:${w.color}">${w.diceCount}d${w.diceSides} &bull; ${w.props}</div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeBuilderTab === "spells") {
+        const pool = getAllowedSpellsForBuild(build).filter(sp => {
+          const lvlOk = modalSpellLevelFilter === "all" || sp.level === Number(modalSpellLevelFilter);
+          const qOk = !modalSearchQuery || sp.key.includes(cleanKey(modalSearchQuery));
+          return lvlOk && qOk;
+        });
+
+        container.innerHTML = `
+          <div class="bg-[#0b0e1e] p-4 rounded-xl border border-[#a78bfa]/30 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-xs font-bold text-[#c4b5fd] uppercase">Grimorio (${pool.length} conjuros &bull; Preparados: ${build.preparedSpells.length})</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="const b=getEditingUnit().build; b.filterSpellsByClass=!b.filterSpellsByClass; renderBuilderContent();"
+                  class="px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer ${build.filterSpellsByClass ? "bg-[#38bdf8]/20 border-[#38bdf8] text-[#38bdf8]" : "bg-[#8b5cf6]/25 border-[#a78bfa] text-white"}">
+                  ${build.filterSpellsByClass ? "🎯 Filtro Clase: ON" : "🌐 Todos los Hechizos"}
+                </button>
+                <input type="text" value="${modalSearchQuery}" placeholder="Buscar..." oninput="modalSearchQuery=this.value; renderBuilderContent();"
+                  class="px-3 py-1 rounded-lg bg-[#12162e] border border-[#38bdf8]/35 text-white" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${["all", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(lvl => `
+                <button type="button" onclick="modalSpellLevelFilter='${lvl}'; renderBuilderContent();"
+                  class="px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${String(modalSpellLevelFilter) === String(lvl) ? "bg-[#38bdf8] text-[#070812]" : "bg-[#12162e] text-[#94a3b8]"}">
+                  ${lvl === "all" ? "Todos" : (lvl === 0 ? "Trucos" : `Nvl ${lvl}`)}
+                </button>
+              `).join("")}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-80 overflow-y-auto custom-scroll">
+              ${pool.map(s => {
+                const prep = build.preparedSpells.includes(s.id);
+                return `
+                  <button type="button" onclick="const b=getEditingUnit().build; const i=b.preparedSpells.indexOf('${s.id}'); if(i!==-1)b.preparedSpells.splice(i,1); else b.preparedSpells.push('${s.id}'); renderBuilderContent();"
+                    class="p-2 rounded-xl border text-left cursor-pointer ${prep ? "bg-[#8b5cf6]/25 border-[#a78bfa] text-white" : "bg-[#12162e] border-white/10 text-[#94a3b8]"}">
+                    <div class="flex justify-between"><span class="font-bold truncate">${prep ? "✅ " : ""}${s.rawName}</span><span class="text-[10px] text-[#38bdf8]">Nvl ${s.level}</span></div>
+                    <div class="text-[10px]" style="color:${s.color}">${formatM(s.rangeM)} &bull; ${s.diceCount > 0 ? `${s.diceCount}d${s.diceSides}` : "Utilidad"}</div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else if (activeBuilderTab === "scrolls") {
+        const pool = ALL_SPELLS.filter(sp => {
+          const lvlOk = modalSpellLevelFilter === "all" || sp.level === Number(modalSpellLevelFilter);
+          const qOk = !modalSearchQuery || sp.key.includes(cleanKey(modalSearchQuery));
+          return lvlOk && qOk;
+        });
+        container.innerHTML = `
+          <div class="bg-[#0b0e1e] p-4 rounded-xl border border-amber-500/35 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="text-xs font-bold text-amber-300 uppercase">📜 Todos los Pergaminos Mágicos (${pool.length} disponibles)</span>
+              <input type="text" value="${modalSearchQuery}" placeholder="Buscar pergamino..." oninput="modalSearchQuery=this.value; renderBuilderContent();"
+                class="px-3 py-1 rounded-lg bg-[#12162e] border border-amber-500/35 text-white" />
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${["all", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(lvl => `
+                <button type="button" onclick="modalSpellLevelFilter='${lvl}'; renderBuilderContent();"
+                  class="px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${String(modalSpellLevelFilter) === String(lvl) ? "bg-amber-400 text-[#070812]" : "bg-[#12162e] text-[#94a3b8]"}">
+                  ${lvl === "all" ? "Todos" : (lvl === 0 ? "Trucos" : `Nvl ${lvl}`)}
+                </button>
+              `).join("")}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto custom-scroll">
+              ${pool.map(s => {
+                const qty = build.scrollsBelt[s.id] || 0;
+                return `
+                  <div class="p-2 rounded-xl bg-[#12162e] border ${qty > 0 ? "border-amber-400/60" : "border-white/10"} flex items-center justify-between gap-2">
+                    <div class="truncate"><div class="font-bold text-amber-200 truncate">📜 ${s.name}</div><div class="text-[10px] text-[#94a3b8]">Nvl ${s.level} &bull; ${formatM(s.rangeM)}</div></div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="const b=getEditingUnit().build; b.scrollsBelt['${s.id}']=Math.max(0,(b.scrollsBelt['${s.id}']||0)-1); renderBuilderContent();" class="w-6 h-6 rounded bg-white/10 font-bold cursor-pointer">-</button>
+                      <span class="font-bold text-amber-300 w-4 text-center">${qty}</span>
+                      <button type="button" onclick="const b=getEditingUnit().build; b.scrollsBelt['${s.id}']=Math.min(10,(b.scrollsBelt['${s.id}']||0)+1); renderBuilderContent();" class="w-6 h-6 rounded bg-white/10 font-bold cursor-pointer">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else if (activeBuilderTab === "potions") {
+        const total = Object.values(build.potionsBelt).reduce((a, b) => a + b, 0);
+        const filtered = POTIONS_DB.filter(p => !modalSearchQuery || cleanKey(p.name).includes(cleanKey(modalSearchQuery)));
+        container.innerHTML = `
+          <div class="bg-[#0b0e1e] p-4 rounded-xl border border-emerald-500/30 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-emerald-300 uppercase">🧪 Pociones (${total} / 10)</span>
+              <input type="text" value="${modalSearchQuery}" placeholder="Buscar..." oninput="modalSearchQuery=this.value; renderBuilderContent();"
+                class="px-3 py-1 rounded-lg bg-[#12162e] border border-emerald-500/35 text-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 max-h-80 overflow-y-auto custom-scroll">
+              ${filtered.map(p => {
+                const qty = build.potionsBelt[p.id] || 0;
+                return `
+                  <div class="p-2 rounded-xl bg-[#12162e] border ${qty > 0 ? "border-emerald-400/60" : "border-white/10"} flex items-center justify-between gap-2">
+                    <div class="truncate"><div class="font-bold text-white truncate">${p.name}</div><div class="text-[10px] text-[#94a3b8]">${p.desc}</div></div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="const b=getEditingUnit().build; b.potionsBelt['${p.id}']=Math.max(0,(b.potionsBelt['${p.id}']||0)-1); renderBuilderContent();" class="w-6 h-6 rounded bg-white/10 font-bold cursor-pointer">-</button>
+                      <span class="font-bold text-emerald-300 w-4 text-center">${qty}</span>
+                      <button type="button" onclick="const b=getEditingUnit().build; const tot=Object.values(b.potionsBelt).reduce((x,y)=>x+y,0); if(tot<10) b.potionsBelt['${p.id}']=(b.potionsBelt['${p.id}']||0)+1; renderBuilderContent();" class="w-6 h-6 rounded bg-white/10 font-bold cursor-pointer">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 11. RENDERIZADO VTT (LOSAS DE PIEDRA, AURAS DE HABILIDADES, TOKENS Y VFX)
+    // =========================================================================
+    function drawWorldGrid() {
+      if (stonePattern) {
+        ctx.fillStyle = stonePattern;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= WORLD_W; x += GRID_PX) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+      for (let y = 0; y <= WORLD_H; y += GRID_PX) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+
+      ctx.strokeStyle = "rgba(167, 139, 250, 0.55)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+    }
+
+    function drawScorchMarks() {
+      for (let i = scorchMarks.length - 1; i >= 0; i--) {
+        const sm = scorchMarks[i];
+        sm.alpha -= 0.0012;
+        if (sm.alpha <= 0) { scorchMarks.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = sm.alpha * 0.45;
+        const grad = ctx.createRadialGradient(sm.x, sm.y, 4, sm.x, sm.y, sm.radius);
+        grad.addColorStop(0, "#000000");
+        grad.addColorStop(0.65, sm.color);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawObstacles() {
+      for (const o of obstacles) {
+        ctx.save();
+        ctx.translate(o.x, o.y);
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(6, 8, o.w * 0.52, o.h * 0.52, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (o.type === "boulder") {
+          ctx.beginPath();
+          o.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.closePath();
+          const grad = ctx.createRadialGradient(-6, -6, 3, 0, 0, o.radius);
+          grad.addColorStop(0, "#334155");
+          grad.addColorStop(1, "#1e243b");
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#64748b";
+          ctx.stroke();
+        } else if (o.type === "pillar") {
+          ctx.beginPath();
+          ctx.arc(0, 0, o.radius, 0, Math.PI * 2);
+          ctx.fillStyle = "#1b1636";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#a78bfa";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, o.radius * 0.54, 0, Math.PI * 2);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#1a2038";
+          ctx.fillRect(-o.w / 2, -o.h / 2, o.w, o.h);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#475569";
+          ctx.strokeRect(-o.w / 2, -o.h / 2, o.w, o.h);
+        }
+
+        ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+        ctx.font = "bold 9px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(o.label, 0, o.radius + 12);
+        ctx.restore();
+      }
+    }
+
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - camera.x) / camera.zoom,
+        y: (sy - camera.y) / camera.zoom
+      };
+    }
+
+    function drawVttOverlays() {
+      const player = getPlayer();
+
+      if (vttTool === "ruler" && rulerStart && mouse.inside) {
+        const dx = mouse.worldX - rulerStart.x;
+        const dy = mouse.worldY - rulerStart.y;
+        const distPx = Math.hypot(dx, dy);
+        const distM = pxToMeters(distPx);
+        const cells = Math.round(distPx / GRID_PX);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(rulerStart.x, rulerStart.y);
+        ctx.lineTo(mouse.worldX, mouse.worldY);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(rulerStart.x, rulerStart.y, 5, 0, Math.PI * 2);
+        ctx.arc(mouse.worldX, mouse.worldY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const midX = (rulerStart.x + mouse.worldX) / 2;
+        const midY = (rulerStart.y + mouse.worldY) / 2 - 14;
+        ctx.fillStyle = "rgba(9, 11, 22, 0.92)";
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(midX - 56, midY - 12, 112, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 11px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${formatM(distM)} (${cells} cu)`, midX, midY + 3);
+        ctx.restore();
+      }
+
+      if (templateOverlay && player && mouse.inside) {
+        ctx.save();
+        const ang = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+
+        if (templateOverlay === "cone18") {
+          const rPx = metersToPx(18);
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          ctx.arc(player.x, player.y, rPx, ang - 0.52, ang + 0.52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (templateOverlay === "sphere6") {
+          const rPx = metersToPx(6);
+          ctx.beginPath();
+          ctx.arc(mouse.worldX, mouse.worldY, rPx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (templateOverlay === "line30") {
+          const lenPx = metersToPx(30);
+          ctx.translate(player.x, player.y);
+          ctx.rotate(ang);
+          ctx.fillRect(0, -GRID_PX * 0.5, lenPx, GRID_PX);
+          ctx.strokeRect(0, -GRID_PX * 0.5, lenPx, GRID_PX);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawAimReticle() {
+      const player = getPlayer();
+      if (!mouse.inside || vttTool === "ruler") return;
+
+      ctx.save();
+      if (pendingSpawnKey) {
+        ctx.beginPath();
+        ctx.arc(mouse.worldX, mouse.worldY, 22, 0, Math.PI * 2);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      if (!player) { ctx.restore(); return; }
+
+      let maxRangeM = 0;
+      if (selectedAction.category === "weapons") {
+        const w = WEAPONS_DB.find(x => x.id === selectedAction.id);
+        if (w) maxRangeM = w.reachM;
+      } else if (selectedAction.category === "spells" || selectedAction.category === "scrolls") {
+        const sp = ALL_SPELLS.find(s => s.id === selectedAction.id);
+        if (sp) maxRangeM = sp.rangeM;
+      }
+      if (maxRangeM > 0) {
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius + metersToPx(maxRangeM), 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 8]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (selectedAction.category === "spells" || selectedAction.category === "scrolls") {
+        const sp = ALL_SPELLS.find(s => s.id === selectedAction.id);
+        if (sp && sp.mode === "aoe") {
+          const rPx = metersToPx(sp.radiusM || 6);
+          ctx.beginPath(); ctx.arc(mouse.worldX, mouse.worldY, rPx, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(167, 139, 250, 0.12)"; ctx.fill();
+          ctx.setLineDash([6, 6]); ctx.strokeStyle = sp.color; ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.restore(); return;
+        }
+        if (sp && sp.mode === "cone") {
+          const rPx = metersToPx(sp.radiusM || 4.5);
+          const ang = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          ctx.arc(player.x, player.y, rPx, ang - 0.52, ang + 0.52);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(251, 146, 60, 0.14)";
+          ctx.fill();
+          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = sp.color;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+      }
+
+      if (selectedAction.category === "weapons") {
+        const w = WEAPONS_DB.find(x => x.id === selectedAction.id);
+        if (w && w.id === "guts") {
+          const rPx = metersToPx(w.reachM + 0.6);
+          const ang = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+          ctx.beginPath();
+          ctx.moveTo(player.x, player.y);
+          ctx.arc(player.x, player.y, rPx, ang - 1.15, ang + 1.15);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(239, 68, 68, 0.12)";
+          ctx.fill();
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(mouse.worldX, mouse.worldY, 10, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.8)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEquippedWeaponInHand(unit) {
+      ctx.save();
+      ctx.translate(unit.x, unit.y);
+      const walkBob = unit.moveTarget ? Math.sin(unit.stepTimer * 0.55) * 0.1 : 0;
+      const swing = unit.swingProgress > 0 ? Math.sin(unit.swingProgress * Math.PI) * 1.45 : 0;
+      ctx.rotate(unit.facingAngle + swing + walkBob);
+
+      let cat = "weapons";
+      let id = "longsword";
+      if (unit.id === "player") {
+        cat = selectedAction.category;
+        id = selectedAction.id;
+      } else if (unit.build) {
+        const clsObj = CLASSES_DB[unit.build.primaryClass];
+        if (clsObj && (clsObj.aiStyle === "caster" || clsObj.aiStyle === "support")) {
+          cat = "spells";
+          id = unit.build.preparedSpells[0] || "";
+        } else {
+          id = unit.build.equippedWeapons[0] || "longsword";
+        }
+      }
+
+      if (cat === "weapons") {
+        if (id === "guts") {
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(6, -3, 16, 6);
+          ctx.fillStyle = "#94a3b8";
+          ctx.beginPath();
+          ctx.arc(5, 0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(20, -11, 6, 22);
+          ctx.strokeRect(20, -11, 6, 22);
+          ctx.shadowColor = "rgba(239, 68, 68, 0.55)";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#111827";
+          ctx.beginPath();
+          ctx.moveTo(26, -9);
+          ctx.lineTo(84, -7);
+          ctx.lineTo(98, 0);
+          ctx.lineTo(84, 7);
+          ctx.lineTo(26, 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(27, 0);
+          ctx.lineTo(88, 0);
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else if (id === "shortbow" || id === "longbow") {
+          const bowRadius = id === "longbow" ? 28 : 22;
+          ctx.shadowColor = "#34d399";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(10, 0, bowRadius, -1.25, 1.25);
+          ctx.strokeStyle = "#b45309";
+          ctx.lineWidth = id === "longbow" ? 4.5 : 3.5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          const tipX = 10 + Math.cos(1.25) * bowRadius;
+          const tipY = Math.sin(1.25) * bowRadius;
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.moveTo(tipX, -tipY);
+          ctx.lineTo(12, 0);
+          ctx.lineTo(tipX, tipY);
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(12, 0);
+          ctx.lineTo(44, 0);
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.moveTo(49, 0);
+          ctx.lineTo(42, -3.5);
+          ctx.lineTo(42, 3.5);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === "light_crossbow" || id === "heavy_crossbow") {
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(10, -3, 28, 6);
+          ctx.beginPath();
+          ctx.arc(32, 0, id === "heavy_crossbow" ? 22 : 17, -1.35, 1.35);
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(18, -1.2, 26, 2.4);
+        } else if (id === "spear" || id === "halberd") {
+          const shaftLen = id === "halberd" ? 72 : 64;
+          ctx.strokeStyle = "#92400e";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-6, 0);
+          ctx.lineTo(shaftLen, 0);
+          ctx.stroke();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.shadowColor = "#a78bfa";
+          ctx.shadowBlur = 8;
+          if (id === "halberd") {
+            ctx.beginPath();
+            ctx.moveTo(shaftLen - 12, -12);
+            ctx.quadraticCurveTo(shaftLen + 4, -6, shaftLen + 14, 0);
+            ctx.lineTo(shaftLen - 12, 4);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(shaftLen + 12, 0);
+            ctx.lineTo(shaftLen - 4, -5);
+            ctx.lineTo(shaftLen - 4, 5);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (id === "warhammer" || id === "mace") {
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(8, 0);
+          ctx.lineTo(42, 0);
+          ctx.stroke();
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(36, -10, 11, 20);
+        } else if (id === "quarterstaff") {
+          ctx.strokeStyle = "#a16207";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-18, 0);
+          ctx.lineTo(48, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(51, 0, 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#a78bfa";
+          ctx.shadowColor = "#a78bfa";
+          ctx.shadowBlur = 12;
+          ctx.fill();
+        } else {
+          const bladeLen = id === "dagger" ? 34 : id === "greatsword" ? 66 : 52;
+          const bladeW = id === "greatsword" ? 5.5 : 3.8;
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(14, -8, 4, 16);
+          ctx.fillStyle = "#f1f5f9";
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.moveTo(18, -bladeW);
+          ctx.lineTo(bladeLen - 8, -bladeW * 0.8);
+          ctx.lineTo(bladeLen, 0);
+          ctx.lineTo(bladeLen - 8, bladeW * 0.8);
+          ctx.lineTo(18, bladeW);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (cat === "spells" || cat === "scrolls") {
+        const sp = ALL_SPELLS.find(s => s.id === id);
+        const orbColor = sp ? sp.color : "#a78bfa";
+        ctx.beginPath();
+        ctx.arc(26, 0, 7, 0, Math.PI * 2);
+        ctx.fillStyle = orbColor;
+        ctx.shadowColor = orbColor;
+        ctx.shadowBlur = 16;
+        ctx.fill();
+      }
+      ctx.restore();
+      if (unit.swingProgress > 0) unit.swingProgress = Math.max(0, unit.swingProgress - 0.08);
+    }
+
+    function drawDragonShape(u, stroke, isDead) {
+      const r = u.radius;
+      const wingFlap = isDead ? 0 : Math.sin(Date.now() * 0.006 + u.x) * 0.12;
+      ctx.save();
+      ctx.translate(u.x, u.y);
+      ctx.rotate(u.facingAngle);
+
+      ctx.fillStyle = isDead ? "#1e293b" : "#160d24";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -r * 0.18);
+      ctx.quadraticCurveTo(-r * 1.15, -r * 0.25, -r * 1.5, 0);
+      ctx.quadraticCurveTo(-r * 1.15, r * 0.25, -r * 0.55, r * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      [-1, 1].forEach(side => {
+        ctx.save();
+        ctx.scale(1, side);
+        ctx.rotate(wingFlap);
+        ctx.fillStyle = isDead ? "rgba(30,41,59,0.6)" : "rgba(24, 16, 44, 0.92)";
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.15, r * 0.22);
+        ctx.lineTo(r * 0.45, r * 1.25);
+        ctx.lineTo(-r * 0.15, r * 1.1);
+        ctx.lineTo(-r * 0.45, r * 0.85);
+        ctx.lineTo(-r * 0.25, r * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(r * 0.1, r * 0.25);
+        ctx.lineTo(-r * 0.15, r * 1.1);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.fillStyle = u.hitFlash > 0 ? "#ffffff" : "#1c102e";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.62, r * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = u.hitFlash > 0 ? "#ffffff" : "#261540";
+      ctx.beginPath();
+      ctx.moveTo(r * 0.42, -r * 0.24);
+      ctx.lineTo(r * 1.05, -r * 0.08);
+      ctx.lineTo(r * 1.05, r * 0.08);
+      ctx.lineTo(r * 0.42, r * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.55, -r * 0.18);
+      ctx.lineTo(r * 0.22, -r * 0.38);
+      ctx.moveTo(r * 0.55, r * 0.18);
+      ctx.lineTo(r * 0.22, r * 0.38);
+      ctx.stroke();
+
+      ctx.fillStyle = stroke;
+      ctx.beginPath();
+      ctx.arc(r * 0.78, -r * 0.08, 3, 0, Math.PI * 2);
+      ctx.arc(r * 0.78, r * 0.08, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawTarrasqueShape(u, stroke, isDead) {
+      const r = u.radius;
+      ctx.save();
+      ctx.translate(u.x, u.y);
+      ctx.rotate(u.facingAngle);
+
+      ctx.fillStyle = isDead ? "#1e293b" : "#2b0912";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -r * 0.24);
+      ctx.lineTo(-r * 1.38, -r * 0.12);
+      ctx.lineTo(-r * 1.5, 0);
+      ctx.lineTo(-r * 1.38, r * 0.12);
+      ctx.lineTo(-r * 0.55, r * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      [-1, 1].forEach(side => {
+        ctx.fillStyle = "#3f0d19";
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(r * 0.35, side * r * 0.62, r * 0.32, r * 0.18, side * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = u.hitFlash > 0 ? "#ffffff" : "#240710";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.05, 0, r * 0.78, r * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 1.8;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.arc(-r * 0.08 + i * (r * 0.18), 0, r * 0.36, -0.95, 0.95);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = u.hitFlash > 0 ? "#ffffff" : "#450a18";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.55, -r * 0.32);
+      ctx.lineTo(r * 1.05, -r * 0.2);
+      ctx.lineTo(r * 1.05, r * 0.2);
+      ctx.lineTo(r * 0.55, r * 0.32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.moveTo(r * 0.68, side * r * 0.24);
+        ctx.quadraticCurveTo(r * 1.15, side * r * 0.55, r * 1.32, side * r * 0.22);
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function drawUnit(u) {
+      const isDead = u.hp <= 0;
+      const isTurnActive = gameMode === "turn" && turnOrder[currentTurnIdx]?.id === u.id && !isDead;
+      let fill = u.team === "ally" ? "#064e3b" : u.team === "enemy" ? "#2e1065" : "#1e1b4b";
+      let stroke = u.team === "ally" ? "#34d399" : u.team === "enemy" ? "#a78bfa" : "#38bdf8";
+
+      if (u.monsterType === "dragon" && u.dragonElement) { fill = "#1e1026"; stroke = u.dragonElement.color; }
+      if (u.monsterType === "tarrasque") { fill = "#3b0a14"; stroke = "#ef4444"; }
+
+      ctx.save();
+      if (isDead) ctx.globalAlpha = 0.28;
+
+      if (!isDead) {
+        const lightGrad = ctx.createRadialGradient(u.x, u.y, u.radius * 0.5, u.x, u.y, u.radius + 55);
+        lightGrad.addColorStop(0, u.team === "player" ? "rgba(56, 189, 248, 0.14)" : u.team === "ally" ? "rgba(52, 211, 153, 0.12)" : "rgba(167, 139, 250, 0.12)");
+        lightGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lightGrad;
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, u.radius + 55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dibujar auras de habilidades activas (Furia roja palpitante, Castigo, Marca, Escudo)
+      VFX.drawUnitStatusAuras(ctx, u, spawnParticles);
+
+      if (isTurnActive) {
+        const pulse = Math.sin(Date.now() * 0.008) * 4;
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, u.radius + 8 + pulse, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (u.gridTiles > 1) {
+        const boxSize = u.gridTiles * GRID_PX;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(u.x - boxSize / 2, u.y - boxSize / 2, boxSize, boxSize);
+        ctx.setLineDash([]);
+      }
+
+      if (u.monsterType === "dragon") {
+        drawDragonShape(u, isDead ? "#475569" : stroke, isDead);
+      } else if (u.monsterType === "tarrasque") {
+        drawTarrasqueShape(u, isDead ? "#475569" : stroke, isDead);
+      } else {
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, u.radius, 0, Math.PI * 2);
+        const tokenGrad = ctx.createRadialGradient(u.x - 5, u.y - 5, 3, u.x, u.y, u.radius);
+        tokenGrad.addColorStop(0, u.hitFlash > 0 ? "#ffffff" : "#2a3158");
+        tokenGrad.addColorStop(1, u.hitFlash > 0 ? "#ffffff" : fill);
+        ctx.fillStyle = tokenGrad;
+        ctx.shadowColor = u.raging ? "#ef4444" : stroke;
+        ctx.shadowBlur = isDead ? 0 : 14;
+        ctx.fill();
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = isDead ? "#475569" : (u.raging ? "#ef4444" : stroke);
+        ctx.stroke();
+
+        if (!isDead) {
+          const px = u.x + Math.cos(u.facingAngle) * (u.radius + 2);
+          const py = u.y + Math.sin(u.facingAngle) * (u.radius + 2);
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = isDead ? "#64748b" : "#eef2ff";
+      ctx.font = `bold ${u.gridTiles > 1 ? 13 : 11}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(`${u.name}${isDead ? " (Caído)" : ` (CA ${u.ac})`}`, u.x, u.y - u.radius - 11);
+
+      if (!isDead) {
+        const barW = Math.max(60, u.radius * 1.4), barH = 5;
+        ctx.fillStyle = "rgba(0,0,0,0.65)";
+        ctx.fillRect(u.x - barW / 2 - 1, u.y + u.radius + 7, barW + 2, barH + 2);
+        ctx.fillStyle = stroke;
+        ctx.fillRect(u.x - barW / 2, u.y + u.radius + 8, barW * Math.max(0, u.hp / u.maxHp), barH);
+      }
+      ctx.restore();
+      if (u.hitFlash > 0) u.hitFlash--;
+    }
+
+    function updateAndDraw() {
+      ctx.save();
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      let sx = camera.x, sy = camera.y;
+      if (shakeTime > 0) {
+        sx += (Math.random() - 0.5) * shakeIntensity;
+        sy += (Math.random() - 0.5) * shakeIntensity;
+        shakeTime--;
+      }
+      ctx.translate(sx, sy);
+      ctx.scale(camera.zoom, camera.zoom);
+
+      drawWorldGrid();
+      drawScorchMarks();
+      drawObstacles();
+      drawAimReticle();
+      drawVttOverlays();
+
+      for (let i = runeRings.length - 1; i >= 0; i--) {
+        const rr = runeRings[i];
+        rr.rotation += 0.08; rr.alpha -= 0.025;
+        if (rr.alpha <= 0) { runeRings.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(rr.x, rr.y); ctx.rotate(rr.rotation); ctx.globalAlpha = rr.alpha;
+        ctx.strokeStyle = rr.color; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.arc(0, 0, rr.radius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+
+      const player = getPlayer();
+
+      for (const u of units) {
+        if (u.hp > 0 && u.moveTarget) {
+          const dx = u.moveTarget.x - u.x;
+          const dy = u.moveTarget.y - u.y;
+          const dist = Math.hypot(dx, dy);
+          const stepPx = u.moveSpeedPx || 7.5;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(u.x, u.y);
+          ctx.lineTo(u.moveTarget.x, u.moveTarget.y);
+          ctx.strokeStyle = u.team === "player" ? "rgba(56, 189, 248, 0.5)" : u.team === "ally" ? "rgba(52, 211, 153, 0.5)" : "rgba(248, 113, 113, 0.5)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(u.moveTarget.x, u.moveTarget.y, 7, 0, Math.PI * 2);
+          ctx.strokeStyle = u.team === "player" ? "#38bdf8" : u.team === "ally" ? "#34d399" : "#f87171";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          if (dist <= stepPx) {
+            u.x = u.moveTarget.x;
+            u.y = u.moveTarget.y;
+            const doneCb = u.moveTarget.onDone;
+            u.moveTarget = null;
+            if (doneCb) doneCb();
+          } else {
+            u.x += (dx / dist) * stepPx;
+            u.y += (dy / dist) * stepPx;
+            u.facingAngle = Math.atan2(dy, dx);
+            u.stepTimer = (u.stepTimer || 0) + 1;
+            if (u.stepTimer % 5 === 0) {
+              const stepColor = u.team === "player" ? "rgba(56, 189, 248, 0.45)" : u.team === "ally" ? "rgba(52, 211, 153, 0.45)" : "rgba(248, 113, 113, 0.45)";
+              spawnParticles(u.x, u.y + u.radius * 0.45, 2, [stepColor, "rgba(255, 255, 255, 0.3)"], 0.2, 1.0, 2, 4, 14);
+            }
+          }
+        }
+
+        if (u.hp > 0 && (u.id === "player" || u.build)) {
+          drawEquippedWeaponInHand(u);
+        }
+      }
+
+      for (const u of units) drawUnit(u);
+
+      for (const u of units) {
+        if (u.hp > 0 && u.grapplingTarget) {
+          const victim = units.find(v => v.id === u.grapplingTarget && v.hp > 0);
+          if (victim) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(u.x, u.y);
+            ctx.lineTo(victim.x, victim.y);
+            ctx.strokeStyle = "#c4b5fd";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      if (activeEffect) {
+        const e = activeEffect;
+        if (e.type === "ai_spell") {
+          e.progress += 0.085;
+          const cx = e.caster.x + (e.target.x - e.caster.x) * e.progress;
+          const cy = e.caster.y + (e.target.y - e.caster.y) * e.progress;
+          spawnParticles(cx, cy, 4, [e.spell.color, "#ffffff"], 0.3, 2, 2, 5, 14);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+          ctx.fillStyle = e.spell.color;
+          ctx.shadowColor = e.spell.color;
+          ctx.shadowBlur = 16;
+          ctx.fill();
+          ctx.restore();
+
+          if (e.progress >= 1 || e.target.hp <= 0) {
+            shockwaves.push({ x: e.target.x, y: e.target.y, r: 8, maxR: 48, color: e.spell.color, alpha: 1, lineWidth: 3 });
+            VFX.spawn(e.spell.vfxType, e.target.x, e.target.y, 44, e.spell.color);
+            spawnParticles(e.target.x, e.target.y, 26, [e.spell.color, "#ffffff"], 1.5, 6, 2, 5, 22);
+            if (e.hit && e.target.hp > 0) {
+              const dRes = rollDice(e.spell.diceCount, e.spell.diceSides);
+              const dmg = dRes.total + e.spellMod + e.bonusHex;
+              applyDamageToTarget(e.target, dmg, e.spell.dmgType);
+              const dmgBadge = makeR20Badge(dmg, `Rolling ${e.spell.diceCount}d${e.spell.diceSides}+${e.spellMod} = (${dRes.rolls.join("+")})+${e.spellMod} = ${dmg}`, "dmg");
+              addFloatingText(e.target.x, e.target.y - e.target.radius - 14, `-${dmg}`, e.spell.color);
+              appendRoll20Card(`✨ ${e.caster.name} — ${e.spell.name}`, `${e.featBanner}Vs <b>${e.target.name}</b> (CA ${e.target.ac}): ${e.atkBadge} &rarr; <b class="text-emerald-400">¡IMPACTO!</b> Daño: ${dmgBadge}`, e.spell.color);
+            } else {
+              addFloatingText(e.target.x, e.target.y - e.target.radius - 14, "FALLO", "#94a3b8");
+              appendRoll20Card(`✨ ${e.caster.name} — ${e.spell.name}`, `${e.featBanner}Vs <b>${e.target.name}</b> (CA ${e.target.ac}): ${e.atkBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+            }
+            const cb = e.onComplete;
+            activeEffect = null;
+            if (cb) cb();
+          }
+        } else if (e.type === "ai_ranged") {
+          e.progress += 0.11;
+          const cx = e.shooter.x + (e.target.x - e.shooter.x) * e.progress;
+          const cy = e.shooter.y + (e.target.y - e.shooter.y) * e.progress;
+          const ang = Math.atan2(e.target.y - e.shooter.y, e.target.x - e.shooter.x);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.strokeStyle = "#fef3c7";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(14, 0);
+          ctx.stroke();
+          ctx.fillStyle = e.weapon.color;
+          ctx.beginPath();
+          ctx.moveTo(19, 0);
+          ctx.lineTo(10, -4);
+          ctx.lineTo(10, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          if (e.progress >= 1 || e.target.hp <= 0) {
+            const cb = e.onComplete;
+            activeEffect = null;
+            if (cb) cb();
+          }
+        } else if (e.type === "dragon_breath") {
+          VFX.drawDragonBreath(ctx, e, spawnParticles);
+          e.timer--;
+          if (e.timer <= 0) activeEffect = null;
+        } else if (e.type === "ranged_weapon" && player) {
+          e.x += Math.cos(e.angle) * e.speed;
+          e.y += Math.sin(e.angle) * e.speed;
+
+          const hitObs = pointHitsObstacle(e.x, e.y, 4);
+          if (hitObs) {
+            spawnParticles(e.x, e.y, 12, ["#94a3b8", "#fbbf24"], 1, 4, 2, 4, 14);
+            appendRoll20Card(`🪨 Proyectil Interceptado`, `El disparo de <b>${e.weapon.name}</b> impactó contra <b>${hitObs.label}</b>.`, "#94a3b8");
+            activeEffect = null;
+          } else {
+            const hit = units.find(u => u.team === "enemy" && u.hp > 0 && Math.hypot(u.x - e.x, u.y - e.y) <= u.radius + 14);
+            if (hit || e.x < 0 || e.x > WORLD_W || e.y < 0 || e.y > WORLD_H) {
+              if (hit) {
+                const effAC = hit.ac + (e.coverBonus || 0);
+                const d20 = rollD20(), tot = d20 + e.atkBonus;
+                const isCrit = d20 === 20;
+                const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${e.atkBonus} = (${d20}) + ${e.atkBonus} = ${tot}`, isCrit ? "crit" : d20 === 1 ? "fumble" : "normal");
+                const coverTag = e.coverBonus ? ` <span class="text-amber-300">[+2 Cobertura]</span>` : "";
+                if (isCrit || (d20 !== 1 && tot >= effAC)) {
+                  const dRes = rollDice(e.weapon.diceCount, e.weapon.diceSides);
+                  const dmg = dRes.total + e.abilityMod + (isCrit ? rollDice(e.weapon.diceCount, e.weapon.diceSides).total : 0);
+                  applyDamageToTarget(hit, dmg, e.weapon.dmgType);
+                  spawnParticles(hit.x, hit.y, 18, [e.weapon.color, "#ffffff"], 1.5, 5, 2, 5, 18);
+                  const dmgBadge = makeR20Badge(dmg, `Rolling ${e.weapon.diceCount}d${e.weapon.diceSides}+${e.abilityMod} = (${dRes.rolls.join("+")})+${e.abilityMod} = ${dmg}`, "dmg");
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, `-${dmg}`, e.weapon.color);
+                  appendRoll20Card(`🏹 ${e.weapon.name} vs ${hit.name} (CA ${effAC})${coverTag}`, `Ataque: ${atkBadge} &rarr; <b class="text-emerald-400">${isCrit ? "¡CRÍTICO!" : "¡IMPACTO!"}</b> Daño: ${dmgBadge}`, e.weapon.color);
+                  refreshAllUI();
+                } else {
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, "FALLO", "#94a3b8");
+                  appendRoll20Card(`🏹 ${e.weapon.name} vs ${hit.name} (CA ${effAC})${coverTag}`, `Ataque: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+                }
+              }
+              activeEffect = null;
+            } else {
+              ctx.save();
+              ctx.translate(e.x, e.y);
+              ctx.rotate(e.angle);
+              ctx.strokeStyle = "#fde68a";
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(-18, 0);
+              ctx.lineTo(15, 0);
+              ctx.stroke();
+              ctx.fillStyle = e.weapon.color;
+              ctx.beginPath();
+              ctx.moveTo(20, 0);
+              ctx.lineTo(11, -4.5);
+              ctx.lineTo(11, 4.5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        } else if (e.type === "magic_darts" && player) {
+          e.progress += 0.065;
+          if (!e.target || e.target.hp <= 0 || e.progress >= 1) {
+            if (e.target && e.target.hp > 0) {
+              const dRes = rollDice(3, 4);
+              const tot = dRes.total + 3;
+              applyDamageToTarget(e.target, tot, "fuerza");
+              shockwaves.push({ x: e.target.x, y: e.target.y, r: 6, maxR: 48, color: "#c4b5fd", alpha: 1, lineWidth: 3 });
+              spawnParticles(e.target.x, e.target.y, 28, ["#c4b5fd", "#38bdf8", "#ffffff"], 1.5, 6, 2, 5, 22);
+              addFloatingText(e.target.x, e.target.y - e.target.radius - 14, `-${tot} FUERZA`, "#c4b5fd");
+              const dmgBadge = makeR20Badge(tot, `Rolling 3d4 + 3 = (${dRes.rolls.join("+")}) + 3 = ${tot}`, "dmg");
+              appendRoll20Card(`💥 Misil Mágico${e.scrollTag} vs ${e.target.name}`, `Impacto automático (3 dardos): ${dmgBadge}`, "#c4b5fd");
+              refreshAllUI();
+            }
+            activeEffect = null;
+          } else {
+            VFX.drawMagicMissileDarts(ctx, player, e.target, e.progress, spawnParticles);
+          }
+        } else if (e.type === "spell_beam" && player) {
+          VFX.drawFractalLightning(ctx, e.x, e.y, e.tx, e.ty, e.spell.color, Math.max(2, (e.timer / 16) * 6));
+
+          if (e.timer === 16) {
+            const hit = units.find(u => u.team === "enemy" && u.hp > 0 && Math.hypot(u.x - e.tx, u.y - e.ty) <= u.radius + 20);
+            if (hit) {
+              if (hit.reflectiveCarapace) {
+                const refRoll = Math.floor(Math.random() * 6) + 1;
+                if (refRoll >= 5) {
+                  const dRes = rollDice(e.diceCount, e.spell.diceSides);
+                  applyDamageToTarget(player, dRes.total, e.spell.dmgType);
+                  addFloatingText(player.x, player.y - 35, `¡REFLEJADO -${dRes.total}!`, "#ef4444");
+                  appendRoll20Card(`🦖 Caparazón Reflectante (${hit.name})`, `Tirada 1d6 = <b>${refRoll}</b> &rarr; ¡Refleja <b>${e.spell.name}</b> de vuelta hacia ti (${dRes.total} daño)!`, "#ef4444");
+                } else {
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, "¡INMUNE (CAPARAZÓN)!", "#94a3b8");
+                  appendRoll20Card(`🦖 Caparazón Reflectante (${hit.name})`, `Tirada 1d6 = <b>${refRoll}</b> &rarr; El rayo rebota inofensivamente.`, "#64748b");
+                }
+                refreshAllUI();
+              } else {
+                const d20 = rollD20(), tot = d20 + e.spellAtk;
+                const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${e.spellAtk} = (${d20}) + ${e.spellAtk} = ${tot}`, d20 === 20 ? "crit" : d20 === 1 ? "fumble" : "normal");
+                if (d20 === 20 || (d20 !== 1 && tot >= hit.ac)) {
+                  const dRes = rollDice(e.diceCount, e.spell.diceSides);
+                  const dmg = dRes.total + e.extraBonus;
+                  applyDamageToTarget(hit, dmg, e.spell.dmgType);
+                  const dmgBadge = makeR20Badge(dmg, `Rolling ${e.diceCount}d${e.spell.diceSides}+${e.extraBonus} = (${dRes.rolls.join("+")})+${e.extraBonus} = ${dmg}`, "dmg");
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, `-${dmg}`, e.spell.color);
+                  appendRoll20Card(`⚡ ${e.spell.name}${e.scrollTag} vs ${hit.name} (CA ${hit.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-emerald-400">¡IMPACTO!</b> Daño: ${dmgBadge}`, e.spell.color);
+                  refreshAllUI();
+                } else {
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, "FALLO", "#94a3b8");
+                  appendRoll20Card(`⚡ ${e.spell.name}${e.scrollTag} vs ${hit.name} (CA ${hit.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+                }
+              }
+            }
+            shockwaves.push({ x: e.tx, y: e.ty, r: 8, maxR: 50, color: e.spell.color, alpha: 1, lineWidth: 3 });
+          }
+          e.timer--;
+          if (e.timer <= 0) activeEffect = null;
+        } else if (e.type === "spell_projectile" && player) {
+          const dx = e.tx - e.x, dy = e.ty - e.y, dist = Math.hypot(dx, dy);
+          if (dist <= e.speed) {
+            const hit = units.find(u => u.team === "enemy" && u.hp > 0 && Math.hypot(u.x - e.tx, u.y - e.ty) <= u.radius + 20);
+            if (hit) {
+              if (hit.reflectiveCarapace) {
+                const refRoll = Math.floor(Math.random() * 6) + 1;
+                if (refRoll >= 5) {
+                  const dRes = rollDice(e.diceCount, e.spell.diceSides);
+                  applyDamageToTarget(player, dRes.total, e.spell.dmgType);
+                  addFloatingText(player.x, player.y - 35, `¡REFLEJADO -${dRes.total}!`, "#ef4444");
+                  appendRoll20Card(`🦖 Caparazón Reflectante (${hit.name})`, `Tirada 1d6 = <b>${refRoll}</b> &rarr; ¡Refleja <b>${e.spell.name}</b> hacia ti (${dRes.total} daño)!`, "#ef4444");
+                } else {
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, "¡INMUNE (CAPARAZÓN)!", "#94a3b8");
+                  appendRoll20Card(`🦖 Caparazón Reflectante (${hit.name})`, `Tirada 1d6 = <b>${refRoll}</b> &rarr; El proyectil rebota inofensivamente.`, "#64748b");
+                }
+                refreshAllUI();
+              } else {
+                const d20 = rollD20(), tot = d20 + e.spellAtk;
+                const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${e.spellAtk} = (${d20}) + ${e.spellAtk} = ${tot}`, d20 === 20 ? "crit" : d20 === 1 ? "fumble" : "normal");
+                if (d20 === 20 || (d20 !== 1 && tot >= hit.ac)) {
+                  const dRes = rollDice(e.diceCount, e.spell.diceSides);
+                  const dmg = dRes.total + e.extraBonus;
+                  applyDamageToTarget(hit, dmg, e.spell.dmgType);
+                  const dmgBadge = makeR20Badge(dmg, `Rolling ${e.diceCount}d${e.spell.diceSides}+${e.extraBonus} = (${dRes.rolls.join("+")})+${e.extraBonus} = ${dmg}`, "dmg");
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, `-${dmg}`, e.spell.color);
+                  appendRoll20Card(`✨ ${e.spell.name}${e.scrollTag} vs ${hit.name} (CA ${hit.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-emerald-400">¡IMPACTO!</b> Daño: ${dmgBadge}`, e.spell.color);
+                  refreshAllUI();
+                } else {
+                  addFloatingText(hit.x, hit.y - hit.radius - 14, "FALLO", "#94a3b8");
+                  appendRoll20Card(`✨ ${e.spell.name}${e.scrollTag} vs ${hit.name} (CA ${hit.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+                }
+              }
+            }
+            VFX.spawn(e.spell.vfxType, e.tx, e.ty, 46, e.spell.color);
+            shockwaves.push({ x: e.tx, y: e.ty, r: 8, maxR: 50, color: e.spell.color, alpha: 1, lineWidth: 3 });
+            activeEffect = null;
+          } else {
+            e.x += (dx / dist) * e.speed; e.y += (dy / dist) * e.speed;
+            spawnParticles(e.x, e.y, 4, [e.spell.color, "#ffffff"], 0.3, 2, 2, 5, 16);
+            ctx.save(); ctx.beginPath(); ctx.arc(e.x, e.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = e.spell.color; ctx.fill(); ctx.restore();
+          }
+        } else if (e.type === "harpoon_spell" && player) {
+          if (e.phase === "forward") {
+            const dx = e.tx - e.x, dy = e.ty - e.y, dist = Math.hypot(dx, dy);
+            if (dist <= e.speed) {
+              e.x = e.tx; e.y = e.ty; e.phase = "hooked";
+              const target = units.find(u => u.team === "enemy" && u.hp > 0 && Math.hypot(u.x - e.x, u.y - e.y) <= u.radius + 20);
+              if (target) {
+                const d20 = rollD20(), tot = d20 + e.spellAtk;
+                const atkBadge = makeR20Badge(tot, `Rolling 1d20 + ${e.spellAtk} = (${d20}) + ${e.spellAtk} = ${tot}`, d20 === 20 ? "crit" : "normal");
+                if (d20 === 20 || (d20 !== 1 && tot >= target.ac)) {
+                  e.hookedUnit = target;
+                  const dRes = rollDice(2, 8);
+                  const dmg = dRes.total + e.spellMod;
+                  applyDamageToTarget(target, dmg, "fuerza");
+                  const dmgBadge = makeR20Badge(dmg, `Rolling 2d8+${e.spellMod} = (${dRes.rolls.join("+")})+${e.spellMod} = ${dmg}`, "dmg");
+                  addFloatingText(target.x, target.y - target.radius - 14, `-${dmg} + TIRÓN`, "#38bdf8");
+                  appendRoll20Card(`🪝 Arpón Arcano${e.scrollTag} vs ${target.name} (CA ${target.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-emerald-400">¡ENGANCHADO!</b> Daño: ${dmgBadge}`, "#38bdf8");
+                  refreshAllUI();
+                } else {
+                  appendRoll20Card(`🪝 Arpón Arcano vs ${target.name} (CA ${target.ac})`, `Ataque: ${atkBadge} &rarr; <b class="text-red-400">FALLO</b>`, "#64748b");
+                }
+              }
+            } else { e.x += (dx / dist) * e.speed; e.y += (dy / dist) * e.speed; }
+          } else if (e.phase === "hooked") {
+            e.holdTimer--; if (e.holdTimer <= 0) e.phase = "retract";
+          } else if (e.phase === "retract") {
+            const dx = player.x - e.x, dy = player.y - e.y, dist = Math.hypot(dx, dy);
+            if (dist <= 46) activeEffect = null;
+            else {
+              e.x += (dx / dist) * 16; e.y += (dy / dist) * 16;
+              if (e.hookedUnit && e.hookedUnit.gridTiles <= 2 && pxToMeters(Math.hypot(e.hookedUnit.x - player.x, e.hookedUnit.y - player.y)) > 2.2) {
+                e.hookedUnit.x = e.x; e.hookedUnit.y = e.y;
+              }
+            }
+          }
+          if (activeEffect) {
+            ctx.save(); ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(e.x, e.y);
+            ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.setLineDash([7, 4]); ctx.stroke(); ctx.restore();
+          }
+        } else if (e.type === "aoe_blast" && player) {
+          const dx = e.tx - e.x, dy = e.ty - e.y, dist = Math.hypot(dx, dy);
+          if (dist <= e.speed || e.spell.mode === "cone") {
+            const center = e.spell.mode === "aoe" ? { x: e.tx, y: e.ty } : { x: player.x, y: player.y };
+            const rPx = metersToPx(e.spell.radiusM || 6);
+            shakeTime = 16; shakeIntensity = 10;
+
+            VFX.spawn(e.spell.vfxType, center.x, center.y, rPx, e.spell.color);
+
+            if (e.spell.vfxType !== "meteor_shower") {
+              shockwaves.push({ x: center.x, y: center.y, r: 12, maxR: rPx, color: e.spell.color, alpha: 1, lineWidth: 5 });
+              spawnParticles(center.x, center.y, 65, [e.spell.color, "#fef08a", "#ffffff"], 1.5, 8.5, 3, 8, 36);
+              if (e.spell.mode === "aoe") {
+                scorchMarks.push({ x: center.x, y: center.y, radius: rPx * 0.85, color: e.spell.color, alpha: 1 });
+              }
+            }
+
+            const affected = units.filter(u => {
+              if (u.hp <= 0) return false;
+              if (e.sculptSafe && (u.team === "player" || u.team === "ally")) return false;
+              if (e.spell.mode === "cone") {
+                const dPx = Math.hypot(u.x - center.x, u.y - center.y) - u.radius;
+                const ang = Math.atan2(u.y - center.y, u.x - center.x);
+                const diff = Math.abs(Math.atan2(Math.sin(ang - e.angle), Math.cos(ang - e.angle)));
+                return dPx <= rPx && diff <= 0.52;
+              }
+              return Math.hypot(u.x - center.x, u.y - center.y) - u.radius <= rPx;
+            });
+
+            const res = rollDice(Math.max(1, e.diceCount), e.spell.diceSides);
+            const fullDmg = res.total + e.empBonus;
+            const dmgBadge = makeR20Badge(fullDmg, `Rolling ${Math.max(1, e.diceCount)}d${e.spell.diceSides}+${e.empBonus} = (${res.rolls.join("+")})+${e.empBonus} = ${fullDmg}`, "dmg");
+            let lines = [];
+
+            affected.forEach(u => {
+              const sRoll = rollD20(), sMod = u.mods[e.spell.saveAttr] || 0, sTot = sRoll + sMod;
+              const legCheck = checkLegendarySave(u, sTot >= e.spellDC);
+              const saved = legCheck.saved;
+              const legTag = legCheck.usedLegendary ? ` [Res. Legendaria: ${u.legendaryRes}/3]` : "";
+              const sBadge = makeR20Badge(sTot, `Rolling 1d20 + ${sMod} = (${sRoll}) + ${sMod} = ${sTot}`, sRoll === 20 ? "crit" : sRoll === 1 ? "fumble" : "normal");
+
+              if (e.spell.condition === "restrained") {
+                if (!saved) { u.conditions.push("restrained"); lines.push(`• ${u.name}: ${sBadge} &rarr; <b class="text-emerald-400">ENREDADO</b>`); }
+                else lines.push(`• ${u.name}: ${sBadge} &rarr; <b class="text-amber-300">SALVADO</b>${legTag}`);
+              } else if (e.diceCount > 0) {
+                const taken = saved ? (e.spell.halfOnSave ? Math.floor(fullDmg / 2) : 0) : fullDmg;
+                applyDamageToTarget(u, taken, e.spell.dmgType);
+                addFloatingText(u.x, u.y - u.radius - 14, `-${taken}`, e.spell.color);
+                lines.push(`• ${u.name}: ${sBadge} (${saved ? "Mitad" : "Fallo"}${legTag}) &rarr; <b>${taken}</b> daño`);
+              } else {
+                lines.push(`• ${u.name}: Afectado por <b>${e.spell.name}</b>`);
+              }
+            });
+
+            const dmgText = e.diceCount > 0 ? `Daño Base: ${dmgBadge}<br>` : "";
+            appendRoll20Card(`✨ ${e.spell.name}${e.scrollTag} (CD ${e.spellDC})`, `${dmgText}${lines.length ? lines.join("<br>") : "Conjuro desatado en la zona"}`, e.spell.color);
+            refreshAllUI();
+            activeEffect = null;
+          } else {
+            e.x += (dx / dist) * e.speed; e.y += (dy / dist) * e.speed;
+            spawnParticles(e.x, e.y, 4, [e.spell.color, "#fef08a"], 0.4, 2.3, 3, 7, 18);
+            ctx.save(); ctx.beginPath(); ctx.arc(e.x, e.y, 12, 0, Math.PI * 2);
+            ctx.fillStyle = e.spell.color; ctx.fill(); ctx.restore();
+          }
+        }
+      }
+
+      VFX.updateAndDraw(ctx, {
+        triggerShake: (t, inten) => { shakeTime = t; shakeIntensity = inten; },
+        pushShockwave: sw => shockwaves.push(sw),
+        spawnParticles,
+        pushScorch: sm => scorchMarks.push(sm)
+      });
+
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        const s = slashArcs[i]; s.alpha -= 0.055;
+        if (s.alpha <= 0) { slashArcs.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = s.alpha; ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, s.angle - s.spread * 0.5, s.angle + s.spread * 0.5);
+        ctx.strokeStyle = s.color; ctx.lineWidth = s.width * s.alpha; ctx.lineCap = "round"; ctx.stroke(); ctx.restore();
+      }
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i]; s.r += (s.maxR - s.r) * 0.16; s.alpha -= 0.04;
+        if (s.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+        ctx.save(); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.strokeStyle = s.color; ctx.globalAlpha = s.alpha; ctx.lineWidth = s.lineWidth; ctx.stroke(); ctx.restore();
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.vx *= 0.95; pt.vy *= 0.95; pt.life--;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = pt.life / pt.maxLife; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color; ctx.fill(); ctx.restore();
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i]; ft.y += ft.vy; ft.alpha -= 0.016;
+        if (ft.alpha <= 0) { floatingTexts.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = ft.alpha; ctx.font = "bold 14px Inter, sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = ft.color; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(updateAndDraw);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const firstInit = viewW === 0;
+      viewW = canvas.width = rect.width;
+      viewH = canvas.height = rect.height;
+      if (firstInit) resetArena();
+      else clampCamera();
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    updateAndDraw();
+  </script>
+
+  <!-- Scripts globales de Hummun para renderizar #global-header y sesión -->
+  <script src="js/config.js"></script>
+  <script src="js/data/accounts-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>
