@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noticias y Actualizaciones — Hummun</title>
+  <link rel="stylesheet" href="Css/style.css" />
+  <link rel="stylesheet" href="Css/components.css" />
+  <style>
+    .news-page-header {
+      text-align: center;
+      margin: 1.5rem 0 2rem 0;
+    }
+    .news-page-header h1 {
+      font-family: Georgia, serif;
+      font-size: 2.3rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #fde047;
+      text-shadow: 0 0 22px rgba(253, 224, 71, 0.25);
+      margin: 0;
+    }
+
+    .news-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .news-cat-select {
+      background: #0d1124;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #eef2ff;
+      padding: 0.65rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      min-width: 230px;
+      cursor: pointer;
+    }
+
+    .news-feed-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .news-row-card {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1.5rem;
+      padding: 1.35rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      transition: background 0.2s ease, transform 0.18s ease;
+      cursor: pointer;
+      align-items: stretch;
+    }
+    @media (max-width: 760px) {
+      .news-row-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .news-row-card:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .news-thumb {
+      width: 100%;
+      height: 152px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background:
+        radial-gradient(circle at 25% 25%, rgba(139, 92, 246, 0.35), transparent 60%),
+        linear-gradient(135deg, #161b3a 0%, #26123d 55%, #090d1c 100%);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 0.85rem;
+    }
+    .news-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .news-thumb-fallback {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.45rem 0.75rem;
+    }
+
+    .news-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .news-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #f59e0b;
+      margin: 0 0 0.45rem 0;
+      transition: color 0.18s ease;
+    }
+    .news-row-card:hover .news-title {
+      color: #fde047;
+    }
+
+    .news-excerpt {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      margin: 0 0 0.9rem 0;
+    }
+
+    .news-meta-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header id="global-header" class="topbar"></header>
+
+  <main class="main-wrap">
+    <div class="news-page-header">
+      <h1>Noticias y Actualizaciones</h1>
+      <p style="color:var(--text-muted); margin-top:0.4rem;">Notas de parche de la Arena 5e, crónicas del mundo, convocatorias y novedades de Hummun.</p>
+    </div>
+
+    <div class="news-toolbar">
+      <select id="newsCategorySelect" class="news-cat-select" onchange="renderNewsFeed()">
+        <option value="all">Todas las Categorías</option>
+        <option value="updates">Actualizaciones</option>
+        <option value="lore">Crónicas y Lore</option>
+        <option value="community">Mesas y Comunidad</option>
+      </select>
+    </div>
+
+    <section id="newsFeedList" class="news-feed-list"></section>
+  </main>
+
+  <!-- MODAL LECTOR DE NOTICIA COMPLETA -->
+  <div id="newsReaderModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:720px; max-height:86vh; overflow-y:auto;">
+      <div id="newsReaderContent"></div>
+      <div style="margin-top:1.25rem; text-align:right;">
+        <button class="btn btn-outline" onclick="closeNewsReader()">Cerrar Noticia</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">Hummun &bull; Comunidad de Calabozos y Dragones en Español</footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/data/accounts-data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/data/noticias-data.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderNewsFeed() {
+      const cat = document.getElementById("newsCategorySelect").value;
+      const list = (window.HUMMUN_NEWS || []).filter(n => cat === "all" || n.categorySlug === cat);
+      const container = document.getElementById("newsFeedList");
+
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:2rem 0; text-align:center;">No hay noticias en esta categoría todavía.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(n => `
+        <article class="news-row-card" onclick="openNewsReader('${n.id}')">
+          <div class="news-thumb">
+            ${n.coverImage
+              ? `<img src="${n.coverImage}" alt="${n.title}" />`
+              : `<div class="news-thumb-fallback">${n.badge || n.category}</div>`
+            }
+          </div>
+          <div class="news-body">
+            <div>
+              <h2 class="news-title">${n.title}</h2>
+              <p class="news-excerpt">${n.summary}</p>
+            </div>
+            <div class="news-meta-footer">
+              <span>${n.date} &bull; <b style="color:#c4b5fd;">${n.category}</b></span>
+              <span>${n.author}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openNewsReader(id) {
+      const n = (window.HUMMUN_NEWS || []).find(item => item.id === id);
+      if (!n) return;
+      document.getElementById("newsReaderContent").innerHTML = `
+        <span style="font-size:0.75rem; color:var(--blue-neon); text-transform:uppercase; letter-spacing:1.5px; font-weight:700;">
+          ${n.category} &bull; ${n.date}
+        </span>
+        <h2 style="font-family:Georgia,serif; color:#fde047; margin:0.4rem 0 0.35rem 0;">${n.title}</h2>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">${n.author}</div>
+        <div style="color:#e2e8f0; font-size:0.95rem; line-height:1.65;">${n.content}</div>
+      `;
+      document.getElementById("newsReaderModal").style.display = "grid";
+    }
+
+    function closeNewsReader() {
+      document.getElementById("newsReaderModal").style.display = "none";
+    }
+
+    renderNewsFeed();
+  </script>
+</body>
+</html>

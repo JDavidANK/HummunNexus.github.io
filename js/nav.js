@@ -5,6 +5,68 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentFile = path.split("/").pop() || "index.html";
   const user = window.HummunAuth ? window.HummunAuth.getCurrentUser() : null;
 
+  // Inyectar estilos globales de fondos temáticos SVG para TODAS las páginas
+  if (!document.getElementById("hummunGlobalAmbientStyle")) {
+    const ambientStyle = document.createElement("style");
+    ambientStyle.id = "hummunGlobalAmbientStyle";
+    ambientStyle.textContent = `
+      body { position: relative; }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.065;
+        background-repeat: repeat;
+        background-size: 165px 165px;
+        transition: background-image 0.8s ease, opacity 0.8s ease;
+      }
+      /* 1. Celestial: Sol y destello de 4 puntas */
+      body.bg-theme-celestial::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Cpath d='M40 18v8M40 54v8M18 40h8M54 40h8M25 25l6 6M49 49l6 6M55 25l-6 6M31 49l-6 6'/%3E%3Cpath d='M120 104 Q120 118 134 118 Q120 118 120 132 Q120 118 106 118 Q120 118 120 104 Z'/%3E%3C/g%3E%3C/svg%3E");
+      }
+      /* 2. Guerra: Espadas cruzadas y escudo */
+      body.bg-theme-war::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23ef4444' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M25 25l34 34M59 25L25 59M22 50l12 12M62 50L50 62'/%3E%3Cpath d='M120 98l18 7v14c0 12-8 21-18 25-10-4-18-13-18-25v-14l18-7z'/%3E%3C/g%3E%3C/svg%3E");
+      }
+      /* 3. Arcano: Orbe rúnico con luna creciente (sin estrellas de 6 puntas) */
+      body.bg-theme-arcane::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23a78bfa' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='18' stroke-dasharray='5 4'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Cpath d='M124 104a15 15 0 1 0 14 21 12 12 0 1 1-14-21z'/%3E%3C/g%3E%3C/svg%3E");
+      }
+      /* 4. Pirata / Exploración: Brújula y ancla */
+      body.bg-theme-pirate::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='1.5'%3E%3Ccircle cx='42' cy='42' r='20'/%3E%3Cpolygon points='42,26 47,42 42,58 37,42'/%3E%3Cpath d='M120 96v34M106 116c0 10 28 10 28 0M112 104h16'/%3E%3C/g%3E%3C/svg%3E");
+      }
+      /* 5. Aventura: Dados D20 */
+      body.bg-theme-adventure::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2334d399' stroke-width='1.5'%3E%3Cpolygon points='42,18 64,31 64,55 42,68 20,55 20,31'/%3E%3Cpolygon points='42,18 64,55 20,55'/%3E%3Cpolygon points='120,96 142,109 142,133 120,146 98,133 98,109'/%3E%3C/g%3E%3C/svg%3E");
+      }
+    `;
+    document.head.appendChild(ambientStyle);
+  }
+
+  // Rotación automática de fondo cada 8 segundos en todas las páginas
+  const ambientThemes = [
+    "bg-theme-celestial",
+    "bg-theme-war",
+    "bg-theme-arcane",
+    "bg-theme-pirate",
+    "bg-theme-adventure"
+  ];
+  let themeIdx = 0;
+
+  function applyTimedTheme(idx) {
+    document.body.classList.remove(...ambientThemes);
+    document.body.classList.add(ambientThemes[idx % ambientThemes.length]);
+  }
+
+  applyTimedTheme(themeIdx);
+  setInterval(() => {
+    themeIdx = (themeIdx + 1) % ambientThemes.length;
+    applyTimedTheme(themeIdx);
+  }, 8000);
+
   const header = document.getElementById("global-header");
   if (header) {
     header.innerHTML = `
@@ -18,6 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <nav class="nav-menu">
         <a href="${prefix}index.html" class="nav-item ${!inSubfolder && currentFile === "index.html" ? "active" : ""}">Inicio</a>
+        <a href="${prefix}noticias.html" class="nav-item ${currentFile === "noticias.html" ? "active" : ""}">Noticias</a>
         <a href="${prefix}campanas.html" class="nav-item ${currentFile === "campanas.html" ? "active" : ""}">Campañas</a>
         <a href="${prefix}personaje.html" class="nav-item ${currentFile === "personaje.html" ? "active" : ""}">Crear Ficha</a>
         <a href="${prefix}demo-combate-hummun.html" class="nav-item ${currentFile === "demo-combate-hummun.html" ? "active" : ""}">Arena 5e</a>
@@ -30,6 +93,12 @@ document.addEventListener("DOMContentLoaded", () => {
       </nav>
 
       <div class="nav-auth-zone">
+        <a href="${prefix}noticias.html" id="navBellBtn" onclick="markAllNewsAsRead()" title="Noticias"
+           style="position:relative; display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(56,189,248,0.28); text-decoration:none; font-size:1.05rem; transition:all 0.2s ease;">
+          🔔
+          <span id="navBellBadge" style="display:none; position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:#ef4444; color:#ffffff; font-size:0.68rem; font-weight:800; line-height:18px; text-align:center; box-shadow:0 0 10px rgba(239,68,68,0.75); border:1.5px solid #070812;">0</span>
+        </a>
+
         ${user
           ? `<button class="btn btn-neon-outline" onclick="openAccountModal('profile')">${user.displayName}</button>`
           : `<button class="btn btn-outline" onclick="openAccountModal('login')">Iniciar Sesión</button>
@@ -37,6 +106,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       </div>
     `;
+  }
+
+  // Cargar noticias-data.js dinámicamente si aún no está cargado en esta página
+  if (window.HUMMUN_NEWS) {
+    evaluateNewsBell(currentFile === "noticias.html");
+  } else {
+    const s = document.createElement("script");
+    s.src = `${prefix}js/data/noticias-data.js`;
+    s.onload = () => evaluateNewsBell(currentFile === "noticias.html");
+    document.head.appendChild(s);
   }
 
   const modalHtml = `
@@ -92,6 +171,45 @@ document.addEventListener("DOMContentLoaded", () => {
   `;
   document.body.insertAdjacentHTML("beforeend", modalHtml);
 });
+
+function evaluateNewsBell(isOnNewsPage) {
+  const newsList = window.HUMMUN_NEWS || [];
+  const currentIds = newsList.map(n => n.id);
+  const badge = document.getElementById("navBellBadge");
+  if (!badge) return;
+
+  const storedRaw = localStorage.getItem("hummun_seen_news_ids");
+
+  if (storedRaw === null) {
+    localStorage.setItem("hummun_seen_news_ids", JSON.stringify(currentIds));
+    badge.style.display = "none";
+    return;
+  }
+
+  if (isOnNewsPage) {
+    localStorage.setItem("hummun_seen_news_ids", JSON.stringify(currentIds));
+    badge.style.display = "none";
+    return;
+  }
+
+  let seenIds = [];
+  try { seenIds = JSON.parse(storedRaw) || []; } catch (e) { seenIds = []; }
+
+  const unreadCount = currentIds.filter(id => !seenIds.includes(id)).length;
+  if (unreadCount > 0) {
+    badge.textContent = unreadCount;
+    badge.style.display = "inline-block";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+function markAllNewsAsRead() {
+  const currentIds = (window.HUMMUN_NEWS || []).map(n => n.id);
+  localStorage.setItem("hummun_seen_news_ids", JSON.stringify(currentIds));
+  const badge = document.getElementById("navBellBadge");
+  if (badge) badge.style.display = "none";
+}
 
 function openAccountModal(tab = "login") {
   document.getElementById("authModal").style.display = "grid";
