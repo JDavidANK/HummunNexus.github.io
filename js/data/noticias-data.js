@@ -47,5 +47,20 @@ window.HUMMUN_NEWS = [
       <p>¿Buscas mesa de Calabozos y Dragones 5e en español? Revisa el tablón en la pestaña <b>Campañas</b> para ver las mesas con cupos disponibles.</p>
       <p>Recuerda que puedes crear y exportar tu personaje desde <b>Crear Ficha</b> y probar su desempeño en combate dentro de la <b>Arena 5e</b> antes de la sesión cero.</p>
     `
+  },
+  {
+    id: "news-prueba-notificaciones",
+    title: "Prueba de notificaciones",
+    category: "Pruebas",
+    categorySlug: "community",
+    date: "15 de Diciembre, 2026",
+    author: "Publicado por Equipo Pedorro",
+    coverImage: "",
+    badge: "Comunidad",
+    summary: "Pinches pruebas todas pedorras",
+    content: `
+      <p>Prueba pedorra <b>Pedorra</b> para ver si las notificaciones pedorras funcionan.</p>
+      <p>AAAAAAAAAAAAAAAAAAAAAA <b>AAAAAAAA</b> Para que me pongo a escibir esto si solo podia poner una letra pedorra.</p>
+    `
   }
 ];
