@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="../Css/style.css" />
   <link rel="stylesheet" href="../Css/components.css" />
   <style>
-    /* CABECERA CENTRADA ESTILO REFERENCIA */
     .wiki-centered-hero {
       text-align: center;
       padding: 3rem 1.5rem 2.75rem 1.5rem;
@@ -39,10 +38,9 @@
       margin: 0 auto;
     }
 
-    /* BANDAS DE CATEGORÍA CON SEPARACIÓN MARCADA */
     .wiki-showcase-band {
       max-width: 1320px;
-      margin: 0 auto 4.25rem auto;
+      margin: 0 auto 4rem auto;
       padding: 0 2rem;
       scroll-margin-top: 90px;
     }
@@ -69,12 +67,20 @@
       background: linear-gradient(90deg, var(--blue-neon), rgba(139, 92, 246, 0.25), transparent);
     }
 
-    /* BLOQUES ALTERNADOS CON ESPACIO, BORDE Y SEPARACIÓN CENTRAL */
+    .wiki-card-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    /* TARJETAS ALTERNADAS DE MUNDO / LORE */
     .wiki-split-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      min-height: 360px;
-      margin-bottom: 2.5rem;
+      min-height: 330px;
+      margin-bottom: 2rem;
       border-radius: 14px;
       overflow: hidden;
       background: #101326;
@@ -110,7 +116,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 2.75rem clamp(1.75rem, 4vw, 3.75rem);
+      padding: 2.25rem clamp(1.5rem, 3.5vw, 3rem);
       background: linear-gradient(180deg, #12152b 0%, #0d1021 100%);
     }
 
@@ -120,30 +126,35 @@
       text-transform: uppercase;
       letter-spacing: 1.8px;
       color: var(--lavender);
-      margin-bottom: 0.5rem;
     }
 
     .wiki-split-text h3 {
       font-family: 'Georgia', serif;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       text-transform: uppercase;
       letter-spacing: 1.2px;
       color: var(--blue-neon);
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.35rem;
       line-height: 1.25;
+    }
+
+    .wiki-split-subtitle {
+      font-size: 0.84rem;
+      color: #fde047;
+      margin-bottom: 0.75rem;
     }
 
     .wiki-split-text p {
       color: #cfd5e6;
-      font-size: 0.94rem;
-      line-height: 1.75;
+      font-size: 0.92rem;
+      line-height: 1.7;
       max-width: 520px;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
     }
 
     .wiki-split-media {
       position: relative;
-      min-height: 280px;
+      min-height: 260px;
       overflow: hidden;
       border-left: 1px solid var(--border-neon);
       background:
@@ -162,6 +173,105 @@
 
     .wiki-split-row:hover .wiki-split-media img {
       transform: scale(1.06);
+    }
+
+    /* ESTILO DIFERENCIADO DE TARJETA PARA PERSONAJES EN LA WIKI */
+    .wiki-characters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .wiki-character-card {
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(165deg, rgba(44, 14, 34, 0.92), rgba(14, 10, 24, 0.98));
+      border: 1px solid rgba(244, 63, 94, 0.36);
+      border-top: 4px solid #e11d48;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .wiki-character-card:hover {
+      transform: translateY(-5px);
+      border-color: #fb7185;
+      box-shadow: 0 22px 48px rgba(225, 29, 72, 0.24);
+    }
+
+    .wiki-char-card-media {
+      position: relative;
+      height: 230px;
+      overflow: hidden;
+      background: #090710;
+    }
+    .wiki-char-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s ease;
+    }
+    .wiki-character-card:hover .wiki-char-card-media img {
+      transform: scale(1.06);
+    }
+
+    .wiki-char-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 10, 22, 0.88);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #fecdd3;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .wiki-char-card-body {
+      padding: 1.35rem 1.45rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .wiki-char-card-body h3 {
+      font-family: 'Georgia', serif;
+      font-size: 1.45rem;
+      color: #fde047;
+      margin: 0.2rem 0 0.35rem 0;
+    }
+
+    .wiki-char-card-quote {
+      font-style: italic;
+      font-size: 0.8rem;
+      color: #fda4af;
+      margin-bottom: 0.65rem;
+      line-height: 1.4;
+    }
+
+    .wiki-char-card-body p {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+      margin: 0 0 0.85rem 0;
+    }
+
+    .wiki-char-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .wiki-char-pills span {
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      color: #ffe4e6;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
     }
 
     .wiki-media-placeholder {
@@ -278,11 +388,11 @@
 <body>
   <header id="global-header" class="topbar"></header>
 
-  <!-- NAVEGACIÓN LATERAL CON PUNTITOS Y SEMICÍRCULO AL PASAR EL MOUSE -->
   <aside class="wheel-nav-dock" aria-label="Navegación rápida de la Wiki">
     <div class="wheel-dots-column">
-      <span class="wheel-dot active" data-target="sec-cronicas" title="Crónicas"></span>
-      <span class="wheel-dot" data-target="sec-mundo" title="Mundo"></span>
+      <span class="wheel-dot active" data-target="sec-mundo" title="Mundo"></span>
+      <span class="wheel-dot" data-target="sec-personaje" title="Personajes"></span>
+      <span class="wheel-dot" data-target="sec-cronicas" title="Crónicas"></span>
       <span class="wheel-dot" data-target="sec-clase" title="Clases"></span>
       <span class="wheel-dot" data-target="sec-raza" title="Razas"></span>
       <span class="wheel-dot" data-target="sec-cultura" title="Culturas"></span>
@@ -291,8 +401,9 @@
       <span class="wheel-dot" data-target="sec-bestiario" title="Bestiario"></span>
     </div>
     <div class="wheel-semicircle">
-      <a href="#sec-cronicas" class="wheel-link">Crónicas</a>
       <a href="#sec-mundo" class="wheel-link">Mundo</a>
+      <a href="#sec-personaje" class="wheel-link">Personajes</a>
+      <a href="#sec-cronicas" class="wheel-link">Crónicas</a>
       <a href="#sec-clase" class="wheel-link">Clases</a>
       <a href="#sec-raza" class="wheel-link">Razas</a>
       <a href="#sec-cultura" class="wheel-link">Culturas</a>
@@ -302,42 +413,43 @@
     </div>
   </aside>
 
-  <!-- CABECERA CENTRADA -->
   <section class="wiki-centered-hero">
     <h1>Enciclopedia de Hummun</h1>
-    <p>Descubre los pilares, reinos, linajes, armamento y criaturas que dan vida a nuestro universo.</p>
+    <p>Selecciona un artículo o personaje para abrir su archivo completo.</p>
     <div class="wiki-search-bar">
-      <input id="wikiSearchInput" placeholder="Buscar artículo, arma o criatura..." oninput="renderFullWiki()" style="margin-top:0;" />
+      <input id="wikiSearchInput" placeholder="Buscar artículo, personaje, arma o criatura..." oninput="renderFullWiki()" style="margin-top:0;" />
     </div>
   </section>
 
-  <!-- PANEL EXCLUSIVO PARA ADMINS -->
   <div style="max-width:1320px; margin:0 auto; padding:0 2rem;">
     <section id="adminWikiEditor" class="panel" style="display:none; margin:0 0 2.5rem 0; border-color:var(--blue-neon);">
-      <h3>Panel de Administración — Añadir Entrada a la Wiki</h3>
+      <h3>Panel de Edición Autorizada — Wiki de Hummun</h3>
       <div class="cards-grid">
         <div>
           <label>Categoría</label>
           <select id="edCategory">
-            <option value="cronicas">Crónicas de Campaña</option>
             <option value="mundo">Mundo y Cosmología</option>
+            <option value="personaje">Personajes de Hummun</option>
+            <option value="cronicas">Crónicas de Campaña</option>
             <option value="clase">Clases y Subclases</option>
             <option value="raza">Razas y Linajes</option>
             <option value="cultura">Culturas y Naciones</option>
             <option value="religion">Religiones y Deidades</option>
           </select>
         </div>
-        <div><label>Título</label><input id="edTitle" placeholder="Ej: Reino de Oáxixum" /></div>
-        <div><label>Subtítulo</label><input id="edSubtitle" placeholder="Ej: Región Selvática" /></div>
+        <div><label>Título</label><input id="edTitle" placeholder="Ej: Introducción a Hummun o Nombre de PJ" /></div>
+        <div><label>Subtítulo</label><input id="edSubtitle" placeholder="Ej: Título, clase, nivel o región" /></div>
         <div><label>Enlace Imagen Portada (Drive)</label><input id="edDrive" placeholder="https://drive.google.com/..." /></div>
       </div>
       <label>Contenido Completo</label>
-      <textarea id="edDesc" rows="3" placeholder="Escribe el artículo completo..."></textarea>
-      <button class="btn btn-lavender" style="margin-top:0.85rem;" onclick="addWikiEntryFromAdmin()">Publicar en la Wiki</button>
+      <textarea id="edDesc" rows="4" placeholder="Escribe el artículo completo..."></textarea>
+      <div style="display:flex; gap:0.6rem; margin-top:0.85rem; flex-wrap:wrap;">
+        <button id="edSubmitBtn" type="button" class="btn btn-lavender" onclick="addWikiEntryFromAdmin()">Publicar en la Wiki</button>
+        <button type="button" class="btn btn-outline" onclick="resetWikiEditorForm()">Limpiar Formulario</button>
+      </div>
     </section>
   </div>
 
-  <!-- CONTENEDOR DE BLOQUES CON SEPARACIÓN MARCADA -->
   <main id="wikiSectionsContainer" style="flex:1;"></main>
 
   <footer class="site-footer">Crónicas de Hummun &bull; Archivo del Saber</footer>

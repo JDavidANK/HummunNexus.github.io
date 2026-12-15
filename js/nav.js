@@ -5,11 +5,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentFile = path.split("/").pop() || "index.html";
   const user = window.HummunAuth ? window.HummunAuth.getCurrentUser() : null;
 
-  // Inyectar estilos globales de fondos temáticos SVG para TODAS las páginas
+  // Inyectar estilos globales de fondos temáticos SVG y scrollbar estilizado para TODAS las páginas
   if (!document.getElementById("hummunGlobalAmbientStyle")) {
     const ambientStyle = document.createElement("style");
     ambientStyle.id = "hummunGlobalAmbientStyle";
     ambientStyle.textContent = `
+      html, body {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(167, 139, 250, 0.45) #080b18;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #080b18;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(167, 139, 250, 0.42);
+        border-radius: 999px;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(56, 189, 248, 0.65);
+      }
+
       body { position: relative; }
       body::before {
         content: "";
@@ -30,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
       body.bg-theme-war::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23ef4444' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M25 25l34 34M59 25L25 59M22 50l12 12M62 50L50 62'/%3E%3Cpath d='M120 98l18 7v14c0 12-8 21-18 25-10-4-18-13-18-25v-14l18-7z'/%3E%3C/g%3E%3C/svg%3E");
       }
-      /* 3. Arcano: Orbe rúnico con luna creciente (sin estrellas de 6 puntas) */
+      /* 3. Arcano: Orbe rúnico con luna creciente */
       body.bg-theme-arcane::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23a78bfa' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='18' stroke-dasharray='5 4'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Cpath d='M124 104a15 15 0 1 0 14 21 12 12 0 1 1-14-21z'/%3E%3C/g%3E%3C/svg%3E");
       }
@@ -84,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <a href="${prefix}campanas.html" class="nav-item ${currentFile === "campanas.html" ? "active" : ""}">Campañas</a>
         <a href="${prefix}personaje.html" class="nav-item ${currentFile === "personaje.html" ? "active" : ""}">Crear Ficha</a>
         <a href="${prefix}demo-combate-hummun.html" class="nav-item ${currentFile === "demo-combate-hummun.html" ? "active" : ""}">Arena 5e</a>
-        <a href="${prefix}Wiki/index.html" class="nav-item ${path.includes("/Wiki/index.html") ? "active" : ""}">Wiki</a>
+        <a href="${prefix}Wiki/index.html" class="nav-item ${path.includes("/Wiki/index.html") || path.includes("/Wiki/articulo.html") ? "active" : ""}">Wiki</a>
         <a href="${prefix}media.html" class="nav-item ${currentFile === "media.html" ? "active" : ""}">Media</a>
         <a href="${prefix}dms.html" class="nav-item ${currentFile === "dms.html" ? "active" : ""}">DMs</a>
         <a href="${prefix}Wiki/historia.html" class="nav-item ${currentFile === "historia.html" ? "active" : ""}">Historia</a>
@@ -108,7 +128,6 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   }
 
-  // Cargar noticias-data.js dinámicamente si aún no está cargado en esta página
   if (window.HUMMUN_NEWS) {
     evaluateNewsBell(currentFile === "noticias.html");
   } else {

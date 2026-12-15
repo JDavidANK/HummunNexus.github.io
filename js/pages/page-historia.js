@@ -223,6 +223,31 @@
     amphora: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h-1v2.2c2.3.8 4 3 4 5.8 0 3.5-2.5 6.5-6 7v3H8v-3c-3.5-.5-6-3.5-6-7 0-2.8 1.7-5 4-5.8V4H9V2z"/></svg>`
   };
 
+  const R20_CORNER_SEAL_SVG = `
+    <svg viewBox="0 0 120 120" class="book-corner-d20-seal" title="Crónicas de Hummun — D20">
+      <defs>
+        <linearGradient id="pageD20CornerGrad" x1="10%" y1="10%" x2="90%" y2="90%">
+          <stop offset="0%" stop-color="#6d28d9"/>
+          <stop offset="52%" stop-color="#c026d3"/>
+          <stop offset="100%" stop-color="#9333ea"/>
+        </linearGradient>
+      </defs>
+      <polygon points="60,5 108,32 108,88 60,115 12,88 12,32" fill="url(#pageD20CornerGrad)"/>
+      <polygon points="60,21 93,40 93,80 60,99 27,80 27,40" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+      <polygon points="60,21 80,48 40,48" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="40,48 80,48 60,82" fill="#ffffff" stroke="#a21caf" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="60" y1="21" x2="60" y2="48" stroke="#ffffff" stroke-width="2.4"/>
+      <line x1="27" y1="40" x2="40" y2="48" stroke="#ffffff" stroke-width="2.4"/>
+      <line x1="93" y1="40" x2="80" y2="48" stroke="#ffffff" stroke-width="2.4"/>
+      <line x1="27" y1="80" x2="60" y2="82" stroke="#ffffff" stroke-width="2.4"/>
+      <line x1="93" y1="80" x2="60" y2="82" stroke="#ffffff" stroke-width="2.4"/>
+      <line x1="40" y1="48" x2="60" y2="82" stroke="#ffffff" stroke-width="2"/>
+      <line x1="80" y1="48" x2="60" y2="82" stroke="#ffffff" stroke-width="2"/>
+      <line x1="60" y1="82" x2="60" y2="99" stroke="#ffffff" stroke-width="2.4"/>
+      <text x="60" y="69" text-anchor="middle" fill="#86198f" font-family="Inter, system-ui, sans-serif" font-size="21" font-weight="900">20</text>
+    </svg>
+  `;
+
   function getSvgIcon(key) {
     return ICONS_SVG[key] || ICONS_SVG.sun;
   }
@@ -240,9 +265,7 @@
 
   function renderSideNav() {
     const dockList = document.getElementById("eraNavItems");
-    const eventJump = document.getElementById("eventJumpSelect");
     const eras = window.HUMMUN_ERAS || [];
-    const events = window.HISTORIA_HUMMUN || [];
 
     if (dockList) {
       dockList.innerHTML = `
@@ -260,20 +283,6 @@
             <span class="era-label">${er.name.replace("La ", "").replace(" y Gran Guerra Mágica", "")}</span>
           </button>
         `).join("")}
-      `;
-    }
-
-    if (eventJump) {
-      eventJump.innerHTML = `
-        <option value="">⏱️ Saltar a Año / Evento...</option>
-        ${eras.map(er => {
-          const groupEvents = events.filter(ev => ev.eraId === er.id);
-          return `
-            <optgroup label="${er.name} (${er.range})">
-              ${groupEvents.map(ev => `<option value="${ev.id}">[Año ${ev.yearStart}] ${ev.title}</option>`).join("")}
-            </optgroup>
-          `;
-        }).join("")}
       `;
     }
   }
@@ -297,6 +306,27 @@
         ev.summary.toLowerCase().includes(q);
       return matchEra && matchType && matchQuery;
     });
+  }
+
+  function renderRightEventRail(list) {
+    const railList = document.getElementById("rightEventRailList");
+    if (!railList) return;
+
+    if (!list.length) {
+      railList.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted); padding:0.5rem;">Sin eventos.</div>`;
+      return;
+    }
+
+    railList.innerHTML = list.map(ev => {
+      const isSelected = currentMode === "codex" && ev.id === activeCodexEventId;
+      return `
+        <button type="button" class="right-event-item ${isSelected ? "active" : ""}"
+          onclick="window.HummunHistoria.jumpToEvent('${ev.id}')" title="Año ${ev.yearStart}: ${ev.title}">
+          <span class="right-event-year">Año ${ev.yearStart}</span>
+          <span class="right-event-title">${ev.title}</span>
+        </button>
+      `;
+    }).join("");
   }
 
   function renderAnvilTimeline(list) {
@@ -388,24 +418,8 @@
     const deities = detectMentionedDeities(activeEv.summary + " " + activeEv.title);
     const tier = getThreatTier(activeEv);
 
-    const railHtml = list.map(ev => {
-      const isActive = ev.id === activeEv.id;
-      return `
-        <button type="button" class="dnd-gem-node ${isActive ? "active" : ""}"
-          onclick="window.HummunHistoria.turnBookTo('${ev.id}')" title="Año ${ev.yearStart}: ${ev.title}">
-          <span class="dnd-gem-year">Año ${ev.yearStart}</span>
-          <span class="dnd-gem-orb">${getSvgIcon(ev.icon)}</span>
-          <span class="dnd-gem-name">${ev.title}</span>
-        </button>
-      `;
-    }).join("");
-
     container.innerHTML = `
       <div class="dnd-tome-wrapper">
-        <div class="dnd-constellation-bar">
-          <div class="dnd-constellation-track">${railHtml}</div>
-        </div>
-
         <div class="grimoire-3d-scene" id="grimoireScene">
           <div id="turningLeaf" class="grimoire-turning-leaf"></div>
 
@@ -437,53 +451,51 @@
               </div>
 
               <div class="book-dice-panel">
-                <div style="font-size:0.78rem; color:#e2e8f0; margin-bottom:0.45rem;">
-                  <b style="color:#fde047;">🎲 Prueba de Historia / Arcana (CD ${tier.cd})</b><br>
-                  <span style="color:var(--text-muted); font-size:0.74rem;">Lanza el d20 en 3D hasta que se detenga para ver el resultado.</span>
+                <div style="font-size:0.84rem; font-weight:800; color:#fde047; margin-bottom:0.55rem;">
+                  Check de Inteligencia (Historia / Arcana) — CD ${tier.cd}
                 </div>
-                <button type="button" class="btn btn-lavender" style="width:100%; padding:0.48rem; font-size:0.78rem;"
+                <button type="button" class="btn btn-lavender" style="width:100%; padding:0.55rem; font-size:0.82rem;"
                   onclick="window.HummunHistoria.roll3dDiceCheck(${tier.cd}, '${activeEv.title.replace(/'/g, "")}', '${deities.join(", ")}')">
-                  🎲 Lanzar Dado d20 en 3D
+                  🎲 Tirar el check
                 </button>
                 <div id="loreCheckResult" class="book-lore-output hidden"></div>
               </div>
             </div>
 
             <div class="book-page book-page-right">
-              <div class="book-page-header">
-                <span>Archivo del Levituario</span>
-                <span>Folio ${currentIdx * 2 + 2}</span>
+              <div>
+                <div class="book-page-header">
+                  <span>Archivo del Levituario</span>
+                  <span>Folio ${currentIdx * 2 + 2}</span>
+                </div>
+
+                <div class="book-prose-content">
+                  ${formatParagraphs(activeEv.summary)}
+                </div>
               </div>
 
-              <div class="book-prose-content">
-                ${formatParagraphs(activeEv.summary)}
-              </div>
+              <div class="book-right-bottom">
+                <div class="book-turn-controls">
+                  <button type="button" class="btn btn-outline" style="font-size:0.75rem; padding:0.45rem 0.85rem;"
+                    ${!prevEv ? "disabled style='opacity:0.35; pointer-events:none;'" : ""}
+                    onclick="window.HummunHistoria.turnBookTo('${prevEv ? prevEv.id : ""}', 'prev')">
+                    &larr; Página Anterior
+                  </button>
 
-              <div class="book-turn-controls">
-                <button type="button" class="btn btn-outline" style="font-size:0.75rem; padding:0.45rem 0.85rem;"
-                  ${!prevEv ? "disabled style='opacity:0.35; pointer-events:none;'" : ""}
-                  onclick="window.HummunHistoria.turnBookTo('${prevEv ? prevEv.id : ""}', 'prev')">
-                  &larr; Página Anterior
-                </button>
+                  <button type="button" class="btn btn-neon-outline" style="font-size:0.75rem; padding:0.45rem 0.85rem;"
+                    ${!nextEv ? "disabled style='opacity:0.35; pointer-events:none;'" : ""}
+                    onclick="window.HummunHistoria.turnBookTo('${nextEv ? nextEv.id : ""}', 'next')">
+                    Pasar Página &rarr;
+                  </button>
+                </div>
 
-                <button type="button" class="btn btn-neon-outline" style="font-size:0.75rem; padding:0.45rem 0.85rem;"
-                  ${!nextEv ? "disabled style='opacity:0.35; pointer-events:none;'" : ""}
-                  onclick="window.HummunHistoria.turnBookTo('${nextEv ? nextEv.id : ""}', 'next')">
-                  Pasar Página &rarr;
-                </button>
+                ${R20_CORNER_SEAL_SVG}
               </div>
             </div>
           </div>
         </div>
       </div>
     `;
-
-    setTimeout(() => {
-      const activeNode = container.querySelector(".dnd-gem-node.active");
-      if (activeNode) {
-        activeNode.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
-    }, 40);
   }
 
   function turnBookTo(eventId, direction = "next") {
@@ -512,18 +524,18 @@
 
     if (!window.HummunDice3D) return;
 
-    // El resultado se muestra únicamente cuando el dado 3D termina de moverse
     window.HummunDice3D.roll({
+      count: 2,
       mod: 5,
       dc,
-      label: `Historia / Arcana — ${title}`,
-      onSettled: ({ d20, total, success, isCrit, isFumble }) => {
+      label: `Check de Inteligencia — ${title}`,
+      onSettled: ({ rolls, d20, total, success, isCrit, isFumble }) => {
         box.classList.remove("hidden");
         box.innerHTML = success
-          ? `<span style="color:#34d399; font-weight:800;">[Dado: ${d20} + 5 = ${total} vs CD ${dc} — ${isCrit ? "¡CRÍTICO!" : "¡ÉXITO!"}]</span>
-             <p style="margin:0.3rem 0 0 0;">Los registros del Levituario confirman que la influencia de <b>${deitiesStr}</b> en <i>"${title}"</i> dejó ecos arcanos en Hummun.</p>`
-          : `<span style="color:#f87171; font-weight:800;">[Dado: ${d20} + 5 = ${total} vs CD ${dc} — ${isFumble ? "¡PIFIA!" : "FALLO"}]</span>
-             <p style="margin:0.3rem 0 0 0;">Las runas de esta crónica siguen selladas. Lanza el d20 de nuevo para intentar descifrarlas.</p>`;
+          ? `<span style="color:#34d399; font-weight:800;">[${rolls.join(", ")} &rarr; ${d20} + 5 = ${total} vs CD ${dc} — ${isCrit ? "¡ÉXITO CRÍTICO!" : "¡ÉXITO!"}]</span>
+             <p style="margin:0.3rem 0 0 0;">Conexión lograda con <b>${deitiesStr}</b> en <i>"${title}"</i>.</p>`
+          : `<span style="color:#f87171; font-weight:800;">[${rolls.join(", ")} &rarr; ${d20} + 5 = ${total} vs CD ${dc} — ${isFumble ? "¡PIFIA!" : "FALLO"}]</span>
+             <p style="margin:0.3rem 0 0 0;">No se logró descifrar el detalle oculto de este registro.</p>`;
       }
     });
   }
@@ -628,6 +640,8 @@
     const countBadge = document.getElementById("historiaCountBadge");
     if (countBadge) countBadge.textContent = `${list.length} registros`;
 
+    renderRightEventRail(list);
+
     if (currentMode === "anvil") {
       renderAnvilTimeline(list);
     } else {
@@ -658,10 +672,6 @@
 
   function jumpToEvent(eventId) {
     if (!eventId) return;
-    selectedEraId = "all";
-    selectedType = "all";
-    const searchInput = document.getElementById("historiaSearch");
-    if (searchInput) searchInput.value = "";
 
     if (currentMode === "codex") {
       activeCodexEventId = eventId;

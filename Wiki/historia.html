@@ -7,25 +7,65 @@
   <link rel="stylesheet" href="../Css/style.css" />
   <link rel="stylesheet" href="../Css/components.css" />
   <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(167, 139, 250, 0.45) #080b18;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #080b18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(167, 139, 250, 0.42);
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.65);
+    }
+
+    /* Layout de 3 columnas en escritorio: Eras (izq) · Crónica (centro) · Eventos (der) */
     .historia-layout {
       position: relative;
       z-index: 1;
-      max-width: 1340px;
+      max-width: 1420px;
+      width: 100%;
       margin: 0 auto;
       padding: 1.5rem 1.25rem 4rem 1.25rem;
       display: grid;
-      grid-template-columns: 235px 1fr;
-      gap: 1.5rem;
+      grid-template-columns: 220px minmax(0, 1fr) 235px;
+      gap: 1.35rem;
       align-items: start;
     }
-    @media (max-width: 1024px) {
+    @media (max-width: 1180px) {
       .historia-layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: 215px minmax(0, 1fr);
+      }
+      .right-event-rail {
+        grid-column: 1 / -1;
+        position: static !important;
+        max-height: 220px;
+      }
+    }
+    @media (max-width: 860px) {
+      .historia-layout {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
+    .historia-layout > div {
+      min-width: 0;
+      max-width: 100%;
+    }
+
     /* =====================================================================
-       PANEL LATERAL LIMPIO Y ALINEADO (SIN OLA DEFORMADA)
+       PANEL LATERAL IZQUIERDO: ERAS + VISTA + CALENDARIO
        ===================================================================== */
     .side-nav-panel {
       position: sticky;
@@ -56,31 +96,84 @@
     }
 
     .era-nav-btn {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.6rem;
       width: 100%;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(167, 139, 250, 0.18);
       color: #cbd5e1;
-      padding: 0.5rem 0.75rem;
+      padding: 0.52rem 0.78rem;
       border-radius: 9px;
       font-size: 0.76rem;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.22s ease,
+                  border-color 0.22s ease,
+                  box-shadow 0.22s ease,
+                  color 0.22s ease;
     }
+
+    .era-nav-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 100%
+      );
+      transform: skewX(-22deg);
+      transition: left 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .era-nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--era-accent, #38bdf8);
+      opacity: 0;
+      transform: scaleY(0.4);
+      transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+
     .era-nav-btn:hover {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: var(--blue-neon);
+      transform: translateX(5px);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(139, 92, 246, 0.14));
+      border-color: var(--era-accent, #38bdf8);
       color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 14px color-mix(in srgb, var(--era-accent, #38bdf8) 32%, transparent);
     }
+
+    .era-nav-btn:hover::before {
+      left: 145%;
+    }
+
+    .era-nav-btn:hover::after,
+    .era-nav-btn.active::after {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
     .era-nav-btn.active {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(139, 92, 246, 0.22));
-      border-color: var(--blue-neon);
+      transform: translateX(4px);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22));
+      border-color: var(--era-accent, #38bdf8);
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.26);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--era-accent, #38bdf8) 35%, transparent);
     }
 
     .era-dot {
@@ -88,7 +181,16 @@
       height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
+      box-shadow: 0 0 8px var(--era-accent, #38bdf8);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
     }
+
+    .era-nav-btn:hover .era-dot,
+    .era-nav-btn.active .era-dot {
+      transform: scale(1.42);
+      box-shadow: 0 0 12px var(--era-accent, #38bdf8), 0 0 20px var(--era-accent, #38bdf8);
+    }
+
     .era-label {
       white-space: nowrap;
       overflow: hidden;
@@ -147,44 +249,116 @@
     }
 
     /* =====================================================================
-       BARRA SUPERIOR DE BÚSQUEDA COMPACTA
+       PANEL LATERAL DERECHO: ÍNDICE DE EVENTOS Y AÑOS
+       ===================================================================== */
+    .right-event-rail {
+      position: sticky;
+      top: 82px;
+      max-height: calc(100vh - 105px);
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(170deg, rgba(14, 18, 38, 0.95), rgba(8, 10, 22, 0.97));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-right: 3px solid var(--lavender);
+      border-radius: 14px;
+      padding: 0.9rem 0.75rem;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+    }
+
+    .right-event-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      padding-right: 0.25rem;
+    }
+
+    .right-event-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.12rem;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      color: #cbd5e1;
+      padding: 0.42rem 0.6rem;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .right-event-item:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--blue-neon);
+      color: #ffffff;
+    }
+    .right-event-item.active {
+      background: rgba(139, 92, 246, 0.24);
+      border-color: var(--lavender);
+      color: #ffffff;
+    }
+    .right-event-year {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--blue-neon);
+    }
+    .right-event-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    /* =====================================================================
+       BARRA SUPERIOR COMPACTA DE FILTROS
        ===================================================================== */
     .historia-topbar {
-      background: rgba(13, 17, 36, 0.9);
+      background: rgba(13, 17, 36, 0.92);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border-neon);
       border-radius: 14px;
-      padding: 0.85rem 1.1rem;
+      padding: 0.8rem 1.05rem;
       margin-bottom: 1.25rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .historia-search-group {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(170px, 1.4fr) minmax(175px, 1.1fr) minmax(155px, 0.9fr);
       gap: 0.55rem;
       flex: 1;
+      min-width: 0;
       align-items: center;
+    }
+    @media (max-width: 780px) {
+      .historia-search-group {
+        grid-template-columns: 1fr;
+      }
     }
 
     .historia-search-group input,
     .historia-search-group select {
       margin-top: 0;
+      width: 100%;
       background: #080b18;
       border: 1px solid rgba(56, 189, 248, 0.28);
       color: #eef2ff;
-      padding: 0.48rem 0.75rem;
+      padding: 0.46rem 0.7rem;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      min-width: 0;
     }
-    .historia-search-group input { flex: 1; min-width: 190px; }
 
     /* =====================================================================
-       DISEÑO 1: CRÓNICA PERGAMINO (ESTILO WORLD ANVIL)
+       VISTA 1: CRÓNICA PERGAMINO (ESTILO WORLD ANVIL)
        ===================================================================== */
     .wa-parchment-board {
       background:
@@ -378,63 +552,16 @@
     }
 
     /* =====================================================================
-       DISEÑO 2: LIBRO GRIMORIO D&D 5E CON DOBLE PÁGINA, GIRO 3D Y DADO D20 3D
+       VISTA 2: LIBRO GRIMORIO (TEXTO COMPLETO SIN CORTAR + TAMAÑO LARGO)
        ===================================================================== */
     .dnd-tome-wrapper {
       display: flex;
       flex-direction: column;
       gap: 1.15rem;
+      min-width: 0;
+      max-width: 100%;
     }
 
-    .dnd-constellation-bar {
-      background: rgba(10, 13, 28, 0.92);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      border-radius: 14px;
-      padding: 0.75rem;
-      overflow-x: auto;
-    }
-
-    .dnd-constellation-track {
-      display: flex;
-      gap: 0.55rem;
-      align-items: center;
-      min-width: max-content;
-    }
-
-    .dnd-gem-node {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-      padding: 0.5rem 0.7rem;
-      border-radius: 10px;
-      background: #121730;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      cursor: pointer;
-      min-width: 112px;
-      max-width: 140px;
-      transition: all 0.2s ease;
-    }
-    .dnd-gem-node:hover { border-color: var(--lavender); transform: translateY(-2px); }
-    .dnd-gem-node.active {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.26));
-      border-color: var(--blue-neon);
-      color: #ffffff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.34);
-    }
-    .dnd-gem-year { font-size: 0.68rem; font-weight: 800; color: var(--blue-neon); }
-    .dnd-gem-orb {
-      width: 26px; height: 26px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      color: #fde047;
-    }
-    .dnd-gem-orb svg { width: 13px; height: 13px; }
-    .dnd-gem-name { font-size: 0.68rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; }
-
-    /* Escenario 3D del Libro Abierto */
     .grimoire-3d-scene {
       position: relative;
       perspective: 2200px;
@@ -443,21 +570,27 @@
       background: linear-gradient(145deg, #1b112c, #0c0918);
       border: 2px solid #5b3a82;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9), inset 0 0 35px rgba(139, 92, 246, 0.22);
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .grimoire-open-book {
       position: relative;
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr);
       border-radius: 14px;
       overflow: hidden;
       background: #0d1022;
       border: 1px solid rgba(253, 224, 71, 0.3);
-      min-height: 490px;
+      min-height: 760px;
+      min-width: 0;
+      max-width: 100%;
     }
     @media (max-width: 860px) {
       .grimoire-open-book {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 760px;
       }
     }
 
@@ -465,7 +598,7 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 44.4%;
+      left: 40%;
       width: 28px;
       transform: translateX(-50%);
       background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.75) 50%, rgba(0,0,0,0) 100%);
@@ -476,13 +609,12 @@
       .book-spine-shadow { display: none; }
     }
 
-    /* Hoja 3D voladora al pasar página */
     .grimoire-turning-leaf {
       display: none;
       position: absolute;
       top: 10px;
       bottom: 10px;
-      width: 49%;
+      width: 52%;
       right: 10px;
       background: linear-gradient(135deg, #192042 0%, #0d1226 100%);
       border: 1px solid #fde047;
@@ -518,6 +650,8 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      min-width: 0;
+      max-width: 100%;
     }
     .book-page-left {
       background:
@@ -545,8 +679,8 @@
     }
 
     .book-seal-emblem {
-      width: 64px;
-      height: 64px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -556,7 +690,7 @@
       box-shadow: 0 0 22px rgba(253, 224, 71, 0.25);
       margin-bottom: 0.85rem;
     }
-    .book-seal-emblem svg { width: 30px; height: 30px; }
+    .book-seal-emblem svg { width: 28px; height: 28px; }
 
     .book-year-tag {
       font-family: Georgia, serif;
@@ -566,10 +700,11 @@
     }
     .book-chapter-title {
       font-family: Georgia, serif;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       color: #fde047;
       margin: 0.25rem 0 1rem 0;
       line-height: 1.25;
+      overflow-wrap: anywhere;
     }
 
     .book-dnd-statbox {
@@ -612,118 +747,57 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       font-size: 0.78rem;
       color: #e2e8f0;
+      overflow-wrap: anywhere;
     }
     .book-lore-output.hidden { display: none; }
 
+    .book-prose-content {
+      min-width: 0;
+      max-width: 100%;
+    }
     .book-prose-content p {
-      font-size: 0.94rem;
-      line-height: 1.72;
+      font-size: 0.98rem;
+      line-height: 1.76;
       color: #e2e8f0;
-      margin: 0 0 0.85rem 0;
+      margin: 0 0 0.95rem 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .book-prose-content p:first-of-type::first-letter {
       float: left;
       font-family: Georgia, serif;
-      font-size: 2.9rem;
+      font-size: 3.1rem;
       line-height: 0.85;
-      padding: 0.15rem 0.55rem 0.1rem 0;
+      padding: 0.15rem 0.6rem 0.1rem 0;
       color: #fde047;
       text-shadow: 0 0 12px rgba(253, 224, 71, 0.4);
+    }
+
+    .book-right-bottom {
+      margin-top: 1.5rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
     }
 
     .book-turn-controls {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 0.75rem;
-      margin-top: 1.5rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .book-corner-d20-seal {
+      align-self: flex-end;
+      width: 56px;
+      height: 56px;
+      filter: drop-shadow(0 6px 14px rgba(192, 38, 211, 0.4));
     }
 
     /* =====================================================================
-       DADO D20 3D CAYENDO Y REBOTANDO SOBRE EL TABLERO
-       ===================================================================== */
-    .dice-3d-stage {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 30;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-
-    .d20-drop-container {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      animation: d20DropBounce 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .d20-polyhedron {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      display: grid;
-      place-items: center;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.85));
-      animation: d20SpinTumble 0.95s ease-out forwards;
-    }
-    .d20-polyhedron.crit {
-      filter: drop-shadow(0 0 28px rgba(34, 197, 94, 0.95));
-    }
-    .d20-polyhedron.fumble {
-      filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.95));
-    }
-
-    .d20-svg-mesh {
-      width: 100%;
-      height: 100%;
-    }
-
-    .d20-face-number {
-      position: absolute;
-      font-family: Georgia, serif;
-      font-size: 1.75rem;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 2px 8px #000, 0 0 12px #fde047;
-    }
-
-    .d20-floor-shadow {
-      width: 84px;
-      height: 16px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, transparent 75%);
-      margin-top: 6px;
-      animation: d20ShadowScale 0.95s ease-out forwards;
-    }
-
-    @keyframes d20DropBounce {
-      0%   { transform: translateY(-240px) scale(1.45); opacity: 0; }
-      35%  { transform: translateY(12px) scale(0.96); opacity: 1; }
-      55%  { transform: translateY(-48px) scale(1.06); }
-      75%  { transform: translateY(4px) scale(0.98); }
-      88%  { transform: translateY(-14px) scale(1.02); }
-      100% { transform: translateY(0px) scale(1); opacity: 1; }
-    }
-
-    @keyframes d20SpinTumble {
-      0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(-540deg); }
-      65%  { transform: rotateX(360deg) rotateY(180deg) rotateZ(-35deg); }
-      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(0deg); }
-    }
-
-    @keyframes d20ShadowScale {
-      0%   { transform: scale(0.3); opacity: 0.2; }
-      35%  { transform: scale(1.1); opacity: 0.9; }
-      55%  { transform: scale(0.65); opacity: 0.5; }
-      100% { transform: scale(1); opacity: 0.85; }
-    }
-
-    /* =====================================================================
-       MODAL DEL CALENDARIO MENSUAL IDÉNTICO A TUS CAPTURAS (1.jpeg - 13.jpeg)
+       MODAL DEL CALENDARIO MENSUAL (13 MESES · 364 DÍAS)
        ===================================================================== */
     .cal-modal-box {
       background: #141414;
@@ -859,11 +933,11 @@
     }
   </style>
 </head>
-<body class="bg-theme-celestial">
+<body>
   <header id="global-header" class="topbar"></header>
 
   <main class="historia-layout">
-    <!-- PANEL LATERAL RECTANGULAR LIMPIO Y ALINEADO -->
+    <!-- PANEL LATERAL IZQUIERDO -->
     <aside class="side-nav-panel">
       <div class="side-nav-title">⏳ Eras de Hummun</div>
       <div id="eraNavItems" class="era-nav-list"></div>
@@ -875,7 +949,7 @@
             📜 Pergamino
           </button>
           <button type="button" id="btnModeCodex" class="mini-mode-btn" onclick="window.HummunHistoria.switchTimelineMode('codex')">
-            📖 Grimorio 3D
+            📖 Grimorio
           </button>
         </div>
 
@@ -885,7 +959,7 @@
       </div>
     </aside>
 
-    <!-- COLUMNA PRINCIPAL DE CRÓNICA -->
+    <!-- COLUMNA CENTRAL DE CRÓNICA -->
     <div>
       <section class="historia-topbar">
         <div class="historia-search-group">
@@ -904,17 +978,22 @@
           </select>
         </div>
 
-        <span id="historiaCountBadge" style="font-size:0.78rem; font-weight:700; color:var(--lavender);">
+        <span id="historiaCountBadge" style="font-size:0.78rem; font-weight:700; color:var(--lavender); white-space:nowrap;">
           98 registros
         </span>
       </section>
 
-      <!-- CONTENEDOR DEL TIMELINE -->
       <section id="timelineViewport"></section>
     </div>
+
+    <!-- PANEL LATERAL DERECHO DE EVENTOS -->
+    <aside class="right-event-rail">
+      <div class="side-nav-title">📜 Eventos y Años</div>
+      <div id="rightEventRailList" class="right-event-list"></div>
+    </aside>
   </main>
 
-  <!-- MODAL DEL CALENDARIO MENSUAL INTERACTIVO (13 MESES · 364 DÍAS) -->
+  <!-- MODAL DEL CALENDARIO MENSUAL -->
   <div id="calendarModal" class="modal-backdrop">
     <div class="cal-modal-box">
       <div id="calendarDynamicBody"></div>
@@ -930,6 +1009,7 @@
   <script src="../js/data/accounts-data.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/nav.js"></script>
+  <script src="../js/hummun-dice3d.js"></script>
   <script src="../js/data/historia-data.js"></script>
   <script src="../js/pages/page-historia.js"></script>
 </body>
