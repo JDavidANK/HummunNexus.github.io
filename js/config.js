@@ -15,7 +15,7 @@ window.HUMMUN_CONFIG = {
   },
   // Lista de correos o usuarios autorizados como Editores de la Wiki
   authorizedEditors: [
-    "admin@hummun.org",
-    "master@hummun.org"
+    "mundohummun@gmail.com",
+    "josedavidbolandipadilla@gmail.com"
   ]
 };

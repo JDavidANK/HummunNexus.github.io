@@ -5,7 +5,7 @@ window.HUMMUN_DMS = [
     role: "Creador de Hummun & Master Principal",
     quote: "Cocreamos historias memorables donde cada decisión moldea el destino de los reinos.",
     avatar: "",
-    gmail: "lavandraz.hummun@gmail.com",
+    gmail: "mundohummun@gmail.com",
     discord: "lavandraz",
     whatsapp: "50688888888"
   },

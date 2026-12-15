@@ -1,7 +1,7 @@
 window.PRELOADED_ACCOUNTS = [
   {
     username: "Lavandraz",
-    email: "lavandraz@hummun.org",
+    email: "mundohummun@gmail.com",
     passwordHash: "Hummun2026!",
     role: "admin",
     dmId: "dm-lavandraz",
