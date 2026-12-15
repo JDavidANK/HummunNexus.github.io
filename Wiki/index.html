@@ -38,6 +38,52 @@
       margin: 0 auto;
     }
 
+    /* PANEL SOBRESPUESTO ENCIMA DE LA PANTALLA (MODAL) */
+    .wiki-index-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10002;
+      background: rgba(4, 7, 18, 0.86);
+      backdrop-filter: blur(7px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .wiki-index-modal-backdrop.open {
+      display: flex;
+    }
+    .wiki-index-modal-card {
+      width: min(740px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(175deg, #12172f, #090c1a);
+      border: 1.5px solid var(--blue-neon);
+      border-radius: 16px;
+      padding: 1.75rem 2rem;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.95), 0 0 34px rgba(56, 189, 248, 0.24);
+    }
+    .wiki-index-modal-card label {
+      display: block;
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+    .wiki-index-modal-card input,
+    .wiki-index-modal-card select,
+    .wiki-index-modal-card textarea {
+      width: 100%;
+      background: #060914;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
     .wiki-showcase-band {
       max-width: 1320px;
       margin: 0 auto 4rem auto;
@@ -75,12 +121,12 @@
       margin-bottom: 0.35rem;
     }
 
-    /* TARJETAS ALTERNADAS DE MUNDO / LORE */
+    /* TARJETAS DIVIDIDAS 50/50 */
     .wiki-split-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      min-height: 330px;
-      margin-bottom: 2rem;
+      min-height: 360px;
+      margin-bottom: 2.2rem;
       border-radius: 14px;
       overflow: hidden;
       background: #101326;
@@ -94,6 +140,15 @@
       transform: translateY(-4px);
       border-color: var(--blue-neon);
       box-shadow: 0 22px 50px rgba(56, 189, 248, 0.16), 0 0 24px rgba(139, 92, 246, 0.22);
+    }
+
+    .wiki-split-row.wiki-split-character {
+      background: linear-gradient(155deg, rgba(38, 9, 17, 0.96), rgba(12, 5, 9, 0.98));
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    .wiki-split-row.wiki-split-character:hover {
+      border-color: #fb7185;
+      box-shadow: 0 22px 50px rgba(225, 29, 72, 0.24);
     }
 
     .wiki-split-row.reverse .wiki-split-media {
@@ -120,6 +175,10 @@
       background: linear-gradient(180deg, #12152b 0%, #0d1021 100%);
     }
 
+    .wiki-split-character .wiki-split-text {
+      background: linear-gradient(180deg, rgba(36, 8, 16, 0.92) 0%, rgba(14, 5, 10, 0.96) 100%);
+    }
+
     .wiki-split-kicker {
       font-size: 0.72rem;
       font-weight: 700;
@@ -130,7 +189,7 @@
 
     .wiki-split-text h3 {
       font-family: 'Georgia', serif;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       text-transform: uppercase;
       letter-spacing: 1.2px;
       color: var(--blue-neon);
@@ -139,7 +198,7 @@
     }
 
     .wiki-split-subtitle {
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       color: #fde047;
       margin-bottom: 0.75rem;
     }
@@ -149,12 +208,28 @@
       font-size: 0.92rem;
       line-height: 1.7;
       max-width: 520px;
-      margin-bottom: 1.35rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .wiki-char-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .wiki-char-pills span {
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.34);
+      color: #ffe4e6;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
     }
 
     .wiki-split-media {
       position: relative;
-      min-height: 260px;
+      min-height: 340px;
+      max-height: 440px;
       overflow: hidden;
       border-left: 1px solid var(--border-neon);
       background:
@@ -164,6 +239,12 @@
       place-items: center;
     }
 
+    .wiki-split-media.is-character-media {
+      background: radial-gradient(circle at center, rgba(153, 27, 27, 0.32), #080305 82%);
+      border-left-color: rgba(244, 63, 94, 0.28);
+      padding: 0.75rem;
+    }
+
     .wiki-split-media img {
       width: 100%;
       height: 100%;
@@ -171,107 +252,14 @@
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    .wiki-split-media.is-character-media img {
+      object-fit: contain;
+      max-height: 410px;
+      border-radius: 10px;
+    }
+
     .wiki-split-row:hover .wiki-split-media img {
-      transform: scale(1.06);
-    }
-
-    /* ESTILO DIFERENCIADO DE TARJETA PARA PERSONAJES EN LA WIKI */
-    .wiki-characters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 1.75rem;
-    }
-
-    .wiki-character-card {
-      display: flex;
-      flex-direction: column;
-      background: linear-gradient(165deg, rgba(44, 14, 34, 0.92), rgba(14, 10, 24, 0.98));
-      border: 1px solid rgba(244, 63, 94, 0.36);
-      border-top: 4px solid #e11d48;
-      border-radius: 16px;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
-      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
-    }
-
-    .wiki-character-card:hover {
-      transform: translateY(-5px);
-      border-color: #fb7185;
-      box-shadow: 0 22px 48px rgba(225, 29, 72, 0.24);
-    }
-
-    .wiki-char-card-media {
-      position: relative;
-      height: 230px;
-      overflow: hidden;
-      background: #090710;
-    }
-    .wiki-char-card-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.55s ease;
-    }
-    .wiki-character-card:hover .wiki-char-card-media img {
-      transform: scale(1.06);
-    }
-
-    .wiki-char-badge {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      background: rgba(15, 10, 22, 0.88);
-      border: 1px solid rgba(251, 113, 133, 0.55);
-      color: #fecdd3;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 0.24rem 0.65rem;
-      border-radius: 999px;
-    }
-
-    .wiki-char-card-body {
-      padding: 1.35rem 1.45rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .wiki-char-card-body h3 {
-      font-family: 'Georgia', serif;
-      font-size: 1.45rem;
-      color: #fde047;
-      margin: 0.2rem 0 0.35rem 0;
-    }
-
-    .wiki-char-card-quote {
-      font-style: italic;
-      font-size: 0.8rem;
-      color: #fda4af;
-      margin-bottom: 0.65rem;
-      line-height: 1.4;
-    }
-
-    .wiki-char-card-body p {
-      font-size: 0.86rem;
-      color: #e2e8f0;
-      line-height: 1.6;
-      margin: 0 0 0.85rem 0;
-    }
-
-    .wiki-char-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-    }
-    .wiki-char-pills span {
-      background: rgba(225, 29, 72, 0.18);
-      border: 1px solid rgba(251, 113, 133, 0.32);
-      color: #ffe4e6;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.18rem 0.55rem;
-      border-radius: 6px;
+      transform: scale(1.04);
     }
 
     .wiki-media-placeholder {
@@ -285,7 +273,6 @@
       text-shadow: 0 0 20px var(--purple-glow);
     }
 
-    /* NAVEGACIÓN LATERAL CON PUNTITOS Y ABANICO SEMICIRCULAR */
     .wheel-nav-dock {
       position: fixed;
       left: 14px;
@@ -419,11 +406,18 @@
     <div class="wiki-search-bar">
       <input id="wikiSearchInput" placeholder="Buscar artículo, personaje, arma o criatura..." oninput="renderFullWiki()" style="margin-top:0;" />
     </div>
+    <div id="wikiAdminFabWrap" style="display:none; margin-top:1rem;">
+      <button type="button" class="btn btn-lavender" onclick="openWikiIndexEditorModal()">✏️ Nueva Entrada / Editar Wiki</button>
+    </div>
   </section>
 
-  <div style="max-width:1320px; margin:0 auto; padding:0 2rem;">
-    <section id="adminWikiEditor" class="panel" style="display:none; margin:0 0 2.5rem 0; border-color:var(--blue-neon);">
-      <h3>Panel de Edición Autorizada — Wiki de Hummun</h3>
+  <!-- PANEL SOBRESPUESTO ENCIMA DE LA PANTALLA -->
+  <div id="wikiIndexEditorModal" class="wiki-index-modal-backdrop" onclick="if(event.target===this) closeWikiIndexEditorModal()">
+    <section id="adminWikiEditor" class="wiki-index-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+        <h3 style="margin:0; font-family:'Georgia',serif; color:#fde047;">Panel de Edición Autorizada — Wiki de Hummun</h3>
+        <button type="button" class="btn btn-outline" style="padding:0.32rem 0.7rem; font-size:0.75rem;" onclick="closeWikiIndexEditorModal()">✕ Cerrar</button>
+      </div>
       <div class="cards-grid">
         <div>
           <label>Categoría</label>
@@ -442,8 +436,8 @@
         <div><label>Enlace Imagen Portada (Drive)</label><input id="edDrive" placeholder="https://drive.google.com/..." /></div>
       </div>
       <label>Contenido Completo</label>
-      <textarea id="edDesc" rows="4" placeholder="Escribe el artículo completo..."></textarea>
-      <div style="display:flex; gap:0.6rem; margin-top:0.85rem; flex-wrap:wrap;">
+      <textarea id="edDesc" rows="5" placeholder="Escribe el artículo completo..."></textarea>
+      <div style="display:flex; gap:0.6rem; margin-top:1rem; flex-wrap:wrap;">
         <button id="edSubmitBtn" type="button" class="btn btn-lavender" onclick="addWikiEntryFromAdmin()">Publicar en la Wiki</button>
         <button type="button" class="btn btn-outline" onclick="resetWikiEditorForm()">Limpiar Formulario</button>
       </div>
@@ -463,5 +457,32 @@
   <script src="../js/data/wiki-armas.js"></script>
   <script src="../js/data/wiki-bestiario.js"></script>
   <script src="../js/pages/page-wiki.js"></script>
+  <script>
+    function openWikiIndexEditorModal() {
+      const m = document.getElementById("wikiIndexEditorModal");
+      if (m) m.classList.add("open");
+    }
+    function closeWikiIndexEditorModal() {
+      const m = document.getElementById("wikiIndexEditorModal");
+      if (m) m.classList.remove("open");
+    }
+    const origStartEdit = window.startEditWikiEntry;
+    window.startEditWikiEntry = function (id) {
+      if (typeof origStartEdit === "function") origStartEdit(id);
+      openWikiIndexEditorModal();
+    };
+    const origAddEntry = window.addWikiEntryFromAdmin;
+    window.addWikiEntryFromAdmin = async function () {
+      if (typeof origAddEntry === "function") await origAddEntry();
+      closeWikiIndexEditorModal();
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      const fab = document.getElementById("wikiAdminFabWrap");
+      const u = window.HummunAuth && window.HummunAuth.getCurrentUser ? window.HummunAuth.getCurrentUser() : null;
+      if (fab && u && (u.role === "admin" || u.role === "dm" || (window.HummunAuth.isAdmin && window.HummunAuth.isAdmin()))) {
+        fab.style.display = "block";
+      }
+    });
+  </script>
 </body>
 </html>

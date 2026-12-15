@@ -30,14 +30,42 @@ function refreshAdminVisibility() {
   panel.style.display = hasWikiEditPermission() ? "block" : "none";
 }
 
+function extractWikiDriveId(url) {
+  if (!url) return "";
+  const m = String(url).trim().match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).trim().match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : "";
+}
+
 function normalizeDriveImg(url) {
   if (!url) return "";
   const clean = url.trim();
-  const match = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (clean.includes("drive.google.com") && match) {
-    return `https://lh3.googleusercontent.com/d/${match[1]}`;
+  const id = extractWikiDriveId(clean);
+  if (clean.includes("drive.google.com") && id) {
+    return `https://drive.google.com/thumbnail?id=${id}&sz=w1400`;
   }
   return clean;
+}
+
+function handleWikiThumbError(imgEl, title) {
+  if (!imgEl) return;
+  const step = Number(imgEl.dataset.fbStep || "0");
+  const raw = imgEl.dataset.rawUrl || "";
+  const id = extractWikiDriveId(raw);
+
+  if (step === 0 && id) {
+    imgEl.dataset.fbStep = "1";
+    imgEl.src = `https://lh3.googleusercontent.com/d/${id}`;
+    return;
+  }
+  if (step === 1 && id) {
+    imgEl.dataset.fbStep = "2";
+    imgEl.src = `https://drive.google.com/uc?export=view&id=${id}`;
+    return;
+  }
+  const parent = imgEl.parentElement;
+  if (parent) {
+    parent.innerHTML = `<div class="wiki-media-placeholder">${escapeHtml(title)}</div>`;
+  }
 }
 
 function escapeHtml(str) {
@@ -108,58 +136,31 @@ function renderFullWiki() {
     if (!items.length) return "";
 
     const rowsHtml = items.map(item => {
-      const imgUrl = normalizeDriveImg(item.coverImage || item.driveAsset);
+      const rawUrl = item.coverImage || item.driveAsset || "";
+      const imgUrl = normalizeDriveImg(rawUrl);
       const excerpt = (item.description || "").split(/\n+/)[0];
-
-      // Estilo visual distintivo para Personajes en la portada de la Wiki
-      if (cat.key === "personaje" || item.template === "character") {
-        return `
-          <article class="wiki-character-card" onclick="openArticlePage('${escapeHtml(item.id)}')">
-            <div class="wiki-char-card-media">
-              ${imgUrl
-                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" />`
-                : `<div class="wiki-media-placeholder">${escapeHtml(item.title)}</div>`
-              }
-              <span class="wiki-char-badge">${escapeHtml(item.race || "Personaje")}</span>
-            </div>
-
-            <div class="wiki-char-card-body">
-              <div class="wiki-card-head-row">
-                <span class="wiki-split-kicker" style="color:#fca5a5;">${escapeHtml(item.date || cat.label)}</span>
-                ${canEdit ? `
-                  <button type="button" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.7rem;"
-                    onclick="event.stopPropagation(); startEditWikiEntry('${escapeHtml(item.id)}')">
-                    ✏️ Editar
-                  </button>
-                ` : ""}
-              </div>
-
-              <h3>${escapeHtml(item.title)}</h3>
-              ${item.subtitle ? `<div class="wiki-char-card-quote">${escapeHtml(item.subtitle)}</div>` : ""}
-              <p>${escapeHtml(excerpt)}</p>
-
-              <div class="wiki-char-pills">
-                ${item.className ? `<span>${escapeHtml(item.className)}</span>` : ""}
-                ${item.culture ? `<span>${escapeHtml(item.culture)}</span>` : ""}
-              </div>
-
-              <div style="margin-top:auto; padding-top:1rem;">
-                <span class="btn btn-lavender" style="padding:0.48rem 1rem; font-size:0.75rem;">Abrir Expediente &rarr;</span>
-              </div>
-            </div>
-          </article>
-        `;
-      }
-
-      // Tarjeta alternada limpia para Mundo, Lore y demás categorías
+      const isCharacter = cat.key === "personaje" || item.template === "character";
       const isReverse = rowCounter % 2 === 1;
       rowCounter++;
 
+      const charBadgesHtml = isCharacter
+        ? `
+          <div class="wiki-char-pills" style="margin-bottom:1.15rem;">
+            ${item.race ? `<span>${escapeHtml(item.race)}</span>` : ""}
+            ${item.className ? `<span>${escapeHtml(item.className)}</span>` : ""}
+            ${item.culture ? `<span>${escapeHtml(item.culture)}</span>` : ""}
+          </div>
+        `
+        : "";
+
       return `
-        <article class="wiki-split-row ${isReverse ? "reverse" : ""}" onclick="openArticlePage('${escapeHtml(item.id)}')">
+        <article class="wiki-split-row ${isReverse ? "reverse" : ""} ${isCharacter ? "wiki-split-character" : ""}"
+          onclick="openArticlePage('${escapeHtml(item.id)}')">
           <div class="wiki-split-text">
             <div class="wiki-card-head-row">
-              <span class="wiki-split-kicker">${escapeHtml(cat.label)} &bull; ${escapeHtml(item.date || "Archivo")}</span>
+              <span class="wiki-split-kicker" style="${isCharacter ? "color:#fda4af;" : ""}">
+                ${escapeHtml(cat.label)} &bull; ${escapeHtml(item.date || "Archivo")}
+              </span>
               ${canEdit ? `
                 <button type="button" class="btn btn-outline" style="padding:0.25rem 0.6rem; font-size:0.7rem;"
                   onclick="event.stopPropagation(); startEditWikiEntry('${escapeHtml(item.id)}')">
@@ -167,17 +168,20 @@ function renderFullWiki() {
                 </button>
               ` : ""}
             </div>
-            <h3>${escapeHtml(item.title)}</h3>
-            ${item.subtitle ? `<div class="wiki-split-subtitle">${escapeHtml(item.subtitle)}</div>` : ""}
+            <h3 style="${isCharacter ? "color:#fde047;" : ""}">${escapeHtml(item.title)}</h3>
+            ${item.subtitle ? `<div class="wiki-split-subtitle" style="${isCharacter ? "color:#fda4af; font-style:italic;" : ""}">${escapeHtml(item.subtitle)}</div>` : ""}
             <p>${escapeHtml(excerpt)}</p>
+            ${charBadgesHtml}
             <div>
-              <span class="btn btn-neon-outline" style="padding:0.5rem 1.05rem; font-size:0.75rem;">Leer Artículo Completo &rarr;</span>
+              <span class="btn ${isCharacter ? "btn-lavender" : "btn-neon-outline"}" style="padding:0.5rem 1.05rem; font-size:0.75rem;">
+                ${isCharacter ? "Abrir Expediente Completo" : "Leer Artículo Completo"} &rarr;
+              </span>
             </div>
           </div>
 
-          <div class="wiki-split-media">
+          <div class="wiki-split-media ${isCharacter ? "is-character-media" : ""}">
             ${imgUrl
-              ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" />`
+              ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" data-raw-url="${escapeHtml(rawUrl)}" data-fb-step="0" onerror="handleWikiThumbError(this, '${escapeHtml(item.title)}')" />`
               : `<div class="wiki-media-placeholder">${escapeHtml(item.title)}</div>`
             }
           </div>
@@ -191,7 +195,7 @@ function renderFullWiki() {
           <h2>${escapeHtml(cat.label)}</h2>
           <div class="wiki-band-line"></div>
         </div>
-        <div class="${cat.key === "personaje" ? "wiki-characters-grid" : ""}">
+        <div>
           ${rowsHtml}
         </div>
       </section>
