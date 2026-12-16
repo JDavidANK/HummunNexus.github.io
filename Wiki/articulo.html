@@ -16,9 +16,6 @@
       padding: 2rem 1.5rem 4rem 1.5rem;
     }
 
-    /* =====================================================================
-       FONDO TÉTRICO HEMOMÁNTICO + SANGRE EN CANVAS + VISOR LIGHTBOX
-       ===================================================================== */
     body.blood-realm-active {
       background-color: #040103;
       background-image:
@@ -57,7 +54,6 @@
       display: block;
     }
 
-    /* Visor Lightbox para abrir imágenes en pantalla completa */
     .wiki-lightbox-backdrop {
       display: none;
       position: fixed;
@@ -102,7 +98,6 @@
       align-items: center;
     }
 
-    /* Modal sobrepuesto de edición por campo/caja (alta legibilidad) */
     .wiki-overlay-editor-backdrop {
       display: none;
       position: fixed;
@@ -152,7 +147,6 @@
       border-color: var(--blue-neon);
     }
 
-    /* Lápiz que aparece al pasar el mouse sobre cualquier caja/campo editable */
     .editable-box {
       position: relative;
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
@@ -194,9 +188,6 @@
       flex-wrap: wrap;
     }
 
-    /* =====================================================================
-       ACCIONES SUPERIORES Y ENCICLOPEDIA
-       ===================================================================== */
     .article-top-actions {
       display: flex;
       justify-content: space-between;
@@ -232,7 +223,34 @@
     .article-enc-subtitle {
       color: var(--text-muted);
       font-size: 0.96rem;
-      margin: 0 0 1.4rem 0;
+      margin: 0 0 1.25rem 0;
+    }
+
+    .article-facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+      margin: 0 0 1.5rem 0;
+    }
+    .article-fact-chip {
+      background: rgba(7, 10, 22, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+    }
+    .article-fact-chip span {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue-neon);
+      font-weight: 700;
+    }
+    .article-fact-chip b {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.86rem;
+      color: #f8fafc;
     }
 
     .article-hero-banner {
@@ -376,9 +394,7 @@
       color: #e2e8f0;
     }
 
-    /* =====================================================================
-       DOSSIER TÉTRICO DE LUCIEN MONROE
-       ===================================================================== */
+    /* DOSSIER DE PERSONAJE */
     .lucien-header-card {
       background: linear-gradient(155deg, rgba(26, 4, 9, 0.93), rgba(7, 2, 4, 0.98));
       border: 1px solid rgba(153, 27, 27, 0.55);
@@ -766,7 +782,6 @@
   <canvas id="bloodCurtainCanvas" aria-hidden="true"></canvas>
   <canvas id="bloodCanvasBackdrop" aria-hidden="true"></canvas>
 
-  <!-- VISOR LIGHTBOX EN PANTALLA COMPLETA -->
   <div id="wikiLightbox" class="wiki-lightbox-backdrop" onclick="if(event.target===this) closeWikiLightbox()">
     <div class="wiki-lightbox-box">
       <img id="wikiLightboxImg" src="" alt="" />
@@ -779,7 +794,6 @@
     </div>
   </div>
 
-  <!-- MODAL SOBRESPUESTO PARA EDITAR SOLO EL CAMPO / CAJA SELECCIONADA -->
   <div id="wikiOverlayEditor" class="wiki-overlay-editor-backdrop" onclick="if(event.target===this) closeOverlayEditor()">
     <section class="wiki-overlay-editor-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
@@ -816,9 +830,33 @@
   <script src="../js/nav.js"></script>
   <script src="../js/github-cms.js"></script>
   <script src="../js/data/wiki-lore.js"></script>
-  <script src="../js/personajes-campaing/escape-de-prision/lucien-data.js" onerror="window.__lucienScriptFailed=true"></script>
+  <script src="../js/wiki-catalog/razas/_registry.js"></script>
+  <script src="../js/wiki-catalog/razas/_plantilla-raza.js"></script>
+  <script src="../js/wiki-catalog/mundo/_plantilla-mundo-lugar.js"></script>
+  <script src="../js/wiki-catalog/deidades/_plantilla-deidad.js"></script>
+  <script src="../js/wiki-catalog/enciclopedia/_plantilla-enciclopedia.js"></script>
+  <script src="../js/personajes-campaing/escape-de-prision/lucien-data.js"></script>
   <script>
+    (function mergeModularCatalogsForArticle() {
+      const base = Array.isArray(window.WIKI_LORE) ? [...window.WIKI_LORE] : [];
+      const extra = Array.isArray(window.WIKI_CATALOG) ? window.WIKI_CATALOG : [];
+      const seen = new Set(base.map(x => x.id));
+      extra.forEach(item => {
+        if (item && item.id && !seen.has(item.id)) {
+          base.push(item);
+          seen.add(item.id);
+        }
+      });
+      window.WIKI_LORE = base;
+
+      window.WIKI_CHARACTERS = window.WIKI_CHARACTERS || {};
+      if (window.LUCIEN_DOSSIER && !window.WIKI_CHARACTERS["lucien-monroe"]) {
+        window.WIKI_CHARACTERS["lucien-monroe"] = window.LUCIEN_DOSSIER;
+      }
+    })();
+
     let currentArticleObj = null;
+    let activeCharacterId = null;
     let activeLucienFormIdx = 0;
     let activeLucienTab = "sheet";
     let bloodInitialized = false;
@@ -826,52 +864,12 @@
     let lightboxIdx = 0;
     let overlayEditContext = null;
 
-    const FALLBACK_LUCIEN = {
-      id: "lucien-monroe",
-      name: "Lucien Monroe",
-      quote: "\"La compasión es la debilidad de las especies efímeras. Mi sangre no pide perdón; exige destino.\"",
-      meta: {
-        origin: "El Anillo de Cobre (Cráneo Dorado)",
-        archetype: "El Primer Hemomante de Domus / Hechicero Éldritch",
-        race: "Vampiro / No-Muerto",
-        classLevel: "Shadow Magic Sorcerer 20 / Hemomante (Dominio Vital)",
-        alignment: "Caótico Malvado",
-        status: "Prisionero de Alta Sombra (Sentencia: Ejecución Inmediata) — Libre en Klagra"
-      },
-      sheet: {
-        ac: 19,
-        hp: "242 / 242",
-        initiative: "+9",
-        speed: "17 (Vuelo 30 ft / 60 ft con Botas de Marea Carmesí)",
-        pb: "+7",
-        spellDc: 25,
-        spellAttack: "+15",
-        sorceryPoints: "20 base + 20 PS extra (10 Anillos de Sangre Carmesí)",
-        abilities: [
-          { stat: "FUE", score: 16, mod: "+3" },
-          { stat: "DES", score: 18, mod: "+4" },
-          { stat: "CON", score: 23, mod: "+6" },
-          { stat: "INT", score: 18, mod: "+4" },
-          { stat: "SAB", score: 15, mod: "+2" },
-          { stat: "CAR", score: 20, mod: "+5" }
-        ],
-        saves: "CON +13 · SAB +9 · CAR +12",
-        arsenalNote: "Trabuco de balas sangrientas · Orbe · Espada de sangre endurecida"
-      },
-      forms: [
-        { id: "lucien", label: "Lucien", tag: "Forma Base", desc: "Señor de sangre del Anillo de Cobre.", image: "https://drive.google.com/file/d/1EvEZcANwREJFKh0Rd60WWurIZjrobHyl/view?usp=drive_link", fullBodyImage: "https://drive.google.com/open?id=1MnWU0BEYWe4TTwHo5E1RgZFPfHyO7k7h&usp=drive_copy" },
-        { id: "lucien-sangre", label: "Lucien de Sangre", tag: "Hemomancia", desc: "Esencia carmesí desatada.", image: "https://drive.google.com/file/d/123IxDCaNPQqhaLpSFGSzjUvL_l5er4sE/view?usp=drive_link", fullBodyImage: "https://drive.google.com/open?id=14G97vBWQ3PMPhPcZ21YRsDSbpSd512pa&usp=drive_copy" },
-        { id: "lucien-aparicion", label: "Lucien Aparicion", tag: "Sombra", desc: "Presencia espectral en la penumbra.", image: "https://drive.google.com/file/d/1-d3jYAzEnBbYBPuGNr4rePY8ItCG31bV/view?usp=drive_link", fullBodyImage: "https://drive.google.com/open?id=1p9OpUOZMymZia6kE-b2cdlEu5j_BNHAF&usp=drive_copy" }
-      ],
-      timelinePhases: [],
-      abilities: [],
-      items: [],
-      conceptArt: []
-    };
-
-    function getLucienData() {
-      if (window.LUCIEN_DOSSIER && window.LUCIEN_DOSSIER.sheet) return window.LUCIEN_DOSSIER;
-      return FALLBACK_LUCIEN;
+    function getActiveCharacterData(charId) {
+      if (!charId) return null;
+      const map = window.WIKI_CHARACTERS || {};
+      if (map[charId]) return map[charId];
+      if (window.LUCIEN_DOSSIER && charId === "lucien-monroe") return window.LUCIEN_DOSSIER;
+      return null;
     }
 
     function canEditArticle() {
@@ -917,7 +915,7 @@
 
       const parent = imgEl.parentElement;
       if (parent) {
-        parent.innerHTML = `<div class="lucien-img-fallback"><b>🩸 ${esc(fallbackText || "Arte de Lucien")}</b><small style="opacity:0.78; font-size:0.7rem;">Revisa permiso público en Drive</small></div>`;
+        parent.innerHTML = `<div class="lucien-img-fallback"><b>🩸 ${esc(fallbackText || "Ilustración")}</b><small style="opacity:0.78; font-size:0.7rem;">Revisa permiso público en Drive</small></div>`;
       }
     }
 
@@ -1000,14 +998,21 @@
     }
 
     function loadArticlesList() {
+      const base = Array.isArray(window.WIKI_LORE) ? [...window.WIKI_LORE] : [];
       const saved = localStorage.getItem("hummun_custom_wiki");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed) && parsed.length) {
+            const seen = new Set(parsed.map(x => x.id));
+            base.forEach(b => {
+              if (b && b.id && !seen.has(b.id)) parsed.push(b);
+            });
+            return parsed;
+          }
         } catch (e) {}
       }
-      return window.WIKI_LORE || [];
+      return base;
     }
 
     function startBloodExperienceOnce() {
@@ -1221,7 +1226,7 @@
     }
 
     function setLucienForm(idx) {
-      const dossier = getLucienData();
+      const dossier = getActiveCharacterData(activeCharacterId);
       if (!dossier || !dossier.forms[idx]) return;
       activeLucienFormIdx = idx;
 
@@ -1251,19 +1256,20 @@
         btn.classList.toggle("active", btn.dataset.tab === tabKey);
       });
       const panel = document.getElementById("lucienTabPanel");
-      if (panel) {
-        panel.innerHTML = buildLucienTabInnerHtml(getLucienData(), tabKey);
+      const d = getActiveCharacterData(activeCharacterId);
+      if (panel && d) {
+        panel.innerHTML = buildLucienTabInnerHtml(d, tabKey);
       }
     }
 
-    function buildLightboxGalleryForLucien(d) {
+    function buildLightboxGalleryForCharacter(d) {
       const list = [];
       (d.forms || []).forEach(f => {
         if (f.image) list.push({ url: f.image, title: `${f.label} — ${f.tag}` });
         if (f.fullBodyImage) list.push({ url: f.fullBodyImage, title: `${f.label} (Cuerpo Completo)` });
       });
       (d.conceptArt || []).forEach((url, idx) => {
-        if (url) list.push({ url, title: `Lucien Monroe — Arte Conceptual #${idx + 1}` });
+        if (url) list.push({ url, title: `${d.name} — Arte Conceptual #${idx + 1}` });
       });
       (d.items || []).forEach(it => {
         if (it.image) list.push({ url: it.image, title: `${it.name} (${it.rarity})` });
@@ -1284,12 +1290,14 @@
       const forms = d.forms || [];
 
       if (tabKey === "sheet") {
-        const fullBodyGalleryHtml = `
+        const hasGallery = forms.some(f => f.fullBodyImage || f.image) || (d.conceptArt && d.conceptArt.length);
+        const fullBodyGalleryHtml = hasGallery ? `
           <div style="margin-top:1.65rem;">
             <h4 style="font-family:'Georgia',serif; color:#fde047; margin:0 0 0.75rem 0;">🩸 Cuerpo Completo y Arte Conceptual (Haz clic para ampliar)</h4>
             <div class="fullbody-strip">
               ${forms.map(f => {
                 const targetUrl = f.fullBodyImage || f.image;
+                if (!targetUrl) return "";
                 return `
                   <div class="fullbody-card">
                     <div class="fullbody-card-media">
@@ -1309,7 +1317,7 @@
               `).join("")}
             </div>
           </div>
-        `;
+        ` : "";
 
         return `
           <div class="sheet-kpi-row">
@@ -1340,7 +1348,7 @@
           </div>
 
           <div class="abilities-attr-grid">
-            ${d.sheet.abilities.map((a, idx) => `
+            ${(d.sheet.abilities || []).map((a, idx) => `
               <div class="attr-pill editable-box">
                 <div class="sheet-kpi-top"><span class="lbl">${esc(a.stat)}</span>${pencilBtn(`openFieldModal('lucien_attr', { index: ${idx} })`)}</div>
                 <div class="mod">${esc(a.mod)}</div>
@@ -1360,8 +1368,8 @@
           </div>
 
           <div class="sheet-note-box editable-box">
-            <div class="article-prose"><p style="margin:0;"><b>Puntos de Hechicería y Sangre:</b> ${esc(d.sheet.sorceryPoints)}</p></div>
-            ${pencilBtn("openFieldModal('lucien_sheet', { key: 'sorceryPoints', label: 'Puntos de Hechicería y Sangre', multiline: false })", "✏️ Editar")}
+            <div class="article-prose"><p style="margin:0;"><b>Recursos / Puntos de Clase:</b> ${esc(d.sheet.sorceryPoints)}</p></div>
+            ${pencilBtn("openFieldModal('lucien_sheet', { key: 'sorceryPoints', label: 'Recursos / Puntos de Clase', multiline: false })", "✏️ Editar")}
           </div>
 
           <div class="sheet-note-box editable-box">
@@ -1376,7 +1384,7 @@
       if (tabKey === "lore") {
         return `
           <div class="article-prose">
-            ${d.timelinePhases.map((ph, idx) => `
+            ${(d.timelinePhases || []).map((ph, idx) => `
               <div class="timeline-phase-card editable-box">
                 <div class="timeline-phase-head">
                   <div class="inline-edit-wrap">
@@ -1401,7 +1409,7 @@
       if (tabKey === "abilities") {
         return `
           <div>
-            ${d.abilities.map((ab, idx) => `
+            ${(d.abilities || []).map((ab, idx) => `
               <div class="skill-card editable-box">
                 <div class="skill-head-row">
                   <div class="inline-edit-wrap">
@@ -1426,7 +1434,7 @@
       if (tabKey === "items") {
         return `
           <div class="items-grid">
-            ${d.items.map((it, idx) => `
+            ${(d.items || []).map((it, idx) => `
               <div class="item-card editable-box">
                 ${it.image ? `<div class="item-card-media">${renderSafeImage(it.image, it.name, "", findGalleryIndex(it.image))}</div>` : ""}
                 <div class="inline-edit-wrap">
@@ -1450,20 +1458,23 @@
       return "";
     }
 
-    function renderLucienDossierHtml(item, catLabel) {
-      const d = getLucienData();
-      buildLightboxGalleryForLucien(d);
+    function renderCharacterDossierHtml(d, item, catLabel) {
+      buildLightboxGalleryForCharacter(d);
 
       const forms = d.forms || [];
       const curForm = forms[activeLucienFormIdx] || forms[0];
-      const portraitUrl = curForm?.image || item?.coverImage || item?.driveAsset;
+      const portraitUrl = curForm?.image || item?.coverImage || item?.driveAsset || "";
 
-      const formsButtonsHtml = forms.map((f, idx) => `
-        <button type="button" class="lucien-form-btn ${idx === activeLucienFormIdx ? "active" : ""}"
-          onclick="setLucienForm(${idx})">
-          ${esc(f.label)}
-        </button>
-      `).join("");
+      const formsButtonsHtml = forms.length > 1
+        ? `<div class="lucien-form-switcher" role="group" aria-label="Formas del Personaje">
+            ${forms.map((f, idx) => `
+              <button type="button" class="lucien-form-btn ${idx === activeLucienFormIdx ? "active" : ""}"
+                onclick="setLucienForm(${idx})">
+                ${esc(f.label)}
+              </button>
+            `).join("")}
+          </div>`
+        : "";
 
       return `
         <section class="lucien-header-card">
@@ -1473,9 +1484,7 @@
                 ${renderSafeImage(portraitUrl, curForm?.label || d.name, "", findGalleryIndex(portraitUrl))}
               </div>
 
-              <div class="lucien-form-switcher" role="group" aria-label="Formas de Lucien">
-                ${formsButtonsHtml}
-              </div>
+              ${formsButtonsHtml}
 
               ${curForm ? `
                 <div id="lucienFormCaption" class="lucien-form-caption">
@@ -1541,24 +1550,24 @@
       const container = document.getElementById("overlayFieldsContainer");
       if (!titleEl || !container) return;
 
-      const d = getLucienData();
+      const d = getActiveCharacterData(activeCharacterId);
 
-      if (mode === "lucien_root") {
+      if (mode === "lucien_root" && d) {
         titleEl.textContent = "Editar — " + meta.label;
         container.innerHTML = `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(d[meta.key] || "")}" />`;
-      } else if (mode === "lucien_meta") {
+      } else if (mode === "lucien_meta" && d) {
         titleEl.textContent = "Editar — " + meta.label;
         const val = d.meta[meta.key] || "";
         container.innerHTML = meta.multiline
           ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="4">${esc(val)}</textarea>`
           : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
-      } else if (mode === "lucien_sheet") {
+      } else if (mode === "lucien_sheet" && d) {
         titleEl.textContent = "Editar — " + meta.label;
         const val = d.sheet[meta.key] ?? "";
         container.innerHTML = meta.multiline
           ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="4">${esc(val)}</textarea>`
           : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
-      } else if (mode === "lucien_attr") {
+      } else if (mode === "lucien_attr" && d) {
         const attr = d.sheet.abilities[meta.index];
         titleEl.textContent = "Editar Atributo — " + attr.stat;
         container.innerHTML = `
@@ -1567,21 +1576,21 @@
           <label>Puntuación Base (${esc(attr.stat)})</label>
           <input id="attrScoreVal" value="${esc(attr.score)}" />
         `;
-      } else if (mode === "lucien_lore_field") {
+      } else if (mode === "lucien_lore_field" && d) {
         const ph = d.timelinePhases[meta.index];
         titleEl.textContent = "Editar — " + meta.label;
         const val = ph[meta.key] || "";
         container.innerHTML = meta.multiline
           ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="9">${esc(val)}</textarea>`
           : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
-      } else if (mode === "lucien_ability_field") {
+      } else if (mode === "lucien_ability_field" && d) {
         const ab = d.abilities[meta.index];
         titleEl.textContent = "Editar — " + meta.label;
         const val = ab[meta.key] || "";
         container.innerHTML = meta.multiline
           ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="9">${esc(val)}</textarea>`
           : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
-      } else if (mode === "lucien_item_field") {
+      } else if (mode === "lucien_item_field" && d) {
         const it = d.items[meta.index];
         titleEl.textContent = "Editar — " + meta.label;
         const val = it[meta.key] || "";
@@ -1636,8 +1645,8 @@
       const { mode, meta } = overlayEditContext;
 
       if (mode.startsWith("lucien_")) {
-        const d = getLucienData();
-        window.LUCIEN_DOSSIER = d;
+        const d = getActiveCharacterData(activeCharacterId);
+        if (!d) return;
 
         if (mode === "lucien_root") {
           d[meta.key] = document.getElementById("singleFieldVal").value;
@@ -1656,11 +1665,11 @@
           d.items[meta.index][meta.key] = document.getElementById("singleFieldVal").value;
         }
 
-        localStorage.setItem("hummun_custom_lucien", JSON.stringify(d));
+        localStorage.setItem(`hummun_custom_char_${d.id}`, JSON.stringify(d));
         closeOverlayEditor();
         renderArticleView();
 
-        if (typeof publishFileToGitHub === "function" && localStorage.getItem("hummun_gh_token")) {
+        if (d.id === "lucien-monroe" && typeof publishFileToGitHub === "function" && localStorage.getItem("hummun_gh_token")) {
           await publishFileToGitHub("js/personajes-campaing/escape-de-prision/lucien-data.js", `window.LUCIEN_DOSSIER = ${JSON.stringify(d, null, 2)};\n`, `Lucien: ${meta.label || mode}`);
         }
         return;
@@ -1717,26 +1726,32 @@
     }
 
     function renderArticleView() {
-      const savedLucien = localStorage.getItem("hummun_custom_lucien");
-      if (savedLucien) {
-        try {
-          const parsedL = JSON.parse(savedLucien);
-          if (parsedL && parsedL.id === "lucien-monroe") {
-            window.LUCIEN_DOSSIER = parsedL;
-          }
-        } catch (e) {}
+      const params = new URLSearchParams(window.location.search);
+      const id = (params.get("id") || "").trim();
+
+      if (id) {
+        const savedChar = localStorage.getItem(`hummun_custom_char_${id}`);
+        if (savedChar) {
+          try {
+            const parsedC = JSON.parse(savedChar);
+            if (parsedC && parsedC.id === id) {
+              window.WIKI_CHARACTERS = window.WIKI_CHARACTERS || {};
+              window.WIKI_CHARACTERS[id] = parsedC;
+              if (id === "lucien-monroe") window.LUCIEN_DOSSIER = parsedC;
+            }
+          } catch (e) {}
+        }
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get("id") || "";
       const list = loadArticlesList();
-      const matched = list.find(x => x.id === id);
-
-      const isLucienRequest = id === "lucien-monroe" || /lucien/i.test(id) || (matched && (matched.id === "lucien-monroe" || /lucien/i.test(matched.title || "")));
-      const item = matched || (isLucienRequest ? { id: "lucien-monroe", category: "personaje", title: "Lucien Monroe" } : list[0]);
+      const matched = id ? list.find(x => x.id === id) : null;
+      const charDossier = id ? getActiveCharacterData(id) : null;
+      const item = matched || (charDossier ? { id: charDossier.id, category: "personaje", title: charDossier.name } : null);
       currentArticleObj = item || null;
+      activeCharacterId = charDossier ? charDossier.id : null;
 
-      if (isLucienRequest) {
+      const isBloodTheme = !!(charDossier && (charDossier.id === "lucien-monroe" || charDossier.theme === "blood"));
+      if (isBloodTheme) {
         startBloodExperienceOnce();
       } else {
         document.body.classList.remove("blood-realm-active");
@@ -1749,15 +1764,21 @@
 
       const container = document.getElementById("articleContainer");
       if (!item) {
-        container.innerHTML = `<div class="panel">No se encontró el artículo solicitado.</div>`;
+        container.innerHTML = `
+          <div class="panel" style="text-align:center; padding:2.2rem;">
+            <h3 style="margin-top:0; color:#fde047;">Artículo no especificado o no encontrado</h3>
+            <p style="color:var(--text-muted); margin-bottom:1.1rem;">Selecciona una entrada desde el índice general de la Enciclopedia de Hummun.</p>
+            <a href="index.html" class="btn btn-lavender">Ir a la Enciclopedia de Hummun &rarr;</a>
+          </div>
+        `;
         return;
       }
 
-      document.title = `${item.title || "Lucien Monroe"} — Wiki de Hummun`;
+      document.title = `${item.title || (charDossier && charDossier.name) || "Wiki"} — Wiki de Hummun`;
       const catLabel = getCategoryLabel(item.category);
 
-      if (isLucienRequest) {
-        container.innerHTML = renderLucienDossierHtml(item, catLabel);
+      if (charDossier) {
+        container.innerHTML = renderCharacterDossierHtml(charDossier, item, catLabel);
         return;
       }
 
@@ -1765,6 +1786,20 @@
       const rawCover = item.coverImage || item.driveAsset || "";
       if (rawCover) lightboxGallery.push({ url: rawCover, title: item.title });
       if (item.secondaryImage) lightboxGallery.push({ url: item.secondaryImage, title: item.secondaryCaption || item.title });
+
+      const factsEntries = item.datosClave && typeof item.datosClave === "object"
+        ? Object.entries(item.datosClave).filter(([, v]) => v)
+        : [];
+      const factsHtml = factsEntries.length
+        ? `<div class="article-facts-grid">
+            ${factsEntries.map(([k, v]) => `
+              <div class="article-fact-chip">
+                <span>${esc(k)}</span>
+                <b>${esc(v)}</b>
+              </div>
+            `).join("")}
+          </div>`
+        : "";
 
       if (Array.isArray(item.sections) && item.sections.length) {
         const tocHtml = `
@@ -1866,6 +1901,7 @@
                   ${pencilBtn("openFieldModal('article_field', { key: 'subtitle', label: 'Subtítulo', multiline: false })", "✏️ Subtítulo")}
                 </div>
               ` : ""}
+              ${factsHtml}
             </div>
             ${rawCover ? `<div class="article-hero-banner">${renderSafeImage(rawCover, item.title, "", 0)}</div>` : ""}
             <div class="article-rich-grid">
@@ -1898,6 +1934,7 @@
                 ${pencilBtn("openFieldModal('article_field', { key: 'subtitle', label: 'Subtítulo', multiline: false })", "✏️ Subtítulo")}
               </div>
             ` : ""}
+            ${factsHtml}
           </div>
           ${rawCover ? `<div class="article-hero-banner">${renderSafeImage(rawCover, item.title, "", 0)}</div>` : ""}
           <div class="article-prose editable-box" style="padding:0.5rem; border-radius:10px;">

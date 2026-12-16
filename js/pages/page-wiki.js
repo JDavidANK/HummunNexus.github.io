@@ -1,12 +1,19 @@
 let editingWikiId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
+  const baseLore = Array.isArray(window.WIKI_LORE) ? [...window.WIKI_LORE] : [];
   const savedWiki = localStorage.getItem("hummun_custom_wiki");
   if (savedWiki) {
     try {
       const parsed = JSON.parse(savedWiki);
       if (Array.isArray(parsed) && parsed.length) {
-        window.WIKI_LORE = parsed;
+        window.WIKI_LORE = parsed.map(entry => {
+          const baseMatch = baseLore.find(b => b.id === entry.id);
+          if (baseMatch && (!entry.coverImage || entry.coverImage.includes("unsplash"))) {
+            return { ...entry, coverImage: baseMatch.coverImage, driveAsset: baseMatch.coverImage };
+          }
+          return entry;
+        });
       }
     } catch (e) {}
   }
@@ -62,6 +69,7 @@ function handleWikiThumbError(imgEl, title) {
     imgEl.src = `https://drive.google.com/uc?export=view&id=${id}`;
     return;
   }
+
   const parent = imgEl.parentElement;
   if (parent) {
     parent.innerHTML = `<div class="wiki-media-placeholder">${escapeHtml(title)}</div>`;

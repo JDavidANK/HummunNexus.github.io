@@ -24,7 +24,7 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      opacity: 0.45;
+      opacity: 0.52;
       transform: scale(0.9);
       cursor: pointer;
       display: flex;
@@ -38,7 +38,7 @@
     }
 
     .carousel-side:hover {
-      opacity: 0.85;
+      opacity: 0.88;
       border-color: var(--lavender);
       transform: scale(0.94);
     }
@@ -74,6 +74,8 @@
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
       transition: all 0.25s ease;
     }
     .art-card:hover {
@@ -82,25 +84,109 @@
       box-shadow: 0 10px 26px var(--purple-glow);
     }
     .art-thumb {
-      height: 210px;
-      background: linear-gradient(135deg, #1d1b4b, #311042, #0f172a);
+      position: relative;
+      height: 235px;
+      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.26), #0b0e1f 85%);
       display: grid;
       place-items: center;
       color: var(--lavender-bright);
       font-family: Georgia, serif;
       font-size: 1.05rem;
-      padding: 1rem;
       text-align: center;
+      overflow: hidden;
+      cursor: zoom-in;
     }
     .art-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+    .art-card:hover .art-thumb img {
+      transform: scale(1.04);
+    }
+    .art-placeholder-inner {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .art-card-body {
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+    }
+    .art-card-body h4 {
+      margin: 0;
+      font-family: Georgia, serif;
+      color: #fde047;
+      font-size: 1.05rem;
+    }
+    .art-card-author {
+      font-size: 0.76rem;
+      color: var(--blue-neon);
+      font-weight: 700;
+    }
+    .art-card-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Visor Lightbox en pantalla completa */
+    .media-lightbox-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10010;
+      background: rgba(4, 6, 16, 0.95);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .media-lightbox-backdrop.open {
+      display: flex;
+    }
+    .media-lightbox-box {
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .media-lightbox-box img {
+      max-width: 90vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1.5px solid var(--blue-neon);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+      background: #070a18;
     }
   </style>
 </head>
 <body>
   <header id="global-header" class="topbar"></header>
+
+  <!-- VISOR LIGHTBOX PARA VER IMÁGENES COMPLETAS -->
+  <div id="mediaLightbox" class="media-lightbox-backdrop" onclick="if(event.target===this) closeMediaLightbox()">
+    <div class="media-lightbox-box">
+      <img id="mediaLightboxImg" src="" alt="" />
+      <div id="mediaLightboxTitle" style="font-family:Georgia,serif; color:#fde047; font-size:1rem; text-align:center;"></div>
+      <div id="mediaLightboxDesc" style="color:#cbd5e1; font-size:0.86rem; max-width:680px; text-align:center;"></div>
+      <div style="display:flex; gap:0.65rem; margin-top:0.25rem;">
+        <button type="button" class="btn btn-outline" onclick="stepMediaLightbox(-1)">&larr; Anterior</button>
+        <button type="button" class="btn btn-lavender" onclick="closeMediaLightbox()">Cerrar (ESC)</button>
+        <button type="button" class="btn btn-outline" onclick="stepMediaLightbox(1)">Siguiente &rarr;</button>
+      </div>
+    </div>
+  </div>
 
   <main class="main-wrap">
     <div style="text-align:center; margin-bottom:1.5rem;">
@@ -114,14 +200,14 @@
     <section>
       <div class="carousel-stage" id="videoCarouselStage"></div>
       <div style="display:flex; justify-content:center; gap:0.75rem; margin-bottom:2.5rem;">
-        <button class="btn btn-outline" onclick="stepVideoCarousel(-1)">&larr; Anterior Campaña</button>
-        <button class="btn btn-neon-outline" onclick="stepVideoCarousel(1)">Siguiente Campaña &rarr;</button>
+        <button type="button" class="btn btn-outline" onclick="stepVideoCarousel(-1)">&larr; Anterior Campaña</button>
+        <button type="button" class="btn btn-neon-outline" onclick="stepVideoCarousel(1)">Siguiente Campaña &rarr;</button>
       </div>
     </section>
 
     <!-- PANEL EXCLUSIVO PARA ADMINS (PUBLICAR ARTE O VIDEO DIRECTO) -->
     <section id="adminMediaPanel" class="panel" style="display:none; margin-bottom:2rem; border-color:var(--blue-neon);">
-      <h3>Panel de Administración — Añadir Arte o Video Intro</h3>
+      <h3 id="admMediaHeading">Panel de Administración — Añadir Arte o Video Intro</h3>
       <div class="cards-grid">
         <div>
           <label>Tipo de Publicación</label>
@@ -133,12 +219,13 @@
         </div>
         <div><label>Título o Nombre de la Obra</label><input id="admMediaTitle" placeholder="Ej: Fawn Asterion — Batalla" /></div>
         <div><label>Autor o Campaña</label><input id="admMediaAuthor" placeholder="Ej: David / Los Chascarrillos" /></div>
-        <div><label>Enlace Directo de Imagen o ID de YouTube</label><input id="admMediaUrl" placeholder="URL de imagen o ID de YouTube (ej: dQw4w9WgXcQ)" /></div>
+        <div><label>Enlace Directo de Imagen (Drive/URL) o ID de YouTube</label><input id="admMediaUrl" placeholder="https://drive.google.com/... o ID de YouTube" /></div>
       </div>
       <label>Descripción</label>
       <textarea id="admMediaDesc" rows="2" placeholder="Detalles de la ilustración o video..."></textarea>
-      <div style="margin-top:0.85rem; display:flex; gap:0.6rem;">
-        <button class="btn btn-lavender" onclick="publishMediaAsAdmin()">Publicar en Galería</button>
+      <div style="margin-top:0.85rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button id="admMediaSubmitBtn" type="button" class="btn btn-lavender" onclick="publishMediaAsAdmin()">Publicar en Galería</button>
+        <button id="admMediaCancelBtn" type="button" class="btn btn-outline" style="display:none;" onclick="cancelEditMediaArtwork()">Cancelar Edición</button>
       </div>
     </section>
 
@@ -149,7 +236,7 @@
           <h3>¿Quieres publicar tu personaje de HeroForge o ilustración en la galería?</h3>
           <p style="color:var(--text-muted); font-size:0.88rem;">Envía una solicitud con tu imagen al equipo de Hummun para que sea añadida al archivo oficial.</p>
         </div>
-        <button class="btn btn-lavender" onclick="toggleArtRequestForm()">Solicitar Publicación de Arte</button>
+        <button type="button" class="btn btn-lavender" onclick="toggleArtRequestForm()">Solicitar Publicación de Arte</button>
       </div>
 
       <div id="artRequestBox" style="display:none; margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--border-subtle);">
@@ -174,8 +261,8 @@
         </div>
 
         <div style="margin-top:0.9rem; display:flex; gap:0.6rem;">
-          <button class="btn btn-neon-outline" onclick="sendArtRequestToGmail()">Enviar Solicitud por Gmail &rarr;</button>
-          <button class="btn btn-outline" onclick="toggleArtRequestForm()">Cancelar</button>
+          <button type="button" class="btn btn-neon-outline" onclick="sendArtRequestToGmail()">Enviar Solicitud por Gmail &rarr;</button>
+          <button type="button" class="btn btn-outline" onclick="toggleArtRequestForm()">Cancelar</button>
         </div>
       </div>
     </section>

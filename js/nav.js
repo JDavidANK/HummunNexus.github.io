@@ -5,7 +5,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const currentFile = path.split("/").pop() || "index.html";
   const user = window.HummunAuth ? window.HummunAuth.getCurrentUser() : null;
 
-  // Inyectar estilos globales de fondos temáticos SVG y scrollbar estilizado para TODAS las páginas
   if (!document.getElementById("hummunGlobalAmbientStyle")) {
     const ambientStyle = document.createElement("style");
     ambientStyle.id = "hummunGlobalAmbientStyle";
@@ -42,23 +41,18 @@ document.addEventListener("DOMContentLoaded", () => {
         background-size: 165px 165px;
         transition: background-image 0.8s ease, opacity 0.8s ease;
       }
-      /* 1. Celestial: Sol y destello de 4 puntas */
       body.bg-theme-celestial::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3Cpath d='M40 18v8M40 54v8M18 40h8M54 40h8M25 25l6 6M49 49l6 6M55 25l-6 6M31 49l-6 6'/%3E%3Cpath d='M120 104 Q120 118 134 118 Q120 118 120 132 Q120 118 106 118 Q120 118 120 104 Z'/%3E%3C/g%3E%3C/svg%3E");
       }
-      /* 2. Guerra: Espadas cruzadas y escudo */
       body.bg-theme-war::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23ef4444' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M25 25l34 34M59 25L25 59M22 50l12 12M62 50L50 62'/%3E%3Cpath d='M120 98l18 7v14c0 12-8 21-18 25-10-4-18-13-18-25v-14l18-7z'/%3E%3C/g%3E%3C/svg%3E");
       }
-      /* 3. Arcano: Orbe rúnico con luna creciente */
       body.bg-theme-arcane::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23a78bfa' stroke-width='1.5'%3E%3Ccircle cx='40' cy='40' r='18' stroke-dasharray='5 4'/%3E%3Ccircle cx='40' cy='40' r='8'/%3E%3Cpath d='M124 104a15 15 0 1 0 14 21 12 12 0 1 1-14-21z'/%3E%3C/g%3E%3C/svg%3E");
       }
-      /* 4. Pirata / Exploración: Brújula y ancla */
       body.bg-theme-pirate::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='1.5'%3E%3Ccircle cx='42' cy='42' r='20'/%3E%3Cpolygon points='42,26 47,42 42,58 37,42'/%3E%3Cpath d='M120 96v34M106 116c0 10 28 10 28 0M112 104h16'/%3E%3C/g%3E%3C/svg%3E");
       }
-      /* 5. Aventura: Dados D20 */
       body.bg-theme-adventure::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%2334d399' stroke-width='1.5'%3E%3Cpolygon points='42,18 64,31 64,55 42,68 20,55 20,31'/%3E%3Cpolygon points='42,18 64,55 20,55'/%3E%3Cpolygon points='120,96 142,109 142,133 120,146 98,133 98,109'/%3E%3C/g%3E%3C/svg%3E");
       }
@@ -66,7 +60,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.head.appendChild(ambientStyle);
   }
 
-  // Rotación automática de fondo cada 8 segundos en todas las páginas
   const ambientThemes = [
     "bg-theme-celestial",
     "bg-theme-war",
@@ -273,3 +266,74 @@ function saveAdminToken() {
   else localStorage.removeItem("hummun_gh_token");
   alert("Token actualizado.");
 }
+
+// ============================================================================
+// PROTECCIÓN GLOBAL CONTRA AUTOCOMPLETADO ACCIDENTAL DE CORREO EN INPUTS
+// ============================================================================
+(function installGlobalAutofillGuard() {
+  const userTypedInputs = new WeakSet();
+
+  document.addEventListener("input", e => {
+    if (e.target && e.target.tagName === "INPUT" && e.isTrusted) {
+      userTypedInputs.add(e.target);
+    }
+  }, true);
+
+  function isInsideAuthModal(inp) {
+    return !!(inp && inp.closest && inp.closest("#authModal"));
+  }
+
+  function isRealAuthInput(inp) {
+    if (!inp) return false;
+    const type = (inp.type || "text").toLowerCase();
+    const id = (inp.id || "").toLowerCase();
+    if (type === "password" || type === "file" || type === "hidden" || type === "checkbox" || type === "radio") {
+      return true;
+    }
+    return isInsideAuthModal(inp) && (id === "loginid" || id === "regemail");
+  }
+
+  function protectAndCleanInputs() {
+    if (document.body && !document.getElementById("hummunGlobalAutofillTrap")) {
+      const trap = document.createElement("div");
+      trap.id = "hummunGlobalAutofillTrap";
+      trap.setAttribute("aria-hidden", "true");
+      trap.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;";
+      trap.innerHTML = `
+        <input type="text" name="username" autocomplete="username" tabindex="-1" />
+        <input type="password" name="password" autocomplete="current-password" tabindex="-1" />
+      `;
+      document.body.insertBefore(trap, document.body.firstChild);
+    }
+
+    const user = window.HummunAuth && typeof window.HummunAuth.getCurrentUser === "function"
+      ? window.HummunAuth.getCurrentUser()
+      : null;
+    const sessionEmail = user && user.email ? user.email.toLowerCase() : "";
+
+    document.querySelectorAll("input").forEach(inp => {
+      if (isRealAuthInput(inp)) return;
+
+      inp.setAttribute("autocomplete", "off");
+      inp.setAttribute("data-lpignore", "true");
+
+      if (!userTypedInputs.has(inp)) {
+        const val = (inp.value || "").trim().toLowerCase();
+        if (val && (val === sessionEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))) {
+          inp.value = "";
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    protectAndCleanInputs();
+    let ticks = 0;
+    const watcher = setInterval(() => {
+      protectAndCleanInputs();
+      ticks++;
+      if (ticks >= 16) clearInterval(watcher);
+    }, 250);
+  });
+})();

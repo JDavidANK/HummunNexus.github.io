@@ -3,67 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wiki — Crónicas de Hummun</title>
+  <title>Artículo — Wiki de Hummun</title>
   <link rel="stylesheet" href="../Css/style.css" />
   <link rel="stylesheet" href="../Css/components.css" />
   <style>
-    .wiki-centered-hero {
-      text-align: center;
-      padding: 3rem 1.5rem 2.75rem 1.5rem;
-      border-bottom: 1px solid var(--border-neon);
-      background:
-        radial-gradient(circle at top center, rgba(139, 92, 246, 0.22), transparent 65%),
-        linear-gradient(180deg, rgba(18, 21, 43, 0.85) 0%, rgba(7, 8, 18, 0.95) 100%);
-      margin-bottom: 2.75rem;
-    }
-
-    .wiki-centered-hero h1 {
-      font-family: 'Georgia', serif;
-      font-size: clamp(1.9rem, 3.5vw, 2.7rem);
-      text-transform: uppercase;
-      letter-spacing: 2.4px;
-      color: var(--blue-neon);
-      margin-bottom: 0.4rem;
-    }
-
-    .wiki-centered-hero p {
-      color: var(--text-muted);
-      font-size: 0.96rem;
-      max-width: 640px;
-      margin: 0 auto 1.35rem auto;
-    }
-
-    .wiki-search-bar {
-      max-width: 440px;
+    .article-page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      width: 100%;
       margin: 0 auto;
+      padding: 2rem 1.5rem 4rem 1.5rem;
     }
 
-    /* PANEL SOBRESPUESTO ENCIMA DE LA PANTALLA (MODAL) */
-    .wiki-index-modal-backdrop {
+    body.blood-realm-active {
+      background-color: #040103;
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(92, 6, 16, 0.34), transparent 58%),
+        radial-gradient(circle at 15% 85%, rgba(65, 3, 10, 0.42), transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(74, 4, 12, 0.36), transparent 52%),
+        linear-gradient(180deg, #070205 0%, #030102 100%);
+    }
+    body.blood-realm-active::before {
+      opacity: 0.025;
+    }
+
+    #bloodCanvasBackdrop {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 10002;
-      background: rgba(4, 7, 18, 0.86);
-      backdrop-filter: blur(7px);
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    body.blood-realm-active #bloodCanvasBackdrop {
+      display: block;
+    }
+
+    #bloodCurtainCanvas {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9985;
+      pointer-events: none;
+    }
+    body.blood-realm-active #bloodCurtainCanvas {
+      display: block;
+    }
+
+    .wiki-lightbox-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10010;
+      background: rgba(3, 1, 4, 0.96);
+      backdrop-filter: blur(9px);
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
     }
-    .wiki-index-modal-backdrop.open {
+    .wiki-lightbox-backdrop.open {
       display: flex;
     }
-    .wiki-index-modal-card {
-      width: min(740px, 95vw);
+    .wiki-lightbox-box {
+      position: relative;
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .wiki-lightbox-box img {
+      max-width: 90vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1.5px solid rgba(185, 28, 28, 0.65);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.98);
+      background: #060204;
+    }
+    .wiki-lightbox-caption {
+      color: #fde047;
+      font-family: 'Georgia', serif;
+      font-size: 0.96rem;
+      text-align: center;
+    }
+    .wiki-lightbox-controls {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .wiki-overlay-editor-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10005;
+      background: rgba(4, 6, 15, 0.84);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .wiki-overlay-editor-backdrop.open {
+      display: flex;
+    }
+    .wiki-overlay-editor-card {
+      width: min(680px, 95vw);
       max-height: 88vh;
       overflow-y: auto;
-      background: linear-gradient(175deg, #12172f, #090c1a);
+      background: linear-gradient(175deg, #12172e, #090c1a);
       border: 1.5px solid var(--blue-neon);
       border-radius: 16px;
-      padding: 1.75rem 2rem;
-      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.95), 0 0 34px rgba(56, 189, 248, 0.24);
+      padding: 1.65rem 1.85rem;
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.96), 0 0 34px rgba(56, 189, 248, 0.25);
     }
-    .wiki-index-modal-card label {
+    .wiki-overlay-editor-card label {
       display: block;
       color: #e2e8f0;
       font-size: 0.84rem;
@@ -71,9 +130,8 @@
       margin-top: 0.75rem;
       margin-bottom: 0.25rem;
     }
-    .wiki-index-modal-card input,
-    .wiki-index-modal-card select,
-    .wiki-index-modal-card textarea {
+    .wiki-overlay-editor-card input,
+    .wiki-overlay-editor-card textarea {
       width: 100%;
       background: #060914;
       color: #f8fafc;
@@ -83,368 +141,685 @@
       font-family: inherit;
       font-size: 0.92rem;
     }
+    .wiki-overlay-editor-card input:focus,
+    .wiki-overlay-editor-card textarea:focus {
+      outline: none;
+      border-color: var(--blue-neon);
+    }
 
-    .wiki-showcase-band {
-      max-width: 1320px;
-      margin: 0 auto 4rem auto;
-      padding: 0 2rem;
+    .editable-box {
+      position: relative;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .editable-box:hover {
+      border-color: rgba(253, 224, 71, 0.65) !important;
+      box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.28);
+    }
+    .pencil-trigger {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      background: rgba(13, 18, 38, 0.95);
+      border: 1px solid rgba(253, 224, 71, 0.7);
+      color: #fde047;
+      border-radius: 7px;
+      padding: 0.2rem 0.48rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.2;
+      z-index: 4;
+    }
+    .editable-box:hover .pencil-trigger,
+    .inline-edit-wrap:hover .pencil-trigger {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .pencil-trigger:hover {
+      background: #fde047;
+      color: #090c1a;
+      transform: scale(1.05);
+    }
+
+    .inline-edit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .article-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .article-auth-actions {
+      display: none;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .article-enc-shell {
+      background: linear-gradient(170deg, rgba(16, 20, 42, 0.96), rgba(9, 12, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-top: 4px solid var(--blue-neon);
+      border-radius: 16px;
+      padding: 2.2rem 2.4rem;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+    }
+
+    .article-enc-header h1 {
+      font-family: 'Georgia', serif;
+      font-size: clamp(1.85rem, 3.4vw, 2.5rem);
+      color: #fde047;
+      margin: 0.3rem 0 0.45rem 0;
+      line-height: 1.2;
+    }
+
+    .article-enc-subtitle {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin: 0 0 1.25rem 0;
+    }
+
+    .article-facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+      margin: 0 0 1.5rem 0;
+    }
+    .article-fact-chip {
+      background: rgba(7, 10, 22, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+    }
+    .article-fact-chip span {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue-neon);
+      font-weight: 700;
+    }
+    .article-fact-chip b {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.86rem;
+      color: #f8fafc;
+    }
+
+    .article-hero-banner {
+      width: 100%;
+      max-height: 440px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      margin-bottom: 1.8rem;
+      cursor: zoom-in;
+    }
+    .article-hero-banner img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .article-rich-grid {
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      gap: 1.85rem;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .article-rich-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .article-toc {
+      position: sticky;
+      top: 86px;
+      background: rgba(7, 10, 22, 0.92);
+      border: 1px solid rgba(167, 139, 250, 0.34);
+      border-left: 3px solid var(--lavender);
+      border-radius: 12px;
+      padding: 1.05rem;
+    }
+
+    .article-toc-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--blue-neon);
+      margin-bottom: 0.65rem;
+    }
+
+    .article-toc ul { list-style: none; padding: 0; margin: 0; }
+    .article-toc ul ul { padding-left: 0.85rem; margin-top: 0.25rem; }
+    .article-toc li { margin-bottom: 0.35rem; }
+    .article-toc a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      display: inline-block;
+      transition: color 0.16s ease, transform 0.16s ease;
+    }
+    .article-toc a:hover { color: var(--blue-neon); transform: translateX(3px); }
+
+    .article-lead {
+      font-size: 1.03rem;
+      line-height: 1.78;
+      color: #f8fafc;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--blue-neon);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 0 0 1.6rem 0;
+    }
+
+    .article-figure {
+      margin: 0 0 1.85rem 0;
+      background: rgba(7, 10, 22, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .article-figure img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
+    .article-figure figcaption {
+      padding: 0.7rem 1rem;
+      font-size: 0.82rem;
+      color: var(--lavender-bright);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .article-sec {
+      padding-top: 1.4rem;
+      margin-top: 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       scroll-margin-top: 90px;
     }
-
-    .wiki-band-divider {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .wiki-band-divider h2 {
+    .article-sec:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .article-sec h2 {
       font-family: 'Georgia', serif;
-      font-size: 1.35rem;
+      font-size: 1.38rem;
+      color: var(--blue-neon);
+      margin: 0 0 0.85rem 0;
+    }
+
+    .article-sub {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(167, 139, 250, 0.18);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      scroll-margin-top: 90px;
+    }
+    .article-sub h3 {
+      font-family: 'Georgia', serif;
+      font-size: 1.1rem;
+      color: #fde047;
+      margin: 0 0 0.55rem 0;
+    }
+
+    .article-continents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.85rem;
+    }
+    .article-continent-card {
+      background: rgba(7, 10, 22, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 10px;
+      padding: 0.95rem 1.05rem;
+    }
+    .article-continent-card h4 { margin: 0 0 0.3rem 0; font-size: 1rem; color: #fde047; }
+    .article-continent-card p { font-size: 0.84rem; color: #e2e8f0; margin: 0 0 0.45rem 0; }
+    .article-continent-card small { display: block; font-size: 0.77rem; color: var(--text-muted); line-height: 1.45; }
+
+    .article-gods-list { display: grid; gap: 0.55rem; }
+    .article-god-card {
+      background: rgba(139, 92, 246, 0.09);
+      border-left: 3px solid var(--lavender);
+      padding: 0.7rem 0.95rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    .lucien-header-card {
+      background: linear-gradient(155deg, rgba(26, 4, 9, 0.93), rgba(7, 2, 4, 0.98));
+      border: 1px solid rgba(153, 27, 27, 0.55);
+      border-top: 4px solid #991b1b;
+      border-radius: 18px;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.95), 0 0 42px rgba(127, 29, 29, 0.32);
+      margin-bottom: 1.5rem;
+    }
+
+    .lucien-hero-grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .lucien-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .lucien-portrait-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(153, 27, 27, 0.72);
+      background: radial-gradient(circle at center, rgba(110, 8, 16, 0.28), #040102 88%);
+      aspect-ratio: 4 / 5;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.92);
+      display: grid;
+      place-items: center;
+      cursor: zoom-in;
+      padding: 0.35rem;
+    }
+    .lucien-portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .lucien-img-fallback {
+      padding: 1.25rem;
+      text-align: center;
+      color: #fecdd3;
+      background: radial-gradient(circle at center, rgba(127, 29, 29, 0.35), rgba(8, 2, 5, 0.96));
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .lucien-form-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .lucien-form-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(153, 27, 27, 0.45);
+      color: #fecdd3;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.5rem 0.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lucien-form-btn:hover {
+      border-color: #f87171;
+      background: rgba(153, 27, 27, 0.24);
+    }
+    .lucien-form-btn.active {
+      background: linear-gradient(135deg, #7f1d1d, #3b050b);
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(153, 27, 27, 0.55);
+    }
+
+    .lucien-form-caption {
+      margin-top: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      background: rgba(5, 2, 3, 0.86);
+      border-left: 3px solid #991b1b;
+      font-size: 0.8rem;
+      color: #ffe4e6;
+    }
+
+    .lucien-title {
+      font-family: 'Georgia', serif;
+      font-size: clamp(2rem, 3.8vw, 2.75rem);
+      color: #fde047;
+      margin: 0;
+      text-shadow: 0 2px 18px rgba(153, 27, 27, 0.55);
+    }
+
+    .lucien-quote {
+      font-style: italic;
+      color: #fda4af;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .lucien-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+      margin: 0.95rem 0 1.35rem 0;
+    }
+
+    .lucien-meta-chip {
+      background: rgba(5, 2, 3, 0.84);
+      border: 1px solid rgba(153, 27, 27, 0.32);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+    }
+    .lucien-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .lucien-meta-chip span {
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--lavender-bright);
-      white-space: nowrap;
+      letter-spacing: 1px;
+      color: #f87171;
+    }
+    .lucien-meta-chip b {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.84rem;
+      color: #f8fafc;
     }
 
-    .wiki-band-line {
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, var(--blue-neon), rgba(139, 92, 246, 0.25), transparent);
+    .lucien-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.5rem;
     }
 
-    .wiki-card-head-row {
+    .lucien-tab-btn {
+      background: rgba(14, 4, 7, 0.94);
+      border: 1px solid rgba(153, 27, 27, 0.42);
+      color: #fecdd3;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.58rem 1.05rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lucien-tab-btn:hover { border-color: #f87171; color: #ffffff; }
+    .lucien-tab-btn.active {
+      background: linear-gradient(135deg, #7f1d1d, #45060d);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(153, 27, 27, 0.5);
+    }
+
+    .lucien-panel {
+      background: linear-gradient(165deg, rgba(18, 4, 8, 0.94), rgba(5, 2, 4, 0.98));
+      border: 1px solid rgba(153, 27, 27, 0.38);
+      border-radius: 16px;
+      padding: 1.75rem 1.9rem;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.9);
+    }
+
+    .sheet-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .sheet-kpi-box {
+      background: rgba(5, 2, 3, 0.88);
+      border: 1px solid rgba(253, 224, 71, 0.28);
+      border-radius: 12px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .sheet-kpi-top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .sheet-kpi-box span {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #f87171;
+      letter-spacing: 1px;
+    }
+    .sheet-kpi-box b {
+      display: block;
+      font-size: 1.25rem;
+      color: #fde047;
+      margin-top: 0.25rem;
+    }
+
+    .abilities-attr-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.35rem;
+    }
+    @media (max-width: 720px) {
+      .abilities-attr-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .attr-pill {
+      background: rgba(11, 3, 6, 0.92);
+      border: 1px solid rgba(153, 27, 27, 0.38);
+      border-radius: 10px;
+      padding: 0.65rem 0.4rem;
+      text-align: center;
+    }
+    .attr-pill .lbl { font-size: 0.72rem; font-weight: 800; color: #fda4af; }
+    .attr-pill .mod { font-size: 1.3rem; font-weight: 900; color: #ffffff; margin: 0.15rem 0; }
+    .attr-pill .scr { font-size: 0.75rem; color: #fde047; font-weight: 700; }
+
+    .sheet-note-box {
+      background: rgba(6, 2, 4, 0.78);
+      border: 1px solid rgba(153, 27, 27, 0.24);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      margin-bottom: 0.65rem;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
+      gap: 0.75rem;
     }
 
-    /* TARJETAS DIVIDIDAS 50/50 */
-    .wiki-split-row {
+    .fullbody-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: 360px;
-      margin-bottom: 2.2rem;
-      border-radius: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.95rem;
+      margin-top: 1.25rem;
+    }
+    .fullbody-card {
+      background: rgba(6, 2, 4, 0.9);
+      border: 1px solid rgba(153, 27, 27, 0.36);
+      border-radius: 12px;
       overflow: hidden;
-      background: #101326;
-      border: 1px solid rgba(196, 181, 253, 0.22);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
-      cursor: pointer;
-      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-
-    .wiki-split-row:hover {
-      transform: translateY(-4px);
-      border-color: var(--blue-neon);
-      box-shadow: 0 22px 50px rgba(56, 189, 248, 0.16), 0 0 24px rgba(139, 92, 246, 0.22);
+    .fullbody-card:hover {
+      transform: translateY(-3px);
+      border-color: #f87171;
     }
-
-    .wiki-split-row.wiki-split-character {
-      background: linear-gradient(155deg, rgba(38, 9, 17, 0.96), rgba(12, 5, 9, 0.98));
-      border-color: rgba(244, 63, 94, 0.35);
-    }
-    .wiki-split-row.wiki-split-character:hover {
-      border-color: #fb7185;
-      box-shadow: 0 22px 50px rgba(225, 29, 72, 0.24);
-    }
-
-    .wiki-split-row.reverse .wiki-split-media {
-      order: -1;
-      border-left: none;
-      border-right: 1px solid var(--border-neon);
-    }
-
-    @media (max-width: 860px) {
-      .wiki-split-row {
-        grid-template-columns: 1fr;
-      }
-      .wiki-split-row.reverse .wiki-split-media {
-        order: 0;
-        border-right: none;
-      }
-    }
-
-    .wiki-split-text {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 2.25rem clamp(1.5rem, 3.5vw, 3rem);
-      background: linear-gradient(180deg, #12152b 0%, #0d1021 100%);
-    }
-
-    .wiki-split-character .wiki-split-text {
-      background: linear-gradient(180deg, rgba(36, 8, 16, 0.92) 0%, rgba(14, 5, 10, 0.96) 100%);
-    }
-
-    .wiki-split-kicker {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1.8px;
-      color: var(--lavender);
-    }
-
-    .wiki-split-text h3 {
-      font-family: 'Georgia', serif;
-      font-size: 1.55rem;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: var(--blue-neon);
-      margin-bottom: 0.35rem;
-      line-height: 1.25;
-    }
-
-    .wiki-split-subtitle {
-      font-size: 0.85rem;
-      color: #fde047;
-      margin-bottom: 0.75rem;
-    }
-
-    .wiki-split-text p {
-      color: #cfd5e6;
-      font-size: 0.92rem;
-      line-height: 1.7;
-      max-width: 520px;
-      margin-bottom: 1.2rem;
-    }
-
-    .wiki-char-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-    .wiki-char-pills span {
-      background: rgba(225, 29, 72, 0.18);
-      border: 1px solid rgba(251, 113, 133, 0.34);
-      color: #ffe4e6;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.22rem 0.6rem;
-      border-radius: 6px;
-    }
-
-    .wiki-split-media {
-      position: relative;
-      min-height: 340px;
-      max-height: 440px;
-      overflow: hidden;
-      border-left: 1px solid var(--border-neon);
-      background:
-        radial-gradient(circle at center, rgba(139, 92, 246, 0.36) 0%, rgba(15, 23, 42, 0.96) 78%),
-        linear-gradient(135deg, #2e1065, #1e1b4b);
+    .fullbody-card-media {
+      height: 230px;
+      background: #040102;
       display: grid;
       place-items: center;
+      padding: 0.4rem;
     }
-
-    .wiki-split-media.is-character-media {
-      background: radial-gradient(circle at center, rgba(153, 27, 27, 0.32), #080305 82%);
-      border-left-color: rgba(244, 63, 94, 0.28);
-      padding: 0.75rem;
-    }
-
-    .wiki-split-media img {
+    .fullbody-card-media img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .wiki-split-media.is-character-media img {
       object-fit: contain;
-      max-height: 410px;
-      border-radius: 10px;
     }
-
-    .wiki-split-row:hover .wiki-split-media img {
-      transform: scale(1.04);
-    }
-
-    .wiki-media-placeholder {
+    .fullbody-card-title {
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde047;
       text-align: center;
-      padding: 2rem;
-      font-family: 'Georgia', serif;
-      font-size: 1.35rem;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--lavender-bright);
-      text-shadow: 0 0 20px var(--purple-glow);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .wheel-nav-dock {
-      position: fixed;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 95;
+    .timeline-phase-card {
+      background: rgba(6, 2, 4, 0.88);
+      border: 1px solid rgba(153, 27, 27, 0.32);
+      border-left: 4px solid #991b1b;
+      border-radius: 12px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.1rem;
+    }
+    .timeline-phase-head {
       display: flex;
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
     }
-
-    .wheel-dots-column {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 14px 8px;
-      background: rgba(11, 13, 28, 0.92);
-      border: 1px solid var(--border-neon);
-      border-radius: 999px;
-      box-shadow: 0 0 22px rgba(0, 0, 0, 0.85);
-      cursor: pointer;
+    .timeline-phase-head h4 {
+      margin: 0;
+      font-family: 'Georgia', serif;
+      font-size: 1.12rem;
+      color: #fde047;
     }
-
-    .wheel-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--lavender);
-      opacity: 0.45;
-      transition: all 0.25s ease;
-    }
-    .wheel-dot.active, .wheel-dot:hover {
-      background: var(--blue-neon);
-      opacity: 1;
-      transform: scale(1.38);
-      box-shadow: 0 0 10px var(--blue-glow);
-    }
-
-    .wheel-semicircle {
-      position: absolute;
-      left: 28px;
-      width: 245px;
-      height: 360px;
-      border-radius: 0 180px 180px 0;
-      background: radial-gradient(circle at left center, rgba(25, 29, 58, 0.98) 0%, rgba(11, 13, 28, 0.97) 100%);
-      border: 1px solid var(--blue-neon);
-      border-left: none;
-      box-shadow: 12px 0 35px var(--purple-glow);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding-left: 18px;
-      gap: 6px;
-      opacity: 0;
-      pointer-events: none;
-      transform: translateX(-25px) scale(0.92);
-      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .wheel-nav-dock:hover .wheel-semicircle {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(0) scale(1);
-    }
-
-    .wheel-link {
-      text-decoration: none;
-      color: var(--text-main);
-      font-size: 0.78rem;
+    .timeline-phase-head span {
+      font-size: 0.76rem;
+      color: #fda4af;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .wheel-link:hover {
-      color: var(--blue-neon);
-      background: rgba(56, 189, 248, 0.12);
-      transform: translateX(6px);
-    }
-    .wheel-link:nth-child(1), .wheel-link:nth-child(8) { margin-left: 0px; }
-    .wheel-link:nth-child(2), .wheel-link:nth-child(7) { margin-left: 16px; }
-    .wheel-link:nth-child(3), .wheel-link:nth-child(6) { margin-left: 28px; }
-    .wheel-link:nth-child(4), .wheel-link:nth-child(5) { margin-left: 34px; }
-
-    @media (max-width: 768px) {
-      .wheel-nav-dock { display: none; }
-      .wiki-showcase-band { padding: 0 1rem; }
     }
 
-    .wiki-table-section {
-      max-width: 1320px;
-      margin: 4rem auto;
-      padding: 0 2rem;
-      scroll-margin-top: 90px;
+    .skill-card {
+      background: rgba(6, 2, 4, 0.88);
+      border: 1px solid rgba(153, 27, 27, 0.32);
+      border-radius: 12px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.1rem;
+    }
+    .skill-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .skill-card h4 {
+      margin: 0 0 0.25rem 0;
+      font-family: 'Georgia', serif;
+      font-size: 1.15rem;
+      color: #fde047;
+    }
+    .skill-meta {
+      font-size: 0.78rem;
+      color: #f87171;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .item-card {
+      background: rgba(6, 2, 4, 0.9);
+      border: 1px solid rgba(153, 27, 27, 0.34);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .item-card-media {
+      width: 100%;
+      height: 195px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(153, 27, 27, 0.32);
+      background: radial-gradient(circle at center, rgba(110, 8, 16, 0.22), #040102 88%);
+      display: grid;
+      place-items: center;
+      padding: 0.45rem;
+      cursor: zoom-in;
+    }
+    .item-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .item-card h4 { margin: 0; font-size: 1rem; color: #fde047; }
+    .item-rarity { font-size: 0.74rem; color: #fda4af; font-weight: 700; }
+
+    .article-prose p {
+      color: #f1e6e8;
+      font-size: 0.95rem;
+      line-height: 1.76;
+      margin: 0 0 0.85rem 0;
+    }
+    .article-prose ul {
+      margin: 0.4rem 0 1rem 1.25rem;
+      color: #f1e6e8;
+      font-size: 0.93rem;
+      line-height: 1.72;
     }
   </style>
 </head>
 <body>
   <header id="global-header" class="topbar"></header>
 
-  <aside class="wheel-nav-dock" aria-label="Navegación rápida de la Wiki">
-    <div class="wheel-dots-column">
-      <span class="wheel-dot active" data-target="sec-mundo" title="Mundo"></span>
-      <span class="wheel-dot" data-target="sec-personaje" title="Personajes"></span>
-      <span class="wheel-dot" data-target="sec-cronicas" title="Crónicas"></span>
-      <span class="wheel-dot" data-target="sec-clase" title="Clases"></span>
-      <span class="wheel-dot" data-target="sec-raza" title="Razas"></span>
-      <span class="wheel-dot" data-target="sec-cultura" title="Culturas"></span>
-      <span class="wheel-dot" data-target="sec-religion" title="Religiones"></span>
-      <span class="wheel-dot" data-target="sec-armas" title="Armas 5e"></span>
-      <span class="wheel-dot" data-target="sec-bestiario" title="Bestiario"></span>
-    </div>
-    <div class="wheel-semicircle">
-      <a href="#sec-mundo" class="wheel-link">Mundo</a>
-      <a href="#sec-personaje" class="wheel-link">Personajes</a>
-      <a href="#sec-cronicas" class="wheel-link">Crónicas</a>
-      <a href="#sec-clase" class="wheel-link">Clases</a>
-      <a href="#sec-raza" class="wheel-link">Razas</a>
-      <a href="#sec-cultura" class="wheel-link">Culturas</a>
-      <a href="#sec-religion" class="wheel-link">Religiones</a>
-      <a href="#sec-armas" class="wheel-link">Armas 5e</a>
-      <a href="#sec-bestiario" class="wheel-link">Bestiario</a>
-    </div>
-  </aside>
+  <canvas id="bloodCurtainCanvas" aria-hidden="true"></canvas>
+  <canvas id="bloodCanvasBackdrop" aria-hidden="true"></canvas>
 
-  <section class="wiki-centered-hero">
-    <h1>Enciclopedia de Hummun</h1>
-    <p>Selecciona un artículo o personaje para abrir su archivo completo.</p>
-    <div class="wiki-search-bar">
-      <input id="wikiSearchInput" placeholder="Buscar artículo, personaje, arma o criatura..." oninput="renderFullWiki()" style="margin-top:0;" />
+  <div id="wikiLightbox" class="wiki-lightbox-backdrop" onclick="if(event.target===this) closeWikiLightbox()">
+    <div class="wiki-lightbox-box">
+      <img id="wikiLightboxImg" src="" alt="" />
+      <div id="wikiLightboxCaption" class="wiki-lightbox-caption"></div>
+      <div class="wiki-lightbox-controls">
+        <button type="button" class="btn btn-outline" onclick="stepWikiLightbox(-1)">&larr; Anterior</button>
+        <button type="button" class="btn btn-lavender" onclick="closeWikiLightbox()">Cerrar (ESC)</button>
+        <button type="button" class="btn btn-outline" onclick="stepWikiLightbox(1)">Siguiente &rarr;</button>
+      </div>
     </div>
-    <div id="wikiAdminFabWrap" style="display:none; margin-top:1rem;">
-      <button type="button" class="btn btn-lavender" onclick="openWikiIndexEditorModal()">✏️ Nueva Entrada / Editar Wiki</button>
-    </div>
-  </section>
+  </div>
 
-  <!-- PANEL SOBRESPUESTO ENCIMA DE LA PANTALLA -->
-  <div id="wikiIndexEditorModal" class="wiki-index-modal-backdrop" onclick="if(event.target===this) closeWikiIndexEditorModal()">
-    <section id="adminWikiEditor" class="wiki-index-modal-card">
+  <div id="wikiOverlayEditor" class="wiki-overlay-editor-backdrop" onclick="if(event.target===this) closeOverlayEditor()">
+    <section class="wiki-overlay-editor-card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
-        <h3 style="margin:0; font-family:'Georgia',serif; color:#fde047;">Panel de Edición Autorizada — Wiki de Hummun</h3>
-        <button type="button" class="btn btn-outline" style="padding:0.32rem 0.7rem; font-size:0.75rem;" onclick="closeWikiIndexEditorModal()">✕ Cerrar</button>
+        <h3 id="overlayEditorTitle" style="margin:0; font-family:'Georgia',serif; color:#fde047;">Editar Caja</h3>
+        <button type="button" class="btn btn-outline" style="padding:0.32rem 0.7rem; font-size:0.75rem;" onclick="closeOverlayEditor()">✕ Cerrar</button>
       </div>
-      <div class="cards-grid">
-        <div>
-          <label>Categoría</label>
-          <select id="edCategory">
-            <option value="mundo">Mundo y Cosmología</option>
-            <option value="personaje">Personajes de Hummun</option>
-            <option value="cronicas">Crónicas de Campaña</option>
-            <option value="clase">Clases y Subclases</option>
-            <option value="raza">Razas y Linajes</option>
-            <option value="cultura">Culturas y Naciones</option>
-            <option value="religion">Religiones y Deidades</option>
-          </select>
-        </div>
-        <div><label>Título</label><input id="edTitle" placeholder="Ej: Introducción a Hummun o Nombre de PJ" /></div>
-        <div><label>Subtítulo</label><input id="edSubtitle" placeholder="Ej: Título, clase, nivel o región" /></div>
-        <div><label>Enlace Imagen Portada (Drive)</label><input id="edDrive" placeholder="https://drive.google.com/..." /></div>
-      </div>
-      <label>Contenido Completo</label>
-      <textarea id="edDesc" rows="5" placeholder="Escribe el artículo completo..."></textarea>
-      <div style="display:flex; gap:0.6rem; margin-top:1rem; flex-wrap:wrap;">
-        <button id="edSubmitBtn" type="button" class="btn btn-lavender" onclick="addWikiEntryFromAdmin()">Publicar en la Wiki</button>
-        <button type="button" class="btn btn-outline" onclick="resetWikiEditorForm()">Limpiar Formulario</button>
+
+      <div id="overlayFieldsContainer"></div>
+
+      <div style="display:flex; gap:0.65rem; margin-top:1.15rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-lavender" onclick="saveOverlayEditor()">Guardar Cambio</button>
+        <button type="button" class="btn btn-outline" onclick="closeOverlayEditor()">Cancelar</button>
       </div>
     </section>
   </div>
 
-  <main id="wikiSectionsContainer" style="flex:1;"></main>
+  <main class="article-page-wrap">
+    <div class="article-top-actions">
+      <a href="index.html" class="btn btn-outline">&larr; Volver a la Wiki</a>
+
+      <div id="articleAuthActions" class="article-auth-actions">
+        <button type="button" class="btn btn-outline" style="border-color:#ef4444; color:#fca5a5;" onclick="deleteCurrentWikiArticle()">🗑️ Eliminar Artículo</button>
+      </div>
+    </div>
+
+    <div id="articleContainer"></div>
+  </main>
 
   <footer class="site-footer">Crónicas de Hummun &bull; Archivo del Saber</footer>
 
@@ -454,35 +829,1122 @@
   <script src="../js/nav.js"></script>
   <script src="../js/github-cms.js"></script>
   <script src="../js/data/wiki-lore.js"></script>
-  <script src="../js/data/wiki-armas.js"></script>
-  <script src="../js/data/wiki-bestiario.js"></script>
-  <script src="../js/pages/page-wiki.js"></script>
+  <script src="../js/wiki-catalog/razas/_registry.js"></script>
+  <script src="../js/wiki-catalog/razas/_plantilla-raza.js"></script>
+  <script src="../js/wiki-catalog/mundo/_plantilla-mundo-lugar.js"></script>
+  <script src="../js/wiki-catalog/deidades/_plantilla-deidad.js"></script>
+  <script src="../js/wiki-catalog/enciclopedia/_plantilla-enciclopedia.js"></script>
+  <script src="../js/personajes-campaing/escape-de-prision/lucien-data.js"></script>
   <script>
-    function openWikiIndexEditorModal() {
-      const m = document.getElementById("wikiIndexEditorModal");
-      if (m) m.classList.add("open");
+    (function mergeModularCatalogsForArticle() {
+      const base = Array.isArray(window.WIKI_LORE) ? [...window.WIKI_LORE] : [];
+      const extra = Array.isArray(window.WIKI_CATALOG) ? window.WIKI_CATALOG : [];
+      const seen = new Set(base.map(x => x && x.id).filter(Boolean));
+      extra.forEach(item => {
+        if (item && item.id && !seen.has(item.id)) {
+          base.push(item);
+          seen.add(item.id);
+        }
+      });
+      window.WIKI_LORE = base;
+
+      window.WIKI_CHARACTERS = window.WIKI_CHARACTERS || {};
+      if (window.LUCIEN_DOSSIER && !window.WIKI_CHARACTERS["lucien-monroe"]) {
+        window.WIKI_CHARACTERS["lucien-monroe"] = window.LUCIEN_DOSSIER;
+      }
+    })();
+
+    let currentArticleObj = null;
+    let activeCharacterId = null;
+    let activeLucienFormIdx = 0;
+    let activeLucienTab = "sheet";
+    let bloodInitialized = false;
+    let lightboxGallery = [];
+    let lightboxIdx = 0;
+    let overlayEditContext = null;
+
+    function getActiveCharacterData(charId) {
+      if (!charId) return null;
+      const map = window.WIKI_CHARACTERS || {};
+      if (map[charId]) return map[charId];
+      if (window.LUCIEN_DOSSIER && charId === "lucien-monroe") return window.LUCIEN_DOSSIER;
+      return null;
     }
-    function closeWikiIndexEditorModal() {
-      const m = document.getElementById("wikiIndexEditorModal");
-      if (m) m.classList.remove("open");
+
+    function canEditArticle() {
+      if (!window.HummunAuth || typeof window.HummunAuth.getCurrentUser !== "function") return false;
+      const u = window.HummunAuth.getCurrentUser();
+      if (!u) return false;
+      if (typeof window.HummunAuth.isAdmin === "function" && window.HummunAuth.isAdmin()) return true;
+      return u.role === "admin" || u.role === "dm";
     }
-    const origStartEdit = window.startEditWikiEntry;
-    window.startEditWikiEntry = function (id) {
-      if (typeof origStartEdit === "function") origStartEdit(id);
-      openWikiIndexEditorModal();
-    };
-    const origAddEntry = window.addWikiEntryFromAdmin;
-    window.addWikiEntryFromAdmin = async function () {
-      if (typeof origAddEntry === "function") await origAddEntry();
-      closeWikiIndexEditorModal();
-    };
-    document.addEventListener("DOMContentLoaded", () => {
-      const fab = document.getElementById("wikiAdminFabWrap");
-      const u = window.HummunAuth && window.HummunAuth.getCurrentUser ? window.HummunAuth.getCurrentUser() : null;
-      if (fab && u && (u.role === "admin" || u.role === "dm" || (window.HummunAuth.isAdmin && window.HummunAuth.isAdmin()))) {
-        fab.style.display = "block";
+
+    function extractDriveId(url) {
+      if (!url) return "";
+      const m = String(url).trim().match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).trim().match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : "";
+    }
+
+    function normalizeDriveUrl(url) {
+      if (!url) return "";
+      const clean = url.trim();
+      const id = extractDriveId(clean);
+      if (clean.includes("drive.google.com") && id) {
+        return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`;
+      }
+      return clean;
+    }
+
+    function handleMediaError(imgEl, fallbackText) {
+      if (!imgEl) return;
+      const step = Number(imgEl.dataset.fbStep || "0");
+      const rawUrl = imgEl.dataset.rawUrl || "";
+      const id = extractDriveId(rawUrl);
+
+      if (step === 0 && id) {
+        imgEl.dataset.fbStep = "1";
+        imgEl.src = `https://lh3.googleusercontent.com/d/${id}`;
+        return;
+      }
+      if (step === 1 && id) {
+        imgEl.dataset.fbStep = "2";
+        imgEl.src = `https://drive.google.com/uc?export=view&id=${id}`;
+        return;
+      }
+
+      const parent = imgEl.parentElement;
+      if (parent) {
+        parent.innerHTML = `<div class="lucien-img-fallback"><b>🩸 ${esc(fallbackText || "Ilustración")}</b><small style="opacity:0.78; font-size:0.7rem;">Revisa permiso público en Drive</small></div>`;
+      }
+    }
+
+    function renderSafeImage(url, altText, className = "", galleryIndex = -1) {
+      if (!url) return "";
+      const src = normalizeDriveUrl(url);
+      const clickAttr = galleryIndex >= 0 ? `onclick="openWikiLightbox(${galleryIndex})"` : "";
+      return `<img src="${esc(src)}" alt="${esc(altText)}" class="${esc(className)}" data-raw-url="${esc(url)}" data-fb-step="0" ${clickAttr} onerror="handleMediaError(this, '${esc(altText)}')" />`;
+    }
+
+    function openWikiLightbox(idx) {
+      if (!lightboxGallery.length) return;
+      lightboxIdx = (idx + lightboxGallery.length) % lightboxGallery.length;
+      const entry = lightboxGallery[lightboxIdx];
+      const box = document.getElementById("wikiLightbox");
+      const img = document.getElementById("wikiLightboxImg");
+      const cap = document.getElementById("wikiLightboxCaption");
+      if (!box || !img) return;
+      img.src = normalizeDriveUrl(entry.url);
+      img.alt = entry.title || "";
+      if (cap) cap.textContent = entry.title || "";
+      box.classList.add("open");
+    }
+
+    function stepWikiLightbox(delta) {
+      if (!lightboxGallery.length) return;
+      openWikiLightbox(lightboxIdx + delta);
+    }
+
+    function closeWikiLightbox() {
+      const box = document.getElementById("wikiLightbox");
+      if (box) box.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeWikiLightbox();
+        closeOverlayEditor();
+      }
+      const box = document.getElementById("wikiLightbox");
+      if (box && box.classList.contains("open")) {
+        if (e.key === "ArrowRight") stepWikiLightbox(1);
+        if (e.key === "ArrowLeft") stepWikiLightbox(-1);
       }
     });
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBlocks(text) {
+      return String(text || "")
+        .split(/\n\s*\n/)
+        .map(block => {
+          const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+          const allBullets = lines.length > 0 && lines.every(l => l.startsWith("•") || l.startsWith("- "));
+          if (allBullets) {
+            return `<ul>${lines.map(l => `<li>${esc(l.replace(/^[•-]\s*/, ""))}</li>`).join("")}</ul>`;
+          }
+          return `<p>${lines.map(l => esc(l)).join("<br>")}</p>`;
+        })
+        .join("");
+    }
+
+    function getCategoryLabel(cat) {
+      const map = {
+        mundo: "Mundo y Cosmología",
+        personaje: "Personajes de Hummun",
+        cronicas: "Crónicas de Campaña",
+        clase: "Clases y Subclases",
+        raza: "Razas y Linajes",
+        cultura: "Culturas y Naciones",
+        religion: "Religiones y Deidades"
+      };
+      return map[cat] || "Archivo de Hummun";
+    }
+
+    function loadArticlesList() {
+      const base = Array.isArray(window.WIKI_LORE) ? [...window.WIKI_LORE] : [];
+      const saved = localStorage.getItem("hummun_custom_wiki");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) {
+            const seen = new Set(parsed.map(x => x.id));
+            base.forEach(b => {
+              if (b && b.id && !seen.has(b.id)) parsed.push(b);
+            });
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      return base;
+    }
+
+    function startBloodExperienceOnce() {
+      if (bloodInitialized) return;
+      bloodInitialized = true;
+
+      const backdrop = document.getElementById("bloodCanvasBackdrop");
+      const curtain = document.getElementById("bloodCurtainCanvas");
+      if (!backdrop || !curtain) return;
+
+      document.body.classList.add("blood-realm-active");
+      const bCtx = backdrop.getContext("2d");
+      const cCtx = curtain.getContext("2d");
+
+      function resizeAll() {
+        backdrop.width = curtain.width = window.innerWidth;
+        backdrop.height = curtain.height = window.innerHeight;
+      }
+      resizeAll();
+      window.addEventListener("resize", resizeAll);
+
+      const fogPuffs = Array.from({ length: 10 }, (_, i) => ({
+        x: (i / 10) * backdrop.width,
+        y: backdrop.height * (0.2 + (i % 4) * 0.22),
+        r: 160 + Math.random() * 140,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.25
+      }));
+
+      const roofClusters = Array.from({ length: 32 }, (_, i) => ({
+        x: ((i + 0.5) / 32) * backdrop.width,
+        rx: 28 + Math.random() * 38,
+        ry: 12 + Math.random() * 20
+      }));
+
+      const drips = Array.from({ length: 36 }, (_, i) => ({
+        x: ((i + 0.4) / 36) * backdrop.width + (Math.random() - 0.5) * 20,
+        y: Math.random() * backdrop.height,
+        tail: 60 + Math.random() * 145,
+        speed: 0.85 + Math.random() * 1.55,
+        thick: 1.8 + Math.random() * 2.1,
+        wobble: Math.random() * Math.PI * 2,
+        wait: 0
+      }));
+
+      function renderBackdrop() {
+        bCtx.clearRect(0, 0, backdrop.width, backdrop.height);
+
+        for (let f = 0; f < fogPuffs.length; f++) {
+          const p = fogPuffs[f];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -p.r) p.x = backdrop.width + p.r;
+          if (p.x > backdrop.width + p.r) p.x = -p.r;
+          if (p.y < -p.r) p.y = backdrop.height + p.r;
+          if (p.y > backdrop.height + p.r) p.y = -p.r;
+
+          const fg = bCtx.createRadialGradient(p.x, p.y, 10, p.x, p.y, p.r);
+          fg.addColorStop(0, "rgba(86, 6, 15, 0.16)");
+          fg.addColorStop(1, "rgba(10, 2, 5, 0)");
+          bCtx.fillStyle = fg;
+          bCtx.beginPath();
+          bCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+
+        const vig = bCtx.createRadialGradient(
+          backdrop.width * 0.5, backdrop.height * 0.45, backdrop.width * 0.18,
+          backdrop.width * 0.5, backdrop.height * 0.45, backdrop.width * 0.75
+        );
+        vig.addColorStop(0, "rgba(25, 2, 6, 0.08)");
+        vig.addColorStop(1, "rgba(28, 2, 6, 0.76)");
+        bCtx.fillStyle = vig;
+        bCtx.fillRect(0, 0, backdrop.width, backdrop.height);
+
+        for (let c = 0; c < roofClusters.length; c++) {
+          const rc = roofClusters[c];
+          const gTop = bCtx.createRadialGradient(rc.x, 0, 2, rc.x, 4, rc.rx);
+          gTop.addColorStop(0, "rgba(96, 6, 14, 0.88)");
+          gTop.addColorStop(1, "rgba(45, 2, 7, 0)");
+          bCtx.fillStyle = gTop;
+          bCtx.beginPath();
+          bCtx.ellipse(rc.x, 0, rc.rx, rc.ry, 0, 0, Math.PI);
+          bCtx.fill();
+        }
+
+        for (let i = 0; i < drips.length; i++) {
+          const d = drips[i];
+          if (d.wait > 0) {
+            d.wait--;
+          } else {
+            d.y += d.speed;
+            d.wobble += 0.035;
+            if (d.y - d.tail > backdrop.height) {
+              d.y = -10;
+              d.x = Math.random() * backdrop.width;
+              d.tail = 60 + Math.random() * 145;
+              d.speed = 0.85 + Math.random() * 1.55;
+              if (Math.random() > 0.55) d.wait = 32 + Math.floor(Math.random() * 55);
+            }
+          }
+
+          const sway = Math.sin(d.wobble) * 1.5;
+          const g = bCtx.createLinearGradient(d.x, d.y - d.tail, d.x, d.y);
+          g.addColorStop(0, "rgba(45, 2, 7, 0)");
+          g.addColorStop(0.55, "rgba(105, 7, 17, 0.45)");
+          g.addColorStop(1, "rgba(145, 11, 24, 0.82)");
+
+          bCtx.strokeStyle = g;
+          bCtx.lineWidth = d.thick * 1.25;
+          bCtx.lineCap = "round";
+          bCtx.beginPath();
+          bCtx.moveTo(d.x, Math.max(0, d.y - d.tail));
+          bCtx.quadraticCurveTo(d.x + sway, d.y - d.tail * 0.45, d.x, d.y);
+          bCtx.stroke();
+
+          bCtx.fillStyle = "#6e0712";
+          bCtx.beginPath();
+          bCtx.ellipse(d.x, d.y + 3, d.thick * 1.1, d.thick * 1.65, 0, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+
+        requestAnimationFrame(renderBackdrop);
+      }
+      requestAnimationFrame(renderBackdrop);
+
+      const startTs = performance.now();
+      const waveSeeds = Array.from({ length: 18 }, (_, i) => ({
+        freq: 0.006 + (i % 5) * 0.003,
+        phase: Math.random() * Math.PI * 2,
+        amp: 28 + Math.random() * 48
+      }));
+
+      const tearHoles = Array.from({ length: 24 }, () => ({
+        x: Math.random() * curtain.width,
+        y: curtain.height * (0.08 + Math.random() * 0.75),
+        rx: 14 + Math.random() * 24,
+        ry: 24 + Math.random() * 44,
+        growX: 1.6 + Math.random() * 1.8,
+        growY: 3.4 + Math.random() * 3.4,
+        fall: 1.8 + Math.random() * 2.4
+      }));
+
+      function renderOrganicCurtain(now) {
+        const elapsed = (now - startTs) / 1000;
+        cCtx.clearRect(0, 0, curtain.width, curtain.height);
+
+        const baseTop = elapsed <= 0.45 ? 0 : Math.pow((elapsed - 0.45) / 1.55, 1.35) * (curtain.height + 180);
+        const baseBottom = elapsed <= 0.25
+          ? curtain.height * Math.min(1.08, elapsed / 0.25 * 1.08)
+          : curtain.height + 120 + Math.pow((elapsed - 0.25) / 1.6, 1.2) * (curtain.height * 0.9);
+
+        if (baseTop >= curtain.height + 160 || elapsed > 2.25) {
+          cCtx.clearRect(0, 0, curtain.width, curtain.height);
+          curtain.style.display = "none";
+          return;
+        }
+
+        const bloodGrad = cCtx.createLinearGradient(0, Math.max(0, baseTop - 60), 0, Math.min(curtain.height, baseBottom));
+        bloodGrad.addColorStop(0, "rgba(38, 2, 6, 0.98)");
+        bloodGrad.addColorStop(0.5, "rgba(96, 6, 15, 0.96)");
+        bloodGrad.addColorStop(0.88, "rgba(134, 9, 21, 0.94)");
+        bloodGrad.addColorStop(1, "rgba(62, 3, 9, 0.97)");
+
+        cCtx.fillStyle = bloodGrad;
+        cCtx.beginPath();
+
+        const step = 14;
+        for (let x = 0; x <= curtain.width + step; x += step) {
+          const w1 = Math.sin(x * waveSeeds[0].freq + waveSeeds[0].phase + elapsed * 2.2) * waveSeeds[0].amp;
+          const w2 = Math.cos(x * 0.019 + waveSeeds[1].phase) * 32;
+          const w3 = Math.sin(x * 0.043 + waveSeeds[2].phase) * 16;
+          const yTop = baseTop + w1 + w2 + w3;
+          if (x === 0) cCtx.moveTo(0, yTop);
+          else cCtx.lineTo(x, yTop);
+        }
+
+        for (let x = curtain.width + step; x >= 0; x -= step) {
+          const b1 = Math.sin(x * 0.011 + waveSeeds[3].phase + elapsed * 3.1) * 44;
+          const b2 = Math.cos(x * 0.029 + waveSeeds[4].phase) * 26;
+          const yBot = baseBottom + b1 + b2;
+          cCtx.lineTo(x, yBot);
+        }
+        cCtx.closePath();
+        cCtx.fill();
+
+        cCtx.save();
+        cCtx.globalCompositeOperation = "destination-out";
+        for (let i = 0; i < tearHoles.length; i++) {
+          const h = tearHoles[i];
+          if (elapsed > 0.32) {
+            h.rx += h.growX;
+            h.ry += h.growY;
+            h.y += h.fall;
+          }
+          const gHole = cCtx.createRadialGradient(h.x, h.y, Math.min(h.rx, h.ry) * 0.15, h.x, h.y, Math.max(h.rx, h.ry));
+          gHole.addColorStop(0, "rgba(0,0,0,1)");
+          gHole.addColorStop(0.72, "rgba(0,0,0,0.75)");
+          gHole.addColorStop(1, "rgba(0,0,0,0)");
+          cCtx.fillStyle = gHole;
+          cCtx.beginPath();
+          cCtx.ellipse(h.x, h.y, h.rx, h.ry, 0, 0, Math.PI * 2);
+          cCtx.fill();
+        }
+        cCtx.restore();
+
+        requestAnimationFrame(renderOrganicCurtain);
+      }
+
+      requestAnimationFrame(renderOrganicCurtain);
+    }
+
+    function setLucienForm(idx) {
+      const dossier = getActiveCharacterData(activeCharacterId);
+      if (!dossier || !dossier.forms[idx]) return;
+      activeLucienFormIdx = idx;
+
+      const curForm = dossier.forms[idx];
+      const portraitBox = document.getElementById("lucienPortraitContainer");
+      const captionBox = document.getElementById("lucienFormCaption");
+
+      document.querySelectorAll(".lucien-form-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+      });
+
+      const gIdx = lightboxGallery.findIndex(g => g.url === curForm.image);
+      if (portraitBox) {
+        portraitBox.innerHTML = renderSafeImage(curForm.image, curForm.label, "", gIdx);
+      }
+      if (captionBox) {
+        captionBox.innerHTML = `
+          <b style="color:#fda4af;">${esc(curForm.label)}</b> — <span style="color:#fde047;">${esc(curForm.tag)}</span>
+          <p style="margin:0.3rem 0 0 0; font-size:0.78rem; color:#e2e8f0;">${esc(curForm.desc)}</p>
+        `;
+      }
+    }
+
+    function setLucienTab(tabKey) {
+      activeLucienTab = tabKey;
+      document.querySelectorAll(".lucien-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabKey);
+      });
+      const panel = document.getElementById("lucienTabPanel");
+      const d = getActiveCharacterData(activeCharacterId);
+      if (panel && d) {
+        panel.innerHTML = buildLucienTabInnerHtml(d, tabKey);
+      }
+    }
+
+    function buildLightboxGalleryForCharacter(d) {
+      const list = [];
+      (d.forms || []).forEach(f => {
+        if (f.image) list.push({ url: f.image, title: `${f.label} — ${f.tag}` });
+        if (f.fullBodyImage) list.push({ url: f.fullBodyImage, title: `${f.label} (Cuerpo Completo)` });
+      });
+      (d.conceptArt || []).forEach((url, idx) => {
+        if (url) list.push({ url, title: `${d.name} — Arte Conceptual #${idx + 1}` });
+      });
+      (d.items || []).forEach(it => {
+        if (it.image) list.push({ url: it.image, title: `${it.name} (${it.rarity})` });
+      });
+      lightboxGallery = list;
+    }
+
+    function findGalleryIndex(url) {
+      return lightboxGallery.findIndex(g => g.url === url);
+    }
+
+    function pencilBtn(handlerCall, label = "✏️") {
+      if (!canEditArticle()) return "";
+      return `<button type="button" class="pencil-trigger" onclick="event.stopPropagation(); ${handlerCall}" title="Editar este campo">${esc(label)}</button>`;
+    }
+
+    function buildLucienTabInnerHtml(d, tabKey) {
+      const forms = d.forms || [];
+
+      if (tabKey === "sheet") {
+        const hasGallery = forms.some(f => f.fullBodyImage || f.image) || (d.conceptArt && d.conceptArt.length);
+        const fullBodyGalleryHtml = hasGallery ? `
+          <div style="margin-top:1.65rem;">
+            <h4 style="font-family:'Georgia',serif; color:#fde047; margin:0 0 0.75rem 0;">🩸 Cuerpo Completo y Arte Conceptual (Haz clic para ampliar)</h4>
+            <div class="fullbody-strip">
+              ${forms.map(f => {
+                const targetUrl = f.fullBodyImage || f.image;
+                if (!targetUrl) return "";
+                return `
+                  <div class="fullbody-card">
+                    <div class="fullbody-card-media">
+                      ${renderSafeImage(targetUrl, `${f.label} — Cuerpo Completo`, "", findGalleryIndex(targetUrl))}
+                    </div>
+                    <div class="fullbody-card-title">${esc(f.label)} (Cuerpo Completo)</div>
+                  </div>
+                `;
+              }).join("")}
+              ${(d.conceptArt || []).map((artUrl, idx) => `
+                <div class="fullbody-card">
+                  <div class="fullbody-card-media">
+                    ${renderSafeImage(artUrl, `Arte Conceptual #${idx + 1}`, "", findGalleryIndex(artUrl))}
+                  </div>
+                  <div class="fullbody-card-title">Arte Conceptual #${idx + 1}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        return `
+          <div class="sheet-kpi-row">
+            <div class="sheet-kpi-box editable-box">
+              <div class="sheet-kpi-top"><span>Clase Armadura</span>${pencilBtn("openFieldModal('lucien_sheet', { key: 'ac', label: 'Clase de Armadura', multiline: false })")}</div>
+              <b>${esc(d.sheet.ac)}</b>
+            </div>
+            <div class="sheet-kpi-box editable-box">
+              <div class="sheet-kpi-top"><span>Puntos de Golpe</span>${pencilBtn("openFieldModal('lucien_sheet', { key: 'hp', label: 'Puntos de Golpe', multiline: false })")}</div>
+              <b>${esc(d.sheet.hp)}</b>
+            </div>
+            <div class="sheet-kpi-box editable-box">
+              <div class="sheet-kpi-top"><span>Iniciativa</span>${pencilBtn("openFieldModal('lucien_sheet', { key: 'initiative', label: 'Iniciativa', multiline: false })")}</div>
+              <b>${esc(d.sheet.initiative)}</b>
+            </div>
+            <div class="sheet-kpi-box editable-box">
+              <div class="sheet-kpi-top"><span>CD Conjuro</span>${pencilBtn("openFieldModal('lucien_sheet', { key: 'spellDc', label: 'CD de Conjuro', multiline: false })")}</div>
+              <b>${esc(d.sheet.spellDc)}</b>
+            </div>
+            <div class="sheet-kpi-box editable-box">
+              <div class="sheet-kpi-top"><span>Ataque Mágico</span>${pencilBtn("openFieldModal('lucien_sheet', { key: 'spellAttack', label: 'Bono de Ataque Mágico', multiline: false })")}</div>
+              <b>${esc(d.sheet.spellAttack)}</b>
+            </div>
+            <div class="sheet-kpi-box editable-box">
+              <div class="sheet-kpi-top"><span>Bonif. Competencia</span>${pencilBtn("openFieldModal('lucien_sheet', { key: 'pb', label: 'Bonificador de Competencia', multiline: false })")}</div>
+              <b>${esc(d.sheet.pb)}</b>
+            </div>
+          </div>
+
+          <div class="abilities-attr-grid">
+            ${(d.sheet.abilities || []).map((a, idx) => `
+              <div class="attr-pill editable-box">
+                <div class="sheet-kpi-top"><span class="lbl">${esc(a.stat)}</span>${pencilBtn(`openFieldModal('lucien_attr', { index: ${idx} })`)}</div>
+                <div class="mod">${esc(a.mod)}</div>
+                <div class="scr">${esc(a.score)}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="sheet-note-box editable-box">
+            <div class="article-prose"><p style="margin:0;"><b>Salvaciones Clave:</b> ${esc(d.sheet.saves)}</p></div>
+            ${pencilBtn("openFieldModal('lucien_sheet', { key: 'saves', label: 'Salvaciones Clave', multiline: false })", "✏️ Editar")}
+          </div>
+
+          <div class="sheet-note-box editable-box">
+            <div class="article-prose"><p style="margin:0;"><b>Velocidad y Movilidad:</b> ${esc(d.sheet.speed)}</p></div>
+            ${pencilBtn("openFieldModal('lucien_sheet', { key: 'speed', label: 'Velocidad y Movilidad', multiline: false })", "✏️ Editar")}
+          </div>
+
+          <div class="sheet-note-box editable-box">
+            <div class="article-prose"><p style="margin:0;"><b>Recursos / Puntos de Clase:</b> ${esc(d.sheet.sorceryPoints)}</p></div>
+            ${pencilBtn("openFieldModal('lucien_sheet', { key: 'sorceryPoints', label: 'Recursos / Puntos de Clase', multiline: false })", "✏️ Editar")}
+          </div>
+
+          <div class="sheet-note-box editable-box">
+            <div class="article-prose"><p style="margin:0;"><b>Arsenal y Reliquias:</b> ${esc(d.sheet.arsenalNote)}</p></div>
+            ${pencilBtn("openFieldModal('lucien_sheet', { key: 'arsenalNote', label: 'Arsenal y Reliquias', multiline: true })", "✏️ Editar")}
+          </div>
+
+          ${fullBodyGalleryHtml}
+        `;
+      }
+
+      if (tabKey === "lore") {
+        return `
+          <div class="article-prose">
+            ${(d.timelinePhases || []).map((ph, idx) => `
+              <div class="timeline-phase-card editable-box">
+                <div class="timeline-phase-head">
+                  <div class="inline-edit-wrap">
+                    <h4>${esc(ph.phase)}</h4>
+                    ${pencilBtn(`openFieldModal('lucien_lore_field', { index: ${idx}, key: 'phase', label: 'Título de la Fase', multiline: false })`)}
+                  </div>
+                  <div class="inline-edit-wrap">
+                    <span>${esc(ph.period)}</span>
+                    ${pencilBtn(`openFieldModal('lucien_lore_field', { index: ${idx}, key: 'period', label: 'Periodo / Ubicación', multiline: false })`)}
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem;">
+                  <div style="flex:1; min-width:0;">${renderBlocks(ph.text)}</div>
+                  ${pencilBtn(`openFieldModal('lucien_lore_field', { index: ${idx}, key: 'text', label: 'Texto de la Fase', multiline: true })`, "✏️ Editar texto")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (tabKey === "abilities") {
+        return `
+          <div>
+            ${(d.abilities || []).map((ab, idx) => `
+              <div class="skill-card editable-box">
+                <div class="skill-head-row">
+                  <div class="inline-edit-wrap">
+                    <h4>${esc(ab.name)}</h4>
+                    ${pencilBtn(`openFieldModal('lucien_ability_field', { index: ${idx}, key: 'name', label: 'Nombre de la Habilidad', multiline: false })`)}
+                  </div>
+                </div>
+                <div class="skill-meta inline-edit-wrap">
+                  <span>${esc(ab.meta)}</span>
+                  ${pencilBtn(`openFieldModal('lucien_ability_field', { index: ${idx}, key: 'meta', label: 'Parámetros (Rango / Acción / Coste / CD)', multiline: false })`)}
+                </div>
+                <div class="article-prose" style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.6rem;">
+                  <div style="flex:1; min-width:0;">${renderBlocks(ab.effect)}</div>
+                  ${pencilBtn(`openFieldModal('lucien_ability_field', { index: ${idx}, key: 'effect', label: 'Efecto y Mecánica de la Habilidad', multiline: true })`, "✏️ Editar efecto")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (tabKey === "items") {
+        return `
+          <div class="items-grid">
+            ${(d.items || []).map((it, idx) => `
+              <div class="item-card editable-box">
+                ${it.image ? `<div class="item-card-media">${renderSafeImage(it.image, it.name, "", findGalleryIndex(it.image))}</div>` : ""}
+                <div class="inline-edit-wrap">
+                  <h4>${esc(it.name)}</h4>
+                  ${pencilBtn(`openFieldModal('lucien_item_field', { index: ${idx}, key: 'name', label: 'Nombre del Objeto', multiline: false })`)}
+                </div>
+                <div class="item-rarity inline-edit-wrap">
+                  <span>${esc(it.rarity)}</span>
+                  ${pencilBtn(`openFieldModal('lucien_item_field', { index: ${idx}, key: 'rarity', label: 'Rareza / Categoría', multiline: false })`)}
+                </div>
+                <div class="article-prose" style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                  <p style="margin:0; font-size:0.86rem; flex:1;">${esc(it.effect)}</p>
+                  ${pencilBtn(`openFieldModal('lucien_item_field', { index: ${idx}, key: 'effect', label: 'Efecto del Objeto', multiline: true })`)}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function renderCharacterDossierHtml(d, item, catLabel) {
+      buildLightboxGalleryForCharacter(d);
+
+      const forms = d.forms || [];
+      const curForm = forms[activeLucienFormIdx] || forms[0];
+      const portraitUrl = curForm?.image || item?.coverImage || item?.driveAsset || "";
+
+      const formsButtonsHtml = forms.length > 1
+        ? `<div class="lucien-form-switcher" role="group" aria-label="Formas del Personaje">
+            ${forms.map((f, idx) => `
+              <button type="button" class="lucien-form-btn ${idx === activeLucienFormIdx ? "active" : ""}"
+                onclick="setLucienForm(${idx})">
+                ${esc(f.label)}
+              </button>
+            `).join("")}
+          </div>`
+        : "";
+
+      return `
+        <section class="lucien-header-card">
+          <div class="lucien-hero-grid">
+            <div>
+              <div id="lucienPortraitContainer" class="lucien-portrait-box" title="Haz clic para ver en pantalla completa">
+                ${renderSafeImage(portraitUrl, curForm?.label || d.name, "", findGalleryIndex(portraitUrl))}
+              </div>
+
+              ${formsButtonsHtml}
+
+              ${curForm ? `
+                <div id="lucienFormCaption" class="lucien-form-caption">
+                  <b style="color:#fda4af;">${esc(curForm.label)}</b> — <span style="color:#fde047;">${esc(curForm.tag)}</span>
+                  <p style="margin:0.3rem 0 0 0; font-size:0.78rem; color:#e2e8f0;">${esc(curForm.desc)}</p>
+                </div>
+              ` : ""}
+            </div>
+
+            <div>
+              <span class="wiki-split-kicker" style="display:block; margin-bottom:0.35rem; color:#fda4af;">${esc(catLabel)} &bull; ${esc(d.meta.alignment)}</span>
+
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+                <h1 class="lucien-title">${esc(d.name)}</h1>
+                ${pencilBtn("openFieldModal('lucien_root', { key: 'name', label: 'Nombre del Personaje', multiline: false })", "✏️ Nombre")}
+              </div>
+
+              <div class="inline-edit-wrap" style="margin-bottom:1.15rem;">
+                <p class="lucien-quote">${esc(d.quote)}</p>
+                ${pencilBtn("openFieldModal('lucien_root', { key: 'quote', label: 'Cita del Personaje', multiline: false })", "✏️ Cita")}
+              </div>
+
+              <div class="lucien-meta-grid">
+                <div class="lucien-meta-chip editable-box">
+                  <div class="lucien-chip-top"><span>Origen</span>${pencilBtn("openFieldModal('lucien_meta', { key: 'origin', label: 'Origen', multiline: false })")}</div>
+                  <b>${esc(d.meta.origin)}</b>
+                </div>
+                <div class="lucien-meta-chip editable-box">
+                  <div class="lucien-chip-top"><span>Raza</span>${pencilBtn("openFieldModal('lucien_meta', { key: 'race', label: 'Raza', multiline: false })")}</div>
+                  <b>${esc(d.meta.race)}</b>
+                </div>
+                <div class="lucien-meta-chip editable-box">
+                  <div class="lucien-chip-top"><span>Clase / Nivel</span>${pencilBtn("openFieldModal('lucien_meta', { key: 'classLevel', label: 'Clase / Nivel', multiline: false })")}</div>
+                  <b>${esc(d.meta.classLevel)}</b>
+                </div>
+                <div class="lucien-meta-chip editable-box">
+                  <div class="lucien-chip-top"><span>Estado</span>${pencilBtn("openFieldModal('lucien_meta', { key: 'status', label: 'Estado Actual', multiline: true })")}</div>
+                  <b>${esc(d.meta.status)}</b>
+                </div>
+              </div>
+
+              <div class="lucien-tabs-bar">
+                <button type="button" data-tab="sheet" class="lucien-tab-btn ${activeLucienTab === "sheet" ? "active" : ""}" onclick="setLucienTab('sheet')">📋 Hoja de Personaje</button>
+                <button type="button" data-tab="lore" class="lucien-tab-btn ${activeLucienTab === "lore" ? "active" : ""}" onclick="setLucienTab('lore')">🩸 Lore y Fases</button>
+                <button type="button" data-tab="abilities" class="lucien-tab-btn ${activeLucienTab === "abilities" ? "active" : ""}" onclick="setLucienTab('abilities')">⚔️ Habilidades</button>
+                <button type="button" data-tab="items" class="lucien-tab-btn ${activeLucienTab === "items" ? "active" : ""}" onclick="setLucienTab('items')">🎒 Objetos y Reliquias</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lucienTabPanel" class="lucien-panel">
+          ${buildLucienTabInnerHtml(d, activeLucienTab)}
+        </section>
+      `;
+    }
+
+    function openFieldModal(mode, meta) {
+      if (!canEditArticle()) return;
+      overlayEditContext = { mode, meta };
+
+      const titleEl = document.getElementById("overlayEditorTitle");
+      const container = document.getElementById("overlayFieldsContainer");
+      if (!titleEl || !container) return;
+
+      const d = getActiveCharacterData(activeCharacterId);
+
+      if (mode === "lucien_root" && d) {
+        titleEl.textContent = "Editar — " + meta.label;
+        container.innerHTML = `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(d[meta.key] || "")}" />`;
+      } else if (mode === "lucien_meta" && d) {
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = d.meta[meta.key] || "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="4">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "lucien_sheet" && d) {
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = d.sheet[meta.key] ?? "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="4">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "lucien_attr" && d) {
+        const attr = d.sheet.abilities[meta.index];
+        titleEl.textContent = "Editar Atributo — " + attr.stat;
+        container.innerHTML = `
+          <label>Modificador (${esc(attr.stat)})</label>
+          <input id="attrModVal" value="${esc(attr.mod)}" />
+          <label>Puntuación Base (${esc(attr.stat)})</label>
+          <input id="attrScoreVal" value="${esc(attr.score)}" />
+        `;
+      } else if (mode === "lucien_lore_field" && d) {
+        const ph = d.timelinePhases[meta.index];
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = ph[meta.key] || "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="9">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "lucien_ability_field" && d) {
+        const ab = d.abilities[meta.index];
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = ab[meta.key] || "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="9">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "lucien_item_field" && d) {
+        const it = d.items[meta.index];
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = it[meta.key] || "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="6">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "article_field") {
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = currentArticleObj ? (currentArticleObj[meta.key] || "") : "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="7">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "section_field") {
+        const sec = currentArticleObj.sections[meta.secIdx];
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = sec[meta.key] || "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="7">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "sub_era_field") {
+        const sub = currentArticleObj.sections[meta.secIdx].subsections[meta.subIdx];
+        titleEl.textContent = "Editar — " + meta.label;
+        const val = sub[meta.key] || "";
+        container.innerHTML = meta.multiline
+          ? `<label>${esc(meta.label)}</label><textarea id="singleFieldVal" rows="9">${esc(val)}</textarea>`
+          : `<label>${esc(meta.label)}</label><input id="singleFieldVal" value="${esc(val)}" />`;
+      } else if (mode === "continent_field") {
+        const cont = currentArticleObj.sections[meta.secIdx].continents[meta.cIdx];
+        titleEl.textContent = "Editar Continente — " + cont.name;
+        container.innerHTML = `
+          <label>Nombre</label><input id="contNameVal" value="${esc(cont.name)}" />
+          <label>Descripción / Conflicto</label><input id="contThemeVal" value="${esc(cont.theme)}" />
+          <label>Culturas</label><textarea id="contCulturesVal" rows="3">${esc(cont.cultures)}</textarea>
+        `;
+      } else if (mode === "god_field") {
+        const godStr = currentArticleObj.sections[meta.secIdx].gods[meta.gIdx] || "";
+        titleEl.textContent = "Editar Deidad";
+        container.innerHTML = `<label>Descripción del Dios</label><textarea id="singleFieldVal" rows="4">${esc(godStr)}</textarea>`;
+      }
+
+      document.getElementById("wikiOverlayEditor").classList.add("open");
+    }
+
+    function closeOverlayEditor() {
+      const box = document.getElementById("wikiOverlayEditor");
+      if (box) box.classList.remove("open");
+      overlayEditContext = null;
+    }
+
+    async function saveOverlayEditor() {
+      if (!canEditArticle() || !overlayEditContext) return;
+      const { mode, meta } = overlayEditContext;
+
+      if (mode.startsWith("lucien_")) {
+        const d = getActiveCharacterData(activeCharacterId);
+        if (!d) return;
+
+        if (mode === "lucien_root") {
+          d[meta.key] = document.getElementById("singleFieldVal").value;
+        } else if (mode === "lucien_meta") {
+          d.meta[meta.key] = document.getElementById("singleFieldVal").value;
+        } else if (mode === "lucien_sheet") {
+          d.sheet[meta.key] = document.getElementById("singleFieldVal").value;
+        } else if (mode === "lucien_attr") {
+          d.sheet.abilities[meta.index].mod = document.getElementById("attrModVal").value;
+          d.sheet.abilities[meta.index].score = document.getElementById("attrScoreVal").value;
+        } else if (mode === "lucien_lore_field") {
+          d.timelinePhases[meta.index][meta.key] = document.getElementById("singleFieldVal").value;
+        } else if (mode === "lucien_ability_field") {
+          d.abilities[meta.index][meta.key] = document.getElementById("singleFieldVal").value;
+        } else if (mode === "lucien_item_field") {
+          d.items[meta.index][meta.key] = document.getElementById("singleFieldVal").value;
+        }
+
+        localStorage.setItem(`hummun_custom_char_${d.id}`, JSON.stringify(d));
+        closeOverlayEditor();
+        renderArticleView();
+
+        if (d.id === "lucien-monroe" && typeof publishFileToGitHub === "function" && localStorage.getItem("hummun_gh_token")) {
+          await publishFileToGitHub("js/personajes-campaing/escape-de-prision/lucien-data.js", `window.LUCIEN_DOSSIER = ${JSON.stringify(d, null, 2)};\n`, `Lucien: ${meta.label || mode}`);
+        }
+        return;
+      }
+
+      if (currentArticleObj) {
+        const list = loadArticlesList();
+        const idx = list.findIndex(x => x.id === currentArticleObj.id);
+        if (idx !== -1) {
+          const target = list[idx];
+          if (mode === "article_field") {
+            target[meta.key] = document.getElementById("singleFieldVal").value;
+          } else if (mode === "section_field") {
+            target.sections[meta.secIdx][meta.key] = document.getElementById("singleFieldVal").value;
+          } else if (mode === "sub_era_field") {
+            target.sections[meta.secIdx].subsections[meta.subIdx][meta.key] = document.getElementById("singleFieldVal").value;
+          } else if (mode === "continent_field") {
+            target.sections[meta.secIdx].continents[meta.cIdx] = {
+              name: document.getElementById("contNameVal").value,
+              theme: document.getElementById("contThemeVal").value,
+              cultures: document.getElementById("contCulturesVal").value
+            };
+          } else if (mode === "god_field") {
+            target.sections[meta.secIdx].gods[meta.gIdx] = document.getElementById("singleFieldVal").value;
+          }
+
+          window.WIKI_LORE = list;
+          localStorage.setItem("hummun_custom_wiki", JSON.stringify(list));
+          closeOverlayEditor();
+          renderArticleView();
+
+          if (typeof publishFileToGitHub === "function" && localStorage.getItem("hummun_gh_token")) {
+            await publishFileToGitHub("js/data/wiki-lore.js", `window.WIKI_LORE = ${JSON.stringify(list, null, 2)};\n`, `Wiki: ${target.title}`);
+          }
+          return;
+        }
+      }
+
+      closeOverlayEditor();
+    }
+
+    async function deleteCurrentWikiArticle() {
+      if (!canEditArticle() || !currentArticleObj) return;
+      if (!confirm(`¿Eliminar "${currentArticleObj.title}" de la Wiki?`)) return;
+
+      const list = loadArticlesList().filter(x => x.id !== currentArticleObj.id);
+      window.WIKI_LORE = list;
+      localStorage.setItem("hummun_custom_wiki", JSON.stringify(list));
+
+      if (typeof publishFileToGitHub === "function" && localStorage.getItem("hummun_gh_token")) {
+        await publishFileToGitHub("js/data/wiki-lore.js", `window.WIKI_LORE = ${JSON.stringify(list, null, 2)};\n`, `Wiki: eliminado ${currentArticleObj.title}`);
+      }
+      window.location.href = "index.html";
+    }
+
+    function renderArticleView() {
+      const params = new URLSearchParams(window.location.search);
+      const id = (params.get("id") || "").trim();
+
+      if (id) {
+        const savedChar = localStorage.getItem(`hummun_custom_char_${id}`);
+        if (savedChar) {
+          try {
+            const parsedC = JSON.parse(savedChar);
+            if (parsedC && parsedC.id === id) {
+              window.WIKI_CHARACTERS = window.WIKI_CHARACTERS || {};
+              window.WIKI_CHARACTERS[id] = parsedC;
+              if (id === "lucien-monroe") window.LUCIEN_DOSSIER = parsedC;
+            }
+          } catch (e) {}
+        }
+      }
+
+      const list = loadArticlesList();
+      const matched = id ? list.find(x => x.id === id) : null;
+      const charDossier = id ? getActiveCharacterData(id) : null;
+      const item = matched || (charDossier ? { id: charDossier.id, category: "personaje", title: charDossier.name } : null);
+      currentArticleObj = item || null;
+      activeCharacterId = charDossier ? charDossier.id : null;
+
+      const isBloodTheme = !!(charDossier && (charDossier.id === "lucien-monroe" || charDossier.theme === "blood"));
+      if (isBloodTheme) {
+        startBloodExperienceOnce();
+      } else {
+        document.body.classList.remove("blood-realm-active");
+      }
+
+      const authBar = document.getElementById("articleAuthActions");
+      if (authBar && item) {
+        authBar.style.display = canEditArticle() ? "flex" : "none";
+      }
+
+      const container = document.getElementById("articleContainer");
+      if (!item) {
+        container.innerHTML = `
+          <div class="panel" style="text-align:center; padding:2.2rem;">
+            <h3 style="margin-top:0; color:#fde047;">Artículo no especificado o no encontrado</h3>
+            <p style="color:var(--text-muted); margin-bottom:1.1rem;">Selecciona una entrada desde la Enciclopedia de Hummun.</p>
+            <a href="index.html" class="btn btn-lavender">Ir a la Enciclopedia de Hummun &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      document.title = `${item.title || (charDossier && charDossier.name) || "Wiki"} — Wiki de Hummun`;
+      const catLabel = getCategoryLabel(item.category);
+
+      if (charDossier) {
+        container.innerHTML = renderCharacterDossierHtml(charDossier, item, catLabel);
+        return;
+      }
+
+      lightboxGallery = [];
+      const rawCover = item.coverImage || item.driveAsset || "";
+      if (rawCover) lightboxGallery.push({ url: rawCover, title: item.title });
+      if (item.secondaryImage) lightboxGallery.push({ url: item.secondaryImage, title: item.secondaryCaption || item.title });
+
+      const factsEntries = item.datosClave && typeof item.datosClave === "object"
+        ? Object.entries(item.datosClave).filter(([, v]) => v)
+        : [];
+      const factsHtml = factsEntries.length
+        ? `<div class="article-facts-grid">
+            ${factsEntries.map(([k, v]) => `
+              <div class="article-fact-chip">
+                <span>${esc(k)}</span>
+                <b>${esc(v)}</b>
+              </div>
+            `).join("")}
+          </div>`
+        : "";
+
+      if (Array.isArray(item.sections) && item.sections.length) {
+        const tocHtml = `
+          <nav class="article-toc" aria-label="Índice">
+            <div class="article-toc-title">📑 Índice</div>
+            <ul>
+              ${item.sections.map((sec, idx) => `
+                <li>
+                  <a href="#${esc(sec.id || `s-${idx}`)}">${esc(sec.heading)}</a>
+                  ${Array.isArray(sec.subsections) && sec.subsections.length ? `
+                    <ul>
+                      ${sec.subsections.map(sub => `<li><a href="#${esc(sub.id)}">${esc(sub.title)}</a></li>`).join("")}
+                    </ul>
+                  ` : ""}
+                </li>
+              `).join("")}
+            </ul>
+          </nav>
+        `;
+
+        const secHtml = item.sections.map((sec, idx) => {
+          const sId = sec.id || `s-${idx}`;
+          let body = sec.body
+            ? `<div class="editable-box" style="padding:0.4rem 0.6rem; border-radius:8px;">${renderBlocks(sec.body)}<div style="margin-top:0.35rem;">${pencilBtn(`openFieldModal('section_field', { secIdx: ${idx}, key: 'body', label: 'Texto de Sección', multiline: true })`, "✏️ Editar texto")}</div></div>`
+            : "";
+
+          if (Array.isArray(sec.subsections) && sec.subsections.length) {
+            body += sec.subsections.map((sub, sIdx) => `
+              <div id="${esc(sub.id)}" class="article-sub editable-box">
+                <div class="inline-edit-wrap" style="margin-bottom:0.45rem;">
+                  <h3 style="margin:0;">${esc(sub.title)}</h3>
+                  ${pencilBtn(`openFieldModal('sub_era_field', { secIdx: ${idx}, subIdx: ${sIdx}, key: 'title', label: 'Título de Subsección', multiline: false })`)}
+                </div>
+                <div class="article-prose">${renderBlocks(sub.text)}</div>
+                <div style="margin-top:0.4rem;">${pencilBtn(`openFieldModal('sub_era_field', { secIdx: ${idx}, subIdx: ${sIdx}, key: 'text', label: 'Contenido de Subsección', multiline: true })`, "✏️ Editar párrafo")}</div>
+              </div>
+            `).join("");
+          }
+
+          if (Array.isArray(sec.continents) && sec.continents.length) {
+            body += `
+              <div class="article-continents-grid">
+                ${sec.continents.map((c, cIdx) => `
+                  <div class="article-continent-card editable-box">
+                    <div class="lucien-chip-top">
+                      <h4>🌍 ${esc(c.name)}</h4>
+                      ${pencilBtn(`openFieldModal('continent_field', { secIdx: ${idx}, cIdx: ${cIdx} })`)}
+                    </div>
+                    <p>${esc(c.theme)}</p>
+                    <small><b>Culturas:</b> ${esc(c.cultures)}</small>
+                  </div>
+                `).join("")}
+              </div>
+            `;
+          }
+
+          if (Array.isArray(sec.gods) && sec.gods.length) {
+            body += `
+              <div class="article-gods-list">
+                ${sec.gods.map((g, gIdx) => `
+                  <div class="article-god-card editable-box" style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                    <span>${esc(g)}</span>
+                    ${pencilBtn(`openFieldModal('god_field', { secIdx: ${idx}, gIdx: ${gIdx} })`)}
+                  </div>
+                `).join("")}
+              </div>
+            `;
+          }
+
+          return `
+            <section id="${esc(sId)}" class="article-sec">
+              <div class="inline-edit-wrap" style="margin-bottom:0.85rem;">
+                <h2 style="margin:0;">${esc(sec.heading)}</h2>
+                ${pencilBtn(`openFieldModal('section_field', { secIdx: ${idx}, key: 'heading', label: 'Título de Sección', multiline: false })`)}
+              </div>
+              <div class="article-prose">${body}</div>
+            </section>
+          `;
+        }).join("");
+
+        const secImgHtml = item.secondaryImage ? `
+          <figure class="article-figure">
+            ${renderSafeImage(item.secondaryImage, item.secondaryCaption || item.title, "", findGalleryIndex(item.secondaryImage))}
+            ${item.secondaryCaption ? `<figcaption>${esc(item.secondaryCaption)}</figcaption>` : ""}
+          </figure>
+        ` : "";
+
+        container.innerHTML = `
+          <article class="article-enc-shell">
+            <div class="article-enc-header">
+              <span class="wiki-split-kicker">${esc(catLabel)} &bull; ${esc(item.date || "Archivo")}</span>
+              <div class="inline-edit-wrap">
+                <h1>${esc(item.title)}</h1>
+                ${pencilBtn("openFieldModal('article_field', { key: 'title', label: 'Título del Artículo', multiline: false })", "✏️ Título")}
+              </div>
+              ${item.subtitle ? `
+                <div class="inline-edit-wrap">
+                  <p class="article-enc-subtitle" style="margin:0;">${esc(item.subtitle)}</p>
+                  ${pencilBtn("openFieldModal('article_field', { key: 'subtitle', label: 'Subtítulo', multiline: false })", "✏️ Subtítulo")}
+                </div>
+              ` : ""}
+              ${factsHtml}
+            </div>
+            ${rawCover ? `<div class="article-hero-banner">${renderSafeImage(rawCover, item.title, "", 0)}</div>` : ""}
+            <div class="article-rich-grid">
+              ${tocHtml}
+              <div style="min-width:0;">
+                <div class="editable-box" style="border-radius:10px;">
+                  <p class="article-lead" style="margin:0;">${esc(item.description)}</p>
+                  <div style="padding:0.35rem 0.6rem;">${pencilBtn("openFieldModal('article_field', { key: 'description', label: 'Introducción del Artículo', multiline: true })", "✏️ Editar introducción")}</div>
+                </div>
+                ${secImgHtml}
+                ${secHtml}
+              </div>
+            </div>
+          </article>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <article class="article-enc-shell">
+          <div class="article-enc-header">
+            <span class="wiki-split-kicker">${esc(catLabel)} &bull; ${esc(item.date || "Archivo")}</span>
+            <div class="inline-edit-wrap">
+              <h1>${esc(item.title)}</h1>
+              ${pencilBtn("openFieldModal('article_field', { key: 'title', label: 'Título del Artículo', multiline: false })", "✏️ Título")}
+            </div>
+            ${item.subtitle ? `
+              <div class="inline-edit-wrap">
+                <p class="article-enc-subtitle" style="margin:0;">${esc(item.subtitle)}</p>
+                ${pencilBtn("openFieldModal('article_field', { key: 'subtitle', label: 'Subtítulo', multiline: false })", "✏️ Subtítulo")}
+              </div>
+            ` : ""}
+            ${factsHtml}
+          </div>
+          ${rawCover ? `<div class="article-hero-banner">${renderSafeImage(rawCover, item.title, "", 0)}</div>` : ""}
+          <div class="article-prose editable-box" style="padding:0.5rem; border-radius:10px;">
+            ${renderBlocks(item.description)}
+            ${pencilBtn("openFieldModal('article_field', { key: 'description', label: 'Contenido Principal', multiline: true })", "✏️ Editar contenido")}
+          </div>
+        </article>
+      `;
+    }
+
+    document.addEventListener("DOMContentLoaded", renderArticleView);
   </script>
 </body>
 </html>
