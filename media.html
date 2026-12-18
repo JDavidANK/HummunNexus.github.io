@@ -69,10 +69,18 @@
       .carousel-center iframe { height: 240px; }
     }
 
+    #artPersonajesGrid,
+    #artConceptGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.35rem;
+      align-items: stretch;
+    }
+
     .art-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -81,17 +89,17 @@
     .art-card:hover {
       border-color: var(--blue-neon);
       transform: translateY(-4px);
-      box-shadow: 0 10px 26px var(--purple-glow);
+      box-shadow: 0 12px 28px var(--purple-glow);
     }
     .art-thumb {
       position: relative;
-      height: 235px;
-      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.26), #0b0e1f 85%);
+      height: 360px;
+      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.16), #070914 85%);
       display: grid;
       place-items: center;
+      padding: 0.65rem;
       color: var(--lavender-bright);
       font-family: Georgia, serif;
-      font-size: 1.05rem;
       text-align: center;
       overflow: hidden;
       cursor: zoom-in;
@@ -99,11 +107,49 @@
     .art-thumb img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      transition: transform 0.45s ease;
+      object-fit: contain;
+      border-radius: 8px;
+      transition: transform 0.35s ease;
     }
     .art-card:hover .art-thumb img {
-      transform: scale(1.04);
+      transform: scale(1.02);
+    }
+    .art-slide-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(7, 10, 22, 0.88);
+      color: #f8fafc;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 3;
+      transition: all 0.18s ease;
+    }
+    .art-slide-nav:hover {
+      background: var(--blue-neon);
+      color: #060914;
+    }
+    .art-slide-nav.prev { left: 10px; }
+    .art-slide-nav.next { right: 10px; }
+
+    .art-duo-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(9, 12, 26, 0.92);
+      border: 1px solid var(--blue-neon);
+      color: #fde047;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      pointer-events: none;
     }
     .art-placeholder-inner {
       padding: 1.25rem;
@@ -113,17 +159,18 @@
       gap: 0.45rem;
     }
     .art-card-body {
-      padding: 1.1rem 1.2rem;
+      padding: 1.1rem 1.25rem;
       display: flex;
       flex-direction: column;
       gap: 0.4rem;
       flex: 1;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
     .art-card-body h4 {
       margin: 0;
       font-family: Georgia, serif;
       color: #fde047;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
     }
     .art-card-author {
       font-size: 0.76rem;
@@ -137,7 +184,6 @@
       line-height: 1.55;
     }
 
-    /* Visor Lightbox en pantalla completa */
     .media-lightbox-backdrop {
       display: none;
       position: fixed;
@@ -174,7 +220,6 @@
 <body>
   <header id="global-header" class="topbar"></header>
 
-  <!-- VISOR LIGHTBOX PARA VER IMÁGENES COMPLETAS -->
   <div id="mediaLightbox" class="media-lightbox-backdrop" onclick="if(event.target===this) closeMediaLightbox()">
     <div class="media-lightbox-box">
       <img id="mediaLightboxImg" src="" alt="" />
@@ -196,7 +241,6 @@
       <p style="color:var(--text-muted);">Intros de campañas, retratos de HeroForge e ilustraciones del universo de Hummun.</p>
     </div>
 
-    <!-- CARRUSEL DE INTROS DE CAMPAÑA -->
     <section>
       <div class="carousel-stage" id="videoCarouselStage"></div>
       <div style="display:flex; justify-content:center; gap:0.75rem; margin-bottom:2.5rem;">
@@ -205,7 +249,6 @@
       </div>
     </section>
 
-    <!-- PANEL EXCLUSIVO PARA ADMINS (PUBLICAR ARTE O VIDEO DIRECTO) -->
     <section id="adminMediaPanel" class="panel" style="display:none; margin-bottom:2rem; border-color:var(--blue-neon);">
       <h3 id="admMediaHeading">Panel de Administración — Añadir Arte o Video Intro</h3>
       <div class="cards-grid">
@@ -217,9 +260,10 @@
             <option value="video">Video Intro de Campaña (YouTube)</option>
           </select>
         </div>
-        <div><label>Título o Nombre de la Obra</label><input id="admMediaTitle" placeholder="Ej: Fawn Asterion — Batalla" /></div>
-        <div><label>Autor o Campaña</label><input id="admMediaAuthor" placeholder="Ej: David / Los Chascarrillos" /></div>
-        <div><label>Enlace Directo de Imagen (Drive/URL) o ID de YouTube</label><input id="admMediaUrl" placeholder="https://drive.google.com/... o ID de YouTube" /></div>
+        <div><label>Título o Nombre de la Obra</label><input id="admMediaTitle" placeholder="Ej: Adelheid Götz Ziegler" /></div>
+        <div><label>Autor o Campaña</label><input id="admMediaAuthor" placeholder="Ej: Artsuno" /></div>
+        <div><label>Imagen 1 (Enlace Drive/URL o ID YouTube)</label><input id="admMediaUrl" placeholder="https://drive.google.com/..." /></div>
+        <div><label>Imagen 2 Opcional (Si van dos imágenes juntas)</label><input id="admMediaUrl2" placeholder="https://drive.google.com/..." /></div>
       </div>
       <label>Descripción</label>
       <textarea id="admMediaDesc" rows="2" placeholder="Detalles de la ilustración o video..."></textarea>
@@ -229,7 +273,6 @@
       </div>
     </section>
 
-    <!-- BOTÓN DE SOLICITUD (REQUEST) PARA SUBIR ARTE -->
     <section class="panel" style="margin-bottom:2.5rem; border-color:var(--border-neon);">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
         <div>
@@ -249,7 +292,7 @@
               <option value="Reliquias y Criaturas">Reliquias y Criaturas</option>
             </select>
           </div>
-          <div><label>Título de la Obra o Personaje</label><input id="reqArtTitle" placeholder="Ej: Fawn Asterion — HeroForge" /></div>
+          <div><label>Título de la Obra o Personaje</label><input id="reqArtTitle" placeholder="Ej: Mort, the one and only" /></div>
           <div><label>Autor / Jugador</label><input id="reqArtAuthor" placeholder="Tu nombre o alias" /></div>
           <div><label>Seleccionar Imagen (PNG, JPG, WebP)</label><input id="reqArtFile" type="file" accept="image/*" onchange="previewArtRequest(event)" /></div>
         </div>
@@ -267,7 +310,6 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 1: PERSONAJES Y HEROFORGE -->
     <div class="section-heading">
       <div>
         <h2>Personajes &amp; HeroForge</h2>
@@ -276,7 +318,6 @@
     </div>
     <div id="artPersonajesGrid" class="cards-grid" style="margin-bottom:2.75rem;"></div>
 
-    <!-- SECCIÓN 2: CONCEPT ART -->
     <div class="section-heading">
       <div>
         <h2>Concept Art &amp; Reliquias</h2>

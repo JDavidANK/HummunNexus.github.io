@@ -64,6 +64,14 @@ function normalizeMediaUrl(url) {
   return clean;
 }
 
+function getArtworkImages(art) {
+  if (!art) return [];
+  const rawList = Array.isArray(art.images) && art.images.length
+    ? art.images
+    : [art.imageUrl, art.secondaryImageUrl];
+  return rawList.map(u => String(u || "").trim()).filter(Boolean);
+}
+
 function extractYoutubeId(input) {
   const clean = String(input || "").trim();
   const m = clean.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
@@ -171,23 +179,30 @@ function stepVideoCarousel(delta, isAuto = false) {
 }
 
 function buildArtCardHtml(art, canAdmin) {
-  const rawUrl = (art.imageUrl || "").trim();
-  const normUrl = normalizeMediaUrl(rawUrl);
-  const lbIdx = mediaLightboxItems.findIndex(x => x.id === art.id);
+  const imgs = getArtworkImages(art);
+  const hasImgs = imgs.length > 0;
+  const isDuo = imgs.length >= 2;
+  const firstLbIdx = mediaLightboxItems.findIndex(x => x.artId === art.id);
 
-  const mediaHtml = normUrl
-    ? `<img src="${escMedia(normUrl)}" alt="${escMedia(art.title)}" data-raw-url="${escMedia(rawUrl)}" data-fb-step="0" onerror="handleArtImgFallback(this, '${escMedia(art.title)}')" />`
-    : `
+  let mediaHtml = "";
+  if (hasImgs) {
+    mediaHtml = imgs.slice(0, 2).map((rawUrl, i) => {
+      const normUrl = normalizeMediaUrl(rawUrl);
+      return `<img src="${escMedia(normUrl)}" alt="${escMedia(art.title)} (${i + 1})" data-raw-url="${escMedia(rawUrl)}" data-fb-step="0" onerror="handleArtImgFallback(this, '${escMedia(art.title)}')" />`;
+    }).join("") + (isDuo ? `<span class="art-duo-badge">2 Imágenes</span>` : "");
+  } else {
+    mediaHtml = `
       <div class="art-placeholder-inner">
         <span style="font-size:1.85rem;">🖼️</span>
         <b>${escMedia(art.title)}</b>
         <small style="color:var(--text-muted); font-size:0.74rem;">Sin imagen asignada aún</small>
       </div>
     `;
+  }
 
   return `
     <article class="art-card">
-      <div class="art-thumb" onclick="${lbIdx >= 0 ? `openMediaLightbox(${lbIdx})` : ""}" title="${normUrl ? "Haz clic para ampliar" : ""}">
+      <div class="art-thumb ${isDuo ? "duo-thumb" : ""}" onclick="${firstLbIdx >= 0 ? `openMediaLightbox(${firstLbIdx})` : ""}" title="${hasImgs ? "Haz clic para ampliar" : ""}">
         ${mediaHtml}
       </div>
       <div class="art-card-body">
@@ -217,7 +232,18 @@ function renderArtGalleries() {
   const canAdmin = hasMediaAdminAccess();
   const artworks = (window.HUMMUN_MEDIA && window.HUMMUN_MEDIA.artworks) || [];
 
-  mediaLightboxItems = artworks.filter(a => (a.imageUrl || "").trim().length > 0);
+  mediaLightboxItems = [];
+  artworks.forEach(a => {
+    const imgs = getArtworkImages(a);
+    imgs.forEach((url, idx) => {
+      mediaLightboxItems.push({
+        artId: a.id,
+        imageUrl: url,
+        title: imgs.length > 1 ? `${a.title} (${idx + 1}/${imgs.length})` : a.title,
+        description: a.description || ""
+      });
+    });
+  });
 
   const personajes = artworks.filter(a => a.category === "personajes");
   const concepts = artworks.filter(a => a.category !== "personajes");
@@ -272,6 +298,7 @@ function startEditMediaArtwork(id) {
   const item = artworks.find(a => a.id === id);
   if (!item) return;
 
+  const imgs = getArtworkImages(item);
   editingArtworkId = id;
   const panel = document.getElementById("adminMediaPanel");
   if (panel) {
@@ -283,7 +310,8 @@ function startEditMediaArtwork(id) {
   document.getElementById("admMediaType").value = item.category || "personajes";
   document.getElementById("admMediaTitle").value = item.title || "";
   document.getElementById("admMediaAuthor").value = item.author || "";
-  document.getElementById("admMediaUrl").value = item.imageUrl || "";
+  document.getElementById("admMediaUrl").value = imgs[0] || "";
+  document.getElementById("admMediaUrl2").value = imgs[1] || "";
   document.getElementById("admMediaDesc").value = item.description || "";
   document.getElementById("admMediaSubmitBtn").textContent = "Guardar Cambios";
   document.getElementById("admMediaCancelBtn").style.display = "inline-flex";
@@ -295,6 +323,7 @@ function cancelEditMediaArtwork() {
   document.getElementById("admMediaTitle").value = "";
   document.getElementById("admMediaAuthor").value = "";
   document.getElementById("admMediaUrl").value = "";
+  document.getElementById("admMediaUrl2").value = "";
   document.getElementById("admMediaDesc").value = "";
   document.getElementById("admMediaSubmitBtn").textContent = "Publicar en Galería";
   document.getElementById("admMediaCancelBtn").style.display = "none";
@@ -306,7 +335,8 @@ async function publishMediaAsAdmin() {
   const type = document.getElementById("admMediaType").value;
   const title = document.getElementById("admMediaTitle").value.trim();
   const author = document.getElementById("admMediaAuthor").value.trim();
-  const rawUrl = document.getElementById("admMediaUrl").value.trim();
+  const rawUrl1 = document.getElementById("admMediaUrl").value.trim();
+  const rawUrl2 = (document.getElementById("admMediaUrl2")?.value || "").trim();
   const desc = document.getElementById("admMediaDesc").value.trim();
 
   if (!title) return alert("El título es obligatorio.");
@@ -314,7 +344,7 @@ async function publishMediaAsAdmin() {
   window.HUMMUN_MEDIA = window.HUMMUN_MEDIA || { campaignIntros: [], artworks: [] };
 
   if (type === "video") {
-    const ytId = extractYoutubeId(rawUrl);
+    const ytId = extractYoutubeId(rawUrl1);
     if (!ytId) return alert("Ingresa el enlace o ID de YouTube.");
     window.HUMMUN_MEDIA.campaignIntros.unshift({
       id: "intro-" + Date.now(),
@@ -323,27 +353,32 @@ async function publishMediaAsAdmin() {
       youtubeId: ytId,
       description: desc
     });
-  } else if (editingArtworkId) {
-    const idx = window.HUMMUN_MEDIA.artworks.findIndex(a => a.id === editingArtworkId);
-    if (idx !== -1) {
-      window.HUMMUN_MEDIA.artworks[idx] = {
-        ...window.HUMMUN_MEDIA.artworks[idx],
+  } else {
+    const imgs = [rawUrl1, rawUrl2].filter(Boolean);
+    if (editingArtworkId) {
+      const idx = window.HUMMUN_MEDIA.artworks.findIndex(a => a.id === editingArtworkId);
+      if (idx !== -1) {
+        window.HUMMUN_MEDIA.artworks[idx] = {
+          ...window.HUMMUN_MEDIA.artworks[idx],
+          category: type,
+          title,
+          author: author || "Comunidad Hummun",
+          imageUrl: imgs[0] || "",
+          images: imgs,
+          description: desc
+        };
+      }
+    } else {
+      window.HUMMUN_MEDIA.artworks.unshift({
+        id: "art-" + Date.now(),
         category: type,
         title,
         author: author || "Comunidad Hummun",
-        imageUrl: rawUrl,
+        imageUrl: imgs[0] || "",
+        images: imgs,
         description: desc
-      };
+      });
     }
-  } else {
-    window.HUMMUN_MEDIA.artworks.unshift({
-      id: "art-" + Date.now(),
-      category: type,
-      title,
-      author: author || "Comunidad Hummun",
-      imageUrl: rawUrl,
-      description: desc
-    });
   }
 
   localStorage.setItem("hummun_custom_media", JSON.stringify(window.HUMMUN_MEDIA));
