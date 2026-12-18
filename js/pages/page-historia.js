@@ -13,18 +13,18 @@
   ];
 
   const CALENDAR_WEEKDAYS = [
-    { name: "Ognimod", color: "#16a34a" },
-    { name: "Senul", color: "#2563eb" },
-    { name: "Setram", color: "#dc2626" },
-    { name: "Selocreim", color: "#0f172a" },
-    { name: "Seveuj", color: "#64748b" },
-    { name: "Senreiv", color: "#ea580c" },
-    { name: "Odabas", color: "#7c3aed" }
+    { name: "Ognimod", color: "#16a34a", arkano: "Azelaru — la Arkana de la preservación natural" },
+    { name: "Senul", color: "#2563eb", arkano: "Marrunsil — el Arkano de la Introspección" },
+    { name: "Setram", color: "#dc2626", arkano: "Firorum — el Arkano de la Ira" },
+    { name: "Selocreim", color: "#0f172a", arkano: "Suhfungel — el Arkano de la sombra" },
+    { name: "Seveuj", color: "#64748b", arkano: "Hilionaia — la Arkana del amor" },
+    { name: "Senreiv", color: "#ea580c", arkano: "Kutras — el Arkano de lo raro" },
+    { name: "Odabas", color: "#7c3aed", arkano: "Optalia — la Arkana de la Fiesta" }
   ];
 
   const CALENDAR_MONTHS = [
     {
-      name: "UNUARIO", icon: "🐉", zodiac: "Signo Zodiacal Draco; El Mes del Caos.",
+      name: "UNUARIO", icon: "🐉", deity: "Dios Goslande", zodiac: "Mes del Caos · Signo Draco · Dios Goslande",
       festivals: {
         1: "✨ Apertura del Ciclo de Firos (se encienden luces sagradas y se bendicen todos los inicios)",
         3: "☀️ Procesión Solar (sacerdotes recorren ciudades otorgando bendiciones menores)",
@@ -36,7 +36,7 @@
       }
     },
     {
-      name: "DUARIO", icon: "🎨", zodiac: "Signo Zodiacal Colorum; El Mes del Arte.",
+      name: "DUARIO", icon: "🎨", deity: "Dios Marounge", zodiac: "Mes del Arte · Signo Colorum · Dios Marounge",
       festivals: {
         1: "✨ Nuevo Fénix",
         2: "🌩️ Despertar de Tormentas (magos invocan relámpagos rituales)",
@@ -50,7 +50,7 @@
       }
     },
     {
-      name: "TRINIL", icon: "🕊️", zodiac: "Signo Zodiacal Gemma; El Mes de la Paz.",
+      name: "TRINIL", icon: "💎", deity: "Dios Yúwelin", zodiac: "Mes de la Paz · Signo Gemma · Dios Yúwelin",
       festivals: {
         1: "🎨 Inicio Creativo (toda persona crea una obra artística)",
         3: "🎭 Festival de Formas (la gente usa disfraces y cambia identidades)",
@@ -64,7 +64,7 @@
       }
     },
     {
-      name: "QUADRIN", icon: "⚔️", zodiac: "Signo Zodiacal Gladius; El Mes de la Guerra.",
+      name: "QUADRIN", icon: "⚔️", deity: "Diosa Dríminas", zodiac: "Mes de la Guerra · Signo Gladius · Diosa Dríminas",
       festivals: {
         1: "✨ Nuevo Fénix",
         2: "🕊️ Día de la Paz (está prohibido cualquier conflicto)",
@@ -78,7 +78,7 @@
       }
     },
     {
-      name: "PENTAL", icon: "🔨", zodiac: "Signo Zodiacal Martelus; El Mes de la Creación.",
+      name: "PENTAL", icon: "🔨", deity: "Diosa Coscana", zodiac: "Mes de la Forja · Signo Martelus · Diosa Coscana",
       festivals: {
         1: "⚔️ Reclutamiento (se forman ejércitos en todas las regiones)",
         3: "🩸 Duelo de Honor (combates rituales entre guerreros)",
@@ -90,7 +90,7 @@
       }
     },
     {
-      name: "SEIKOS", icon: "🔮", zodiac: "Signo Zodiacal Lucerna; El Mes de la Magia.",
+      name: "SEIKOS", icon: "🏮", deity: "Dios Hummun", zodiac: "Mes de la Magia · Signo Lucerna · Dios Hummun",
       festivals: {
         1: "✨ Nuevo Fénix",
         2: "🔨 Encendido de Forjas (todas las forjas comienzan a trabajar)",
@@ -104,7 +104,7 @@
       }
     },
     {
-      name: "SEPTIL", icon: "💀", zodiac: "Signo Zodiacal Osseus; El Mes de la Muerte.",
+      name: "SEPTIL", icon: "☠️", deity: "Diosa Tantil", zodiac: "Mes de la Muerte · Signo Osseus · Diosa Tantil",
       festivals: {
         1: "📚 Apertura del Saber (academias y bibliotecas abren)",
         4: "🔮 Visiones Arcanas (magos buscan conocimiento oculto)",
@@ -116,7 +116,7 @@
       }
     },
     {
-      name: "OCTOBRIL", icon: "🌑", zodiac: "Signo Zodiacal Luna; El Mes de la Oscuridad.",
+      name: "OCTOBRIL", icon: "🌚", deity: "Diosa Ringen", zodiac: "Mes de la Luna · Signo Luna · Diosa Ringen",
       festivals: {
         1: "✨ Nuevo Fénix",
         2: "💀 Llamado de las Almas (espíritus responden a invocaciones)",
@@ -130,7 +130,7 @@
       }
     },
     {
-      name: "NOVAIEM", icon: "👑", zodiac: "Signo Zodiacal Corona; El Mes del Rey.",
+      name: "NOVAIEM", icon: "🌞", deity: "Dios Firos", zodiac: "Mes del Sol · Signo Corona · Dios Firos",
       festivals: {
         1: "🌑 Inicio del Crepúsculo (la oscuridad simbólica comienza)",
         3: "🌘 Susurros Sombríos (visiones en la oscuridad)",
@@ -142,7 +142,7 @@
       }
     },
     {
-      name: "DISAIEM", icon: "🎲", zodiac: "Signo Zodiacal Fortuna; El Mes del Pacto.",
+      name: "DECAMBRE", icon: "💸", deity: "Dios Grossmuck", zodiac: "Mes del Dinero · Signo Fortuna · Dios Grossmuck",
       festivals: {
         1: "✨ Nuevo Fénix",
         2: "🎲 Día de la Suerte (resultados impredecibles)",
@@ -156,7 +156,7 @@
       }
     },
     {
-      name: "UNIDECAMBRE", icon: "⚖️", zodiac: "Signo Zodiacal Serpens; El Mes del Juicio.",
+      name: "UNIDECAMBRE", icon: "👺", deity: "Diosa Ménfirum", zodiac: "Mes del Juicio · Signo Serpens · Diosa Ménfirum",
       festivals: {
         1: "⛓️ Decreto Supremo (se imponen leyes)",
         4: "⚖️ Juicio Inicial (juicios importantes)",
@@ -168,7 +168,7 @@
       }
     },
     {
-      name: "DUODECAMBRE", icon: "🌿", zodiac: "Signo Zodiacal Arbor; El Mes de la Vida.",
+      name: "DUODECAMBRE", icon: "🍃", deity: "Dios Yurfolk", zodiac: "Mes de la Naturaleza · Signo Arbor · Dios Yurfolk",
       festivals: {
         1: "✨ Nuevo Fénix",
         2: "🌿 Despertar Natural (la naturaleza se intensifica)",
@@ -181,7 +181,7 @@
       }
     },
     {
-      name: "TREZERIUM", icon: "☄️", zodiac: "Signo Zodiacal Anatolia; El Mes de la Anarquía.",
+      name: "TREZERIUM", icon: "🎭", deity: "Diosa Aqua", zodiac: "Mes del Cambio · Signo Oceano · Diosa Aqua",
       festivals: {
         1: "☄️ Recuerdo del Origen (se estudia la historia del mundo)",
         4: "🌀 Eco Antiguo (energías del pasado emergen)",
@@ -608,7 +608,7 @@
 
       <div class="cal-grid-frame">
         <div class="cal-weekdays-header">
-          ${CALENDAR_WEEKDAYS.map(w => `<div style="background:${w.color};">${w.name}</div>`).join("")}
+          ${CALENDAR_WEEKDAYS.map(w => `<div style="background:${w.color};" title="${w.name}: ${w.arkano}">${w.name}</div>`).join("")}
         </div>
         <div class="cal-days-grid">
           ${cellsHtml}
@@ -618,6 +618,10 @@
       <div class="cal-festivals-box">
         <h4>🎉 Festividades de ${m.name}</h4>
         <ul>${festListHtml}</ul>
+        <div class="cal-lunar-legend" style="margin-top:0.9rem;">
+          <b style="color:#fde047;">🌟 Los 7 días y sus Arkanos:</b><br/>
+          ${CALENDAR_WEEKDAYS.map(w => `<b>${w.name}</b> (${w.arkano})`).join(" &bull; ")}
+        </div>
         <div class="cal-lunar-legend">
           🌑 Luna Nueva &bull; 🌓 Cuarto Creciente &bull; 🌕 Luna Llena &bull; 🌗 Cuarto Menguante &bull; 🎉 Festividad Sagrada
         </div>
