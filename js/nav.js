@@ -29,6 +29,12 @@ document.addEventListener("DOMContentLoaded", () => {
         background: rgba(56, 189, 248, 0.65);
       }
 
+      /* Evitar selección/arrastre fácil de imágenes */
+      img {
+        -webkit-user-drag: none;
+        user-select: none;
+      }
+
       body { position: relative; }
       body::before {
         content: "";
@@ -119,6 +125,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       </div>
     `;
+  }
+
+  // Aviso de derechos de autor en el footer si aún no está presente
+  const footer = document.querySelector("footer.site-footer");
+  if (footer && !footer.textContent.includes("©")) {
+    footer.innerHTML += ` &bull; &copy; ${new Date().getFullYear()} Crónicas de Hummun — Todos los derechos reservados`;
   }
 
   if (window.HUMMUN_NEWS) {
@@ -335,5 +347,36 @@ function saveAdminToken() {
       ticks++;
       if (ticks >= 16) clearInterval(watcher);
     }, 250);
+  });
+})();
+
+// ============================================================================
+// PROTECCIÓN DISUASORIA BÁSICA (CLIC DERECHO, ATAJOS Y ARRASTRE DE IMÁGENES)
+// ============================================================================
+(function installBasicContentGuard() {
+  document.addEventListener("contextmenu", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    e.preventDefault();
+  });
+
+  document.addEventListener("keydown", e => {
+    const key = (e.key || "").toLowerCase();
+    const ctrlOrCmd = e.ctrlKey || e.metaKey;
+
+    if (
+      key === "f12" ||
+      (ctrlOrCmd && key === "u") ||
+      (ctrlOrCmd && key === "s") ||
+      (ctrlOrCmd && e.shiftKey && ["i", "j", "c"].includes(key))
+    ) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("dragstart", e => {
+    if (e.target && e.target.tagName === "IMG") {
+      e.preventDefault();
+    }
   });
 })();
