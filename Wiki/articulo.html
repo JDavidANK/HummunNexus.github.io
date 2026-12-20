@@ -212,11 +212,26 @@
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
     }
 
+    .article-enc-header .wiki-split-kicker {
+      display: block;
+      width: 100%;
+      margin-bottom: 0.35rem;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--lavender-bright);
+    }
+
+    .article-enc-header .inline-edit-wrap {
+      display: flex;
+      width: 100%;
+    }
+
     .article-enc-header h1 {
       font-family: 'Georgia', serif;
       font-size: clamp(1.85rem, 3.4vw, 2.5rem);
       color: #fde047;
-      margin: 0.3rem 0 0.45rem 0;
+      margin: 0.1rem 0 0.45rem 0;
       line-height: 1.2;
     }
 
@@ -255,17 +270,24 @@
 
     .article-hero-banner {
       width: 100%;
-      max-height: 440px;
+      max-height: 520px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid rgba(56, 189, 248, 0.28);
+      background: radial-gradient(circle at center, rgba(139, 92, 246, 0.14), #070a16 88%);
       margin-bottom: 1.8rem;
+      padding: 0.5rem;
+      display: grid;
+      place-items: center;
       cursor: zoom-in;
     }
     .article-hero-banner img {
-      width: 100%;
-      max-height: 440px;
-      object-fit: cover;
+      max-width: 100%;
+      max-height: 495px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
       display: block;
     }
 
@@ -328,11 +350,23 @@
       border: 1px solid rgba(167, 139, 250, 0.28);
       border-radius: 12px;
       overflow: hidden;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       cursor: zoom-in;
     }
-    .article-figure img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
+    .article-figure img {
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
     .article-figure figcaption {
-      padding: 0.7rem 1rem;
+      padding: 0.7rem 1rem 0.25rem 1rem;
       font-size: 0.82rem;
       color: var(--lavender-bright);
       text-align: center;
@@ -774,6 +808,16 @@
       font-size: 0.93rem;
       line-height: 1.72;
     }
+    .article-prose a {
+      color: var(--blue-neon);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      word-break: break-all;
+      transition: color 0.16s ease;
+    }
+    .article-prose a:hover {
+      color: #fde047;
+    }
   </style>
 </head>
 <body>
@@ -830,11 +874,11 @@
   <script src="../js/nav.js"></script>
   <script src="../js/github-cms.js"></script>
   <script src="../js/data/wiki-lore.js"></script>
-  <script src="../js/wiki-catalog/razas/_registry.js"></script>
-  <script src="../js/wiki-catalog/razas/_plantilla-raza.js"></script>
-  <script src="../js/wiki-catalog/mundo/_plantilla-mundo-lugar.js"></script>
-  <script src="../js/wiki-catalog/deidades/_plantilla-deidad.js"></script>
-  <script src="../js/wiki-catalog/enciclopedia/_plantilla-enciclopedia.js"></script>
+  <script src="../js/wiki-catalog/_registry.js"></script>
+  <script src="../js/wiki-catalog/razas/razas.js"></script>
+  <script src="../js/wiki-catalog/mundo/mundo.js"></script>
+  <script src="../js/wiki-catalog/deidades/deidades.js"></script>
+  <script src="../js/wiki-catalog/enciclopedia/enciclopedia.js"></script>
   <script src="../js/personajes-campaing/escape-de-prision/lucien-data.js"></script>
   <script>
     (function mergeModularCatalogsForArticle() {
@@ -970,6 +1014,13 @@
         .replace(/"/g, "&quot;");
     }
 
+    function linkifyText(str) {
+      return esc(str).replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+      );
+    }
+
     function renderBlocks(text) {
       return String(text || "")
         .split(/\n\s*\n/)
@@ -977,9 +1028,9 @@
           const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
           const allBullets = lines.length > 0 && lines.every(l => l.startsWith("•") || l.startsWith("- "));
           if (allBullets) {
-            return `<ul>${lines.map(l => `<li>${esc(l.replace(/^[•-]\s*/, ""))}</li>`).join("")}</ul>`;
+            return `<ul>${lines.map(l => `<li>${linkifyText(l.replace(/^[•-]\s*/, ""))}</li>`).join("")}</ul>`;
           }
-          return `<p>${lines.map(l => esc(l)).join("<br>")}</p>`;
+          return `<p>${lines.map(l => linkifyText(l)).join("<br>")}</p>`;
         })
         .join("");
     }
@@ -1786,6 +1837,11 @@
       const rawCover = item.coverImage || item.driveAsset || "";
       if (rawCover) lightboxGallery.push({ url: rawCover, title: item.title });
       if (item.secondaryImage) lightboxGallery.push({ url: item.secondaryImage, title: item.secondaryCaption || item.title });
+      if (Array.isArray(item.extraImages)) {
+        item.extraImages.forEach(img => {
+          if (img && img.url) lightboxGallery.push({ url: img.url, title: img.caption || item.title });
+        });
+      }
 
       const factsEntries = item.datosClave && typeof item.datosClave === "object"
         ? Object.entries(item.datosClave).filter(([, v]) => v)
@@ -1887,6 +1943,15 @@
           </figure>
         ` : "";
 
+        const extraImgsHtml = Array.isArray(item.extraImages)
+          ? item.extraImages.filter(img => img && img.url).map(img => `
+              <figure class="article-figure">
+                ${renderSafeImage(img.url, img.caption || item.title, "", findGalleryIndex(img.url))}
+                ${img.caption ? `<figcaption>${esc(img.caption)}</figcaption>` : ""}
+              </figure>
+            `).join("")
+          : "";
+
         container.innerHTML = `
           <article class="article-enc-shell">
             <div class="article-enc-header">
@@ -1912,6 +1977,7 @@
                   <div style="padding:0.35rem 0.6rem;">${pencilBtn("openFieldModal('article_field', { key: 'description', label: 'Introducción del Artículo', multiline: true })", "✏️ Editar introducción")}</div>
                 </div>
                 ${secImgHtml}
+                ${extraImgsHtml}
                 ${secHtml}
               </div>
             </div>
