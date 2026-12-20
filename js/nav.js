@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const prefix = inSubfolder ? "../" : "";
   const currentFile = path.split("/").pop() || "index.html";
   const user = window.HummunAuth ? window.HummunAuth.getCurrentUser() : null;
+  const buildVer = (window.HUMMUN_CONFIG && window.HUMMUN_CONFIG.buildVersion) || "";
+  const verQuery = buildVer ? `?v=${encodeURIComponent(buildVer)}` : "";
 
   if (!document.getElementById("hummunGlobalAmbientStyle")) {
     const ambientStyle = document.createElement("style");
@@ -137,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
     evaluateNewsBell(currentFile === "noticias.html");
   } else {
     const s = document.createElement("script");
-    s.src = `${prefix}js/data/noticias-data.js`;
+    s.src = `${prefix}js/data/noticias-data.js${verQuery}`;
     s.onload = () => evaluateNewsBell(currentFile === "noticias.html");
     document.head.appendChild(s);
   }
