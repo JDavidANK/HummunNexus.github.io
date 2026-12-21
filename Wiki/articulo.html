@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Artículo — Wiki de Hummun</title>
   <link rel="stylesheet" href="../Css/style.css" />
   <link rel="stylesheet" href="../Css/components.css" />
@@ -482,6 +483,11 @@
       justify-content: center;
       gap: 0.45rem;
     }
+    .lucien-img-fallback a {
+      color: #fde047;
+      font-size: 0.74rem;
+      text-decoration: underline;
+    }
 
     .lucien-form-switcher {
       display: grid;
@@ -828,7 +834,7 @@
 
   <div id="wikiLightbox" class="wiki-lightbox-backdrop" onclick="if(event.target===this) closeWikiLightbox()">
     <div class="wiki-lightbox-box">
-      <img id="wikiLightboxImg" src="" alt="" />
+      <img id="wikiLightboxImg" src="" alt="" referrerpolicy="no-referrer" />
       <div id="wikiLightboxCaption" class="wiki-lightbox-caption"></div>
       <div class="wiki-lightbox-controls">
         <button type="button" class="btn btn-outline" onclick="stepWikiLightbox(-1)">&larr; Anterior</button>
@@ -926,15 +932,16 @@
 
     function extractDriveId(url) {
       if (!url) return "";
-      const m = String(url).trim().match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).trim().match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const str = String(url).trim();
+      const m = str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       return m ? m[1] : "";
     }
 
     function normalizeDriveUrl(url) {
       if (!url) return "";
-      const clean = url.trim();
+      const clean = String(url).trim();
       const id = extractDriveId(clean);
-      if (clean.includes("drive.google.com") && id) {
+      if (id && (clean.includes("drive.google.com") || clean.includes("googleusercontent.com"))) {
         return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`;
       }
       return clean;
@@ -956,10 +963,20 @@
         imgEl.src = `https://drive.google.com/uc?export=view&id=${id}`;
         return;
       }
+      if (step === 2 && id) {
+        imgEl.dataset.fbStep = "3";
+        imgEl.src = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+        return;
+      }
 
+      const openUrl = id ? `https://drive.google.com/file/d/${id}/view` : rawUrl;
       const parent = imgEl.parentElement;
       if (parent) {
-        parent.innerHTML = `<div class="lucien-img-fallback"><b>🩸 ${esc(fallbackText || "Ilustración")}</b><small style="opacity:0.78; font-size:0.7rem;">Revisa permiso público en Drive</small></div>`;
+        parent.innerHTML = `<div class="lucien-img-fallback">
+          <b>🩸 ${esc(fallbackText || "Ilustración")}</b>
+          <small style="opacity:0.78; font-size:0.7rem;">No se pudo cargar la vista previa de Drive</small>
+          ${openUrl ? `<a href="${esc(openUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Abrir imagen en Drive ↗</a>` : ""}
+        </div>`;
       }
     }
 
@@ -967,7 +984,7 @@
       if (!url) return "";
       const src = normalizeDriveUrl(url);
       const clickAttr = galleryIndex >= 0 ? `onclick="openWikiLightbox(${galleryIndex})"` : "";
-      return `<img src="${esc(src)}" alt="${esc(altText)}" class="${esc(className)}" data-raw-url="${esc(url)}" data-fb-step="0" ${clickAttr} onerror="handleMediaError(this, '${esc(altText)}')" />`;
+      return `<img src="${esc(src)}" alt="${esc(altText)}" class="${esc(className)}" referrerpolicy="no-referrer" data-raw-url="${esc(url)}" data-fb-step="0" ${clickAttr} onerror="handleMediaError(this, '${esc(altText)}')" />`;
     }
 
     function openWikiLightbox(idx) {
@@ -978,6 +995,10 @@
       const img = document.getElementById("wikiLightboxImg");
       const cap = document.getElementById("wikiLightboxCaption");
       if (!box || !img) return;
+      img.referrerPolicy = "no-referrer";
+      img.dataset.rawUrl = entry.url;
+      img.dataset.fbStep = "0";
+      img.onerror = () => handleMediaError(img, entry.title || "");
       img.src = normalizeDriveUrl(entry.url);
       img.alt = entry.title || "";
       if (cap) cap.textContent = entry.title || "";

@@ -3,44 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>Mapa Mundi — Crónicas de Hummun</title>
-  <link rel="stylesheet" href="Css/style.css" />
-  <link rel="stylesheet" href="Css/components.css" />
+  <link rel="stylesheet" href="Css/mapa-mundi.css" />
 </head>
 <body>
-  <header id="global-header" class="site-header"></header>
-
-  <main class="container">
-    <div class="page-header">
-      <div>
-        <h2>🌍 Mapa Mundi de Hummun</h2>
-        <p>Usa la rueda del ratón o los botones para hacer zoom y arrastra para explorar los continentes.</p>
+  <div class="map-viewport">
+    <div class="map-hud-top">
+      <div class="map-hud-group">
+        <a href="index.html" class="map-btn">&larr; Inicio</a>
+        <button id="btnMode2D" class="map-btn active" onclick="switchMapMode('2d')">🗺️ Plano 2D</button>
+        <button id="btnMode3D" class="map-btn" onclick="switchMapMode('3d')">🌍 Globo 3D</button>
+        <button id="backToWorldBtn" class="map-btn" style="display:none;" onclick="exitRegionView()">↩ Volver al Mapa Mundi</button>
       </div>
-      <div style="display:flex; gap:0.45rem;">
-        <button class="btn btn-dark" onclick="zoomMundi(0.2)">➕ Acercar</button>
-        <button class="btn btn-dark" onclick="zoomMundi(-0.2)">➖ Alejar</button>
-        <button class="btn btn-gold" onclick="resetMundi()">🎯 Centrar</button>
+
+      <div class="map-hud-group">
+        <button id="btnFreeCam" class="map-btn" style="display:none;" onclick="toggleFreeCamMode()">🚀 Vuelo Libre (WASD)</button>
+        <button id="btnPickerMode" class="map-btn" onclick="togglePickerMode()">📐 Coords / Recuadro</button>
       </div>
     </div>
 
-    <div class="map-viewport" id="mundiViewport">
-      <div class="map-canvas-layer" id="mundiLayer">
-        <svg width="1400" height="900" viewBox="0 0 1400 900" style="opacity:0.65;">
-          <path d="M180,220 Q340,110 520,190 T760,260 Q820,420 640,510 T310,470 Q150,370 180,220 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-          <path d="M840,180 Q1050,130 1210,250 T1160,540 Q960,610 860,440 Z" fill="#1f2421" stroke="#10b981" stroke-width="2"/>
-          <path d="M420,580 Q650,550 810,670 T690,820 Q460,830 420,580 Z" fill="#291d24" stroke="#e11d48" stroke-width="2"/>
+    <!-- Visor 2D con Mesa de Tablones de Madera -->
+    <div id="map2DContainer">
+      <div class="desk-wood-grain" aria-hidden="true"></div>
+      <div class="desk-lamp-glow" aria-hidden="true"></div>
+
+      <div class="desk-props-layer" aria-hidden="true">
+        <!-- Hoja izquierda con texto escrito -->
+        <div class="desk-prop desk-paper-left">
+          <h4>Notas de Hummun</h4>
+          <p>El paso por el Mar Solitario exige vientos del norte antes del eclipse de Octobril.</p>
+          <p>Revisar rutas entre Domus y las costas de Númorik.</p>
+          <div class="note-coords">
+            Lat. 16° N · Lon. 0°<br />
+            Año 6050re
+          </div>
+        </div>
+
+        <!-- Hoja inferior derecha con manchas de gotas de tinta -->
+        <div class="desk-prop desk-paper-bottom">
+          <div class="paper-drop pd-1"></div>
+          <div class="paper-drop pd-2"></div>
+          <div class="paper-drop pd-3"></div>
+          <div class="paper-drop pd-4"></div>
+          <div class="paper-drop pd-5"></div>
+          <div class="paper-drop pd-6"></div>
+          <div class="paper-drop pd-7"></div>
+        </div>
+
+        <!-- Manchas de tinta sobre la madera -->
+        <div class="desk-stain stain-1"></div>
+        <div class="desk-stain stain-2"></div>
+        <div class="desk-stain stain-3"></div>
+        <div class="desk-stain stain-4"></div>
+        <div class="desk-stain stain-5"></div>
+
+        <!-- Sello de lacre rojo -->
+        <svg class="desk-prop desk-wax-seal" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="28" fill="#7f1d1d" stroke="#450a0a" stroke-width="3" />
+          <circle cx="40" cy="40" r="20" fill="#991b1b" stroke="#b91c1c" stroke-width="2" />
+          <path d="M40 24 L44 36 L56 40 L44 44 L40 56 L36 44 L24 40 L36 36 Z" fill="#fca5a5" opacity="0.65" />
         </svg>
-        <div id="mundiPins"></div>
+
+        <!-- Frasco de tinta -->
+        <svg class="desk-prop desk-inkwell" viewBox="0 0 80 80">
+          <circle cx="40" cy="44" r="26" fill="#10131d" stroke="#5a452b" stroke-width="3.5" />
+          <circle cx="40" cy="44" r="20" fill="#05070c" />
+          <ellipse cx="32" cy="34" rx="6" ry="3.5" fill="rgba(255,255,255,0.32)" transform="rotate(-25 32 34)" />
+          <circle cx="40" cy="44" r="12" fill="#1e2436" stroke="#8e6f40" stroke-width="2.5" />
+          <circle cx="40" cy="44" r="8.5" fill="#020306" />
+        </svg>
+
+        <!-- Pluma de ave -->
+        <svg class="desk-prop desk-quill" viewBox="0 0 120 120">
+          <path d="M100 14 C64 22, 36 50, 16 98 C46 88, 80 62, 100 14 Z" fill="#f3ead9" stroke="#b9a585" stroke-width="1.6" />
+          <path d="M100 14 L16 98" stroke="#7c6340" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M16 98 L9 111 L21 101 Z" fill="#141824" stroke="#8e6f40" stroke-width="1.1" />
+        </svg>
+
+        <!-- Gema amatista / arcana -->
+        <svg class="desk-prop desk-gem-purple" viewBox="0 0 80 80">
+          <polygon points="40,8 66,28 56,66 24,66 14,28" fill="#6b21a8" stroke="#d8b4fe" stroke-width="2" />
+          <polygon points="40,8 56,30 40,54 24,30" fill="#a855f7" />
+          <polygon points="40,8 66,28 56,30" fill="#c084fc" />
+          <polygon points="40,8 14,28 24,30" fill="#e9d5ff" opacity="0.8" />
+        </svg>
+
+        <!-- Gema esmeralda -->
+        <svg class="desk-prop desk-gem-emerald" viewBox="0 0 80 80">
+          <polygon points="28,12 52,12 66,30 66,52 52,68 28,68 14,52 14,30" fill="#065f46" stroke="#6ee7b7" stroke-width="2" />
+          <polygon points="30,20 50,20 56,34 56,48 50,60 30,60 24,48 24,34" fill="#10b981" />
+          <polygon points="30,20 50,20 44,32 36,32" fill="#a7f3d0" opacity="0.85" />
+        </svg>
+
+        <!-- Gema rubí -->
+        <svg class="desk-prop desk-gem-ruby" viewBox="0 0 80 80">
+          <polygon points="40,10 64,34 40,70 16,34" fill="#9f1239" stroke="#fda4af" stroke-width="2" />
+          <polygon points="40,10 54,34 40,58 26,34" fill="#f43f5e" />
+          <polygon points="40,10 26,34 16,34" fill="#fecdd3" opacity="0.8" />
+        </svg>
+
+        <!-- Brújula antigua -->
+        <svg class="desk-prop desk-compass" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="#2a1d11" stroke="#b8955f" stroke-width="5" />
+          <circle cx="50" cy="50" r="34" fill="#e5cf9e" stroke="#6b4e26" stroke-width="2" />
+          <polygon points="50,18 57,50 50,44 43,50" fill="#991b1b" />
+          <polygon points="50,82 57,50 50,56 43,50" fill="#1f2937" />
+          <circle cx="50" cy="50" r="5" fill="#d4af37" />
+        </svg>
+      </div>
+
+      <div id="map2DStage">
+        <img id="map2DImage" referrerpolicy="no-referrer" alt="Mapa Mundi de Hummun" />
+        <div id="map2DOverlayLayer"></div>
       </div>
     </div>
 
-    <div id="mundiInfo" class="card" style="margin-top:0.85rem;">
-      <b>📍 Haz clic en un marcador del mapa</b> para consultar la información de la región.
-    </div>
-  </main>
+    <!-- Visor Globo 3D -->
+    <div id="map3DContainer"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/nav.js"></script>
-  <script src="js/pages/page-mundi.js"></script>
+    <aside id="mapInfoDrawer">
+      <button class="map-btn" style="float:right; padding:4px 9px;" onclick="closeLocationInfo()">✕</button>
+      <div id="mapInfoContent"></div>
+    </aside>
+
+    <div id="coordToast">
+      Haz clic en <b>Domus</b> para probar el panel de info, acerca con la rueda para moverte por el mapa o activa <b>📐 Coords / Recuadro</b>.
+    </div>
+
+    <div class="wip-badge">🚧 Work In Progress</div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="js/data/mapa-data.js"></script>
+  <script src="js/pages/page-mapa.js"></script>
 </body>
 </html>

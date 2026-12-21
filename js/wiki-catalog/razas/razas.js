@@ -297,3 +297,54 @@ window.HummunWikiRegister({
     }
   ]
 });
+window.HummunWikiRegister({
+  id: "cambia-formas",
+  category: "raza",
+  template: "encyclopedia",
+  date: "Raza • Linaje del Reino Feérico",
+  title: "Cambia formas",
+  subtitle: "Fiorra la Cambiaformas con múltiples personalidades",
+  coverImage: "https://lh3.googleusercontent.com/d/1Qoe6YwgaszAY8rXTqDaeSHRVGVSZP-GT",
+  driveAsset: "https://drive.google.com/file/d/1Qoe6YwgaszAY8rXTqDaeSHRVGVSZP-GT/view?usp=drive_link",
+  description: "Con apariencias siempre cambiantes, los cambiaformas habitan en muchas sociedades sin ser detectados. Cada cambiaformas puede adoptar sobrenaturalmente cualquier rostro que desee.",
+  datosClave: {
+    "Atributos": "Constitución (+2), Destreza (+1)",
+    "Visión": "Visión nocturna (18 m)",
+    "Velocidad": "9 m",
+    "Altura": "1.7 – 2 m",
+    "Idiomas": "Común y otro idioma"
+  },
+  sections: [
+    {
+      id: "descripcion",
+      heading: "📜 Descripción",
+      body: "Con apariencias siempre cambiantes, los cambiaformas habitan en muchas sociedades sin ser detectados. Cada cambiaformas puede adoptar sobrenaturalmente cualquier rostro que desee. Para algunos, un nuevo rostro es solo un disfraz. Para otros, puede revelar un aspecto de su alma.\n\nLos primeros cambiaformas aparecieron en el Reino Feérico, y la maravillosa y mutable esencia de ese plano perdura en los cambiaformas de hoy, incluso en aquellos que jamás han pisado el reino feérico. Cada cambiaformas decide cómo usar su habilidad de metamorfosis, canalizando el peligro o la alegría del Reino Feérico.\n\nA veces adoptan nuevas formas por travesuras o malicia, y otras veces adoptan una nueva identidad para corregir injusticias o alegrar a los oprimidos.\n\nEn su verdadera forma, los cambiaformas aparecen descoloridos, con rasgos casi desprovistos de detalles. Es raro ver a un cambiaformas en esa forma, ya que un cambiaformas típico cambia de forma como otros cambian de ropa.\n\nUna forma casual —creada espontáneamente, sin profundidad ni historia— se llama máscara. Una máscara puede usarse para expresar un estado de ánimo o para un propósito específico y luego no volver a usarse jamás. Sin embargo, muchos cambiaformas desarrollan identidades con mayor profundidad, creando personalidades completas con historias y creencias. Un aventurero cambiaformas podría tener personalidades para diversas situaciones, como la negociación, la investigación y el combate.\n\nLas personalidades pueden ser compartidas por varios cambiaformas; una comunidad podría albergar a tres cambiaformas sanadores, y quien esté de turno adoptaría la personalidad de Andrea, la amable médica. Las personalidades incluso pueden transmitirse de generación en generación dentro de una familia, lo que permite a un cambiaformas más joven aprovechar los contactos establecidos por quienes las usaron anteriormente."
+    },
+    {
+      id: "atributos",
+      heading: "📊 Atributos",
+      body: "• Constitución: +2\n• Destreza: +1\n• Visión nocturna: 18 m\n• Velocidad: 9 m\n• Altura: 1.7 – 2 m\n• Idiomas: Común y Otro Idioma"
+    },
+    {
+      id: "habilidades-y-magia",
+      heading: "🏹 Habilidades y Magia",
+      subsections: [
+        {
+          id: "instintos-cambiantes",
+          title: "Instintos Cambiantes",
+          text: "Gracias a tu conexión con el reino feérico, obtienes competencia en dos de las siguientes habilidades a tu elección: Engaño, Perspicacia, Intimidación, Interpretación o Persuasión."
+        },
+        {
+          id: "cambiaformas-rasgo",
+          title: "Cambiaformas",
+          text: "Como acción, puedes cambiar tu apariencia y tu voz. Tú determinas los detalles de los cambios, incluyendo tu coloración, longitud del cabello y sexo. También puedes ajustar tu altura y peso, y cambiar tu tamaño entre Mediano y Pequeño. Puedes hacerte pasar por un miembro de otra raza, aunque ninguna de tus estadísticas de juego cambia. No puedes duplicar la apariencia de un individuo que nunca hayas visto, y debes adoptar una forma que tenga la misma disposición básica de extremidades que tú. Tu ropa y equipo no se ven afectados por este rasgo. Permaneces en la nueva forma hasta que uses una acción para volver a tu forma original o hasta que mueras."
+        }
+      ]
+    },
+    {
+      id: "links-heroforge",
+      heading: "📜 Links de HeroForge",
+      body: "Acceso directo a las características canon de esta especie:\n• Masculino: https://www.heroforge.com/load_config%3D525563001/\n• Femenino: https://www.heroforge.com/load_config%3D525562958/\n\nAdemás de estas puedes escoger otras razas para crear tus diferentes formas."
+    }
+  ]
+});

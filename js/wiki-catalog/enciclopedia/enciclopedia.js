@@ -369,3 +369,153 @@ window.HummunWikiRegister({
     { id: "notas-juego", heading: "🎲 Notas de Juego", body: "Pendiente de documentar." }
   ]
 });
+
+window.HummunWikiRegister({
+  id: "capitan-drirdek",
+  category: "personaje",
+  template: "encyclopedia",
+  date: "Personaje • Archivo de Hummun",
+  title: "Capitán Drirdek",
+  subtitle: "Ficha en construcción",
+  coverImage: "https://drive.google.com/file/d/198gqPyfQ-ff2P3S3e10hQ5oYPWa9gUAh/view?usp=drive_link",
+  driveAsset: "https://drive.google.com/file/d/198gqPyfQ-ff2P3S3e10hQ5oYPWa9gUAh/view?usp=drive_link",
+  description: "Entrada de Capitán Drirdek en proceso de redacción. Pendiente de completar apariencia, personalidad, historia y estadísticas.",
+  datosClave: {
+    "Raza": "Pendiente",
+    "Clase / Ocupación": "Pendiente",
+    "Alineamiento": "Pendiente"
+  },
+  sections: [
+    { id: "apariencia", heading: "🧬 Apariencia", body: "Pendiente de documentar." },
+    { id: "personalidad", heading: "🧠 Personalidad", body: "Pendiente de documentar." },
+    { id: "historia", heading: "📖 Historia", body: "Origen, eventos importantes y actualidad pendientes de documentar." },
+    { id: "habilidades", heading: "⚔️ Habilidades y Poderes", body: "Pendiente de documentar." },
+    { id: "equipo", heading: "🧰 Equipo", body: "Pendiente de documentar." },
+    { id: "relaciones", heading: "🤝 Relaciones y Afiliaciones", body: "Pendiente de documentar." },
+    { id: "notas-juego", heading: "🎲 Notas de Juego", body: "Pendiente de documentar." }
+  ]
+});
+
+window.HummunWikiRegister({
+  id: "capitan-falanxitrún",
+  category: "personaje",
+  template: "encyclopedia",
+  date: "Personaje • Archivo de Hummun",
+  title: "Capitán Falanxitrún",
+  subtitle: "Ficha en construcción",
+  coverImage: "https://drive.google.com/file/d/1bFLMHUCJGmoE3XRhcVAMdge7b9FW-dee/view?usp=drive_link",
+  driveAsset: "https://drive.google.com/file/d/1bFLMHUCJGmoE3XRhcVAMdge7b9FW-dee/view?usp=drive_link",
+  description: "Entrada de Capitán Falanxitrún en proceso de redacción. Pendiente de completar apariencia, personalidad, historia y estadísticas.",
+  datosClave: {
+    "Raza": "Pendiente",
+    "Clase / Ocupación": "Pendiente",
+    "Alineamiento": "Pendiente"
+  },
+  sections: [
+    { id: "apariencia", heading: "🧬 Apariencia", body: "Pendiente de documentar." },
+    { id: "personalidad", heading: "🧠 Personalidad", body: "Pendiente de documentar." },
+    { id: "historia", heading: "📖 Historia", body: "Origen, eventos importantes y actualidad pendientes de documentar." },
+    { id: "habilidades", heading: "⚔️ Habilidades y Poderes", body: "Pendiente de documentar." },
+    { id: "equipo", heading: "🧰 Equipo", body: "Pendiente de documentar." },
+    { id: "relaciones", heading: "🤝 Relaciones y Afiliaciones", body: "Pendiente de documentar." },
+    { id: "notas-juego", heading: "🎲 Notas de Juego", body: "Pendiente de documentar." }
+  ]
+});
+
+window.HummunWikiRegister({
+  id: "capitan-khafra",
+  category: "personaje",
+  template: "encyclopedia",
+  date: "Personaje • Archivo de Hummun",
+  title: "Capitán Khafra",
+  subtitle: "Ficha en construcción",
+  coverImage: "https://drive.google.com/file/d/1iNT_2Y_JiaVQ29Fo0x6kByY_PsjrIk_4/view?usp=drive_link",
+  driveAsset: "https://drive.google.com/file/d/1iNT_2Y_JiaVQ29Fo0x6kByY_PsjrIk_4/view?usp=drive_link",
+  description: "Entrada de Capitán Khafra en proceso de redacción. Pendiente de completar apariencia, personalidad, historia y estadísticas.",
+  datosClave: {
+    "Raza": "Pendiente",
+    "Clase / Ocupación": "Pendiente",
+    "Alineamiento": "Pendiente"
+  },
+  sections: [
+    { id: "apariencia", heading: "🧬 Apariencia", body: "Pendiente de documentar." },
+    { id: "personalidad", heading: "🧠 Personalidad", body: "Pendiente de documentar." },
+    { id: "historia", heading: "📖 Historia", body: "Origen, eventos importantes y actualidad pendientes de documentar." },
+    { id: "habilidades", heading: "⚔️ Habilidades y Poderes", body: "Pendiente de documentar." },
+    { id: "equipo", heading: "🧰 Equipo", body: "Pendiente de documentar." },
+    { id: "relaciones", heading: "🤝 Relaciones y Afiliaciones", body: "Pendiente de documentar." },
+    { id: "notas-juego", heading: "🎲 Notas de Juego", body: "Pendiente de documentar." }
+  ]
+});
+
+window.HummunWikiRegister({
+  id: "carmesildon",
+  category: "clase",
+  template: "encyclopedia",
+  date: "Subclase de Mago • Escuela de Transmutación",
+  title: "Carmesildon",
+  subtitle: "Escuela de Transmutación — Escudo de la Escuela Carmesildon",
+  coverImage: "https://drive.google.com/file/d/1aioTHeb1zUwGRDq3BvmPaUe9O6P761aM/view?usp=drive_link",
+  secondaryImage: "https://drive.google.com/file/d/1mvhlz0nr773sqGcWQCUubvoX2H-nSO6z/view?usp=drive_link",
+  secondaryCaption: "Escudo de la Escuela Carmesildon",
+  description: "“Eres un estudiante de los hechizos que modifican la energía y la materia.” Los magos de la Escuela de Transmutación entienden que el mundo no es algo fijo, sino una realidad mutable que puede ser alterada mediante el conocimiento arcano.",
+  datosClave: {
+    "Tipo": "Subclase de Mago",
+    "Escuela": "Transmutación",
+    "Niveles de Rasgo": "2, 6, 10 y 14"
+  },
+  sections: [
+    {
+      id: "escuela-transmutacion",
+      heading: "🔄 Escuela de Transmutación",
+      body: "“Eres un estudiante de los hechizos que modifican la energía y la materia.”\n\nLos magos de la Escuela de Transmutación entienden que el mundo no es algo fijo, sino una realidad mutable que puede ser alterada mediante el conocimiento arcano. Dominan la manipulación de la materia, la energía y las propiedades físicas y mentales de las criaturas.\n\nAlgunos transmutadores son inventores y bromistas que convierten personas en sapos o transforman cobre en plata para divertirse y obtener ganancias ocasionales. Otros buscan un poder mucho más grande, intentando alcanzar la capacidad divina de crear o destruir mundos enteros."
+    },
+    {
+      id: "erudito-transmutacion",
+      heading: "📚 Erudito de la Transmutación (Nivel 2)",
+      body: "A partir del nivel 2, cuando seleccionas esta escuela, el oro y el tiempo que debes gastar para copiar un hechizo de Transmutación en tu libro de hechizos se reducen a la mitad."
+    },
+    {
+      id: "alquimia-menor",
+      heading: "⚗️ Alquimia Menor (Nivel 2)",
+      body: "Desde nivel 2, puedes alterar temporalmente las propiedades físicas de un objeto no mágico, transformándolo de un material a otro.\n\nPuedes realizar un procedimiento alquímico especial sobre un objeto compuesto completamente de:\n• Madera\n• Piedra (pero no gemas)\n• Hierro\n• Cobre\n• Plata\n\nEl objeto puede transformarse en cualquiera de los otros materiales de la lista. Por cada 10 minutos que pases realizando el procedimiento, puedes transformar hasta 1 pie cúbico de material. Después de 1 hora, o si pierdes la concentración (como si estuvieras concentrándote en un hechizo), el material vuelve a su sustancia original."
+    },
+    {
+      id: "piedra-transmutador",
+      heading: "💎 Piedra del Transmutador (Nivel 6)",
+      body: "A partir del nivel 6, puedes pasar 8 horas creando una Piedra del Transmutador que almacena magia de transmutación. Puedes beneficiarte de la piedra o entregársela a otra criatura. Mientras la criatura posea la piedra, obtiene uno de los siguientes beneficios:\n• Visión en la oscuridad hasta 60 pies.\n• Incremento de 10 pies a su velocidad mientras no esté sobrecargada.\n• Competencia en tiradas de salvación de Constitución.\n• Resistencia a daño de ácido, frío, fuego, relámpago o trueno.\n\nCada vez que lanzas un hechizo de transmutación de nivel 1 o superior, puedes cambiar el beneficio de la piedra si la tienes contigo. Si creas una nueva Piedra del Transmutador, la anterior deja de funcionar."
+    },
+    {
+      id: "cambiaformas-carmesildon",
+      heading: "🐺 Cambiaformas (Nivel 10)",
+      body: "A nivel 10, agregas el hechizo Polymorph a tu libro de hechizos si aún no está allí. Puedes lanzar Polymorph sin gastar un espacio de conjuro. Cuando lo haces de esta forma:\n• Solo puedes lanzarlo sobre ti mismo.\n• Solo puedes transformarte en una bestia de Valor de Desafío 1 o menor.\n\nUna vez utilizas esta característica, no puedes volver a hacerlo hasta finalizar un descanso corto o largo. Aun así, puedes seguir lanzando el hechizo normalmente usando espacios de conjuro."
+    },
+    {
+      id: "maestro-transmutador",
+      heading: "🌌 Maestro Transmutador (Nivel 14)",
+      body: "Desde nivel 14, puedes usar tu acción para consumir toda la magia almacenada en tu Piedra del Transmutador en una explosión de poder. Cuando lo haces, escoges uno de los siguientes efectos. La piedra se destruye y no puede recrearse hasta finalizar un descanso largo.",
+      subsections: [
+        {
+          id: "transformacion-mayor",
+          title: "🔷 Transformación Mayor",
+          text: "Puedes transformar un objeto no mágico de hasta un cubo de 5 pies en otro objeto no mágico de tamaño y masa similares y de igual o menor valor. Debes pasar 10 minutos manipulando el objeto para completar la transformación."
+        },
+        {
+          id: "panacea",
+          title: "💖 Panacea",
+          text: "Eliminas todas las maldiciones, enfermedades y venenos que afecten a una criatura que toques con la Piedra del Transmutador. La criatura también recupera todos sus puntos de golpe."
+        },
+        {
+          id: "restaurar-vida",
+          title: "☀️ Restaurar Vida",
+          text: "Lanzas el hechizo Raise Dead sobre una criatura que toques con la Piedra del Transmutador, sin gastar un espacio de conjuro y sin necesidad de tener el hechizo en tu libro."
+        },
+        {
+          id: "restaurar-juventud",
+          title: "⏳ Restaurar Juventud",
+          text: "Tocas a una criatura voluntaria con la Piedra del Transmutador y reduces su edad aparente en 3d10 años. La criatura no puede aparentar menos de 13 años. Este efecto no extiende la esperanza de vida de la criatura."
+        }
+      ]
+    }
+  ]
+});
