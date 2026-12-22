@@ -365,6 +365,11 @@ html, body {
     inset 0 0 28px rgba(58, 36, 12, 0.72);
 }
 
+/* Transición suave cuando se acerca al hacer clic en una región */
+#map2DStage.smooth-zoom {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 #map2DImage {
   display: block;
   width: 2200px;
@@ -374,6 +379,34 @@ html, body {
   pointer-events: none;
   border-radius: 2px;
   box-shadow: 0 0 0 2px rgba(62, 38, 14, 0.85);
+}
+
+/* Capa SVG para fronteras orgánicas (solo borde, transparente) */
+.map-regions-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.map-region-poly {
+  fill: transparent;
+  stroke: rgba(253, 224, 71, 0.55);
+  stroke-width: 0.35;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+  cursor: pointer;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+}
+
+.map-region-poly:hover {
+  stroke: #fde047;
+  stroke-width: 0.7;
+  fill: transparent;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.75));
 }
 
 .map-pin {

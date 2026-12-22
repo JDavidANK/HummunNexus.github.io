@@ -123,23 +123,54 @@
     if (toast) toast.innerHTML = text;
   }
 
+  function zoomToRegion(loc) {
+    const stage = document.getElementById("map2DStage");
+    const cont = document.getElementById("map2DContainer");
+    const img = document.getElementById("map2DImage");
+    if (!stage || !cont || !img) return;
+
+    const targetScale = Math.max(minScale, Math.min(4, loc.zoomScale || 2.2));
+    const pad = 18; // padding de #map2DStage en CSS
+    const targetX = pad + (img.clientWidth * (loc.x / 100));
+    const targetY = pad + (img.clientHeight * (loc.y / 100));
+
+    scale = targetScale;
+    posX = cont.clientWidth / 2 - targetX * scale;
+    posY = cont.clientHeight / 2 - targetY * scale;
+
+    stage.classList.add("smooth-zoom");
+    applyTransform();
+    setTimeout(() => stage.classList.remove("smooth-zoom"), 680);
+  }
+
   function renderPinsAndBoxes() {
     const layer = document.getElementById("map2DOverlayLayer");
     if (!layer) return;
     layer.innerHTML = "";
     if (isRegionView) return;
 
+    // Capa SVG transparente con todas las fronteras poligonales
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "map-regions-svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+
     (DATA.locations || []).forEach(loc => {
-      if (loc.zoneBox) {
-        const box = document.createElement("div");
-        box.className = "map-zone-box";
-        box.style.left = `${loc.zoneBox.x}%`;
-        box.style.top = `${loc.zoneBox.y}%`;
-        box.style.width = `${loc.zoneBox.w}%`;
-        box.style.height = `${loc.zoneBox.h}%`;
-        box.title = `Abrir ${loc.name}`;
-        box.onclick = e => { e.stopPropagation(); openLocationInfo(loc); };
-        layer.appendChild(box);
+      if (Array.isArray(loc.polygon) && loc.polygon.length >= 3) {
+        const poly = document.createElementNS(svgNS, "polygon");
+        poly.setAttribute("class", "map-region-poly");
+        poly.setAttribute("points", loc.polygon.map(p => `${p[0]},${p[1]}`).join(" "));
+        const titleEl = document.createElementNS(svgNS, "title");
+        titleEl.textContent = loc.name;
+        poly.appendChild(titleEl);
+
+        poly.addEventListener("click", e => {
+          e.stopPropagation();
+          zoomToRegion(loc);
+          openLocationInfo(loc);
+        });
+        svg.appendChild(poly);
       }
 
       const pin = document.createElement("div");
@@ -147,9 +178,15 @@
       pin.style.left = `${loc.x}%`;
       pin.style.top = `${loc.y}%`;
       pin.innerHTML = `<div class="map-pin-icon">${loc.icon || "📍"}</div><div class="map-pin-label">${loc.name}</div>`;
-      pin.onclick = e => { e.stopPropagation(); openLocationInfo(loc); };
+      pin.onclick = e => {
+        e.stopPropagation();
+        zoomToRegion(loc);
+        openLocationInfo(loc);
+      };
       layer.appendChild(pin);
     });
+
+    layer.appendChild(svg);
   }
 
   window.openLocationInfo = function (loc) {
@@ -411,7 +448,6 @@
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, 512, 256);
 
-    // Granulación fina de plasma
     for (let i = 0; i < 1400; i++) {
       const r = 1.2 + Math.random() * 4.5;
       ctx.fillStyle = i % 3 === 0 ? "#fde047" : (i % 2 === 0 ? "#fb923c" : "#991b1b");
@@ -420,7 +456,6 @@
       ctx.arc(Math.random() * 512, Math.random() * 256, r, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Filamentos brillantes
     for (let i = 0; i < 65; i++) {
       ctx.strokeStyle = i % 2 === 0 ? "#fef08a" : "#fb923c";
       ctx.globalAlpha = 0.24;
@@ -432,7 +467,6 @@
       ctx.quadraticCurveTo(x + (Math.random() - 0.5) * 35, y + (Math.random() - 0.5) * 20, x + (Math.random() - 0.5) * 60, y + (Math.random() - 0.5) * 30);
       ctx.stroke();
     }
-    // Manchas solares oscuras
     for (let i = 0; i < 16; i++) {
       ctx.fillStyle = "#2b0505";
       ctx.globalAlpha = 0.45;
@@ -476,7 +510,6 @@
       ctx.arc(Math.random() * 512, Math.random() * 256, 4 + Math.random() * 14, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Grietas de lava
     ctx.globalAlpha = 0.85;
     for (let i = 0; i < 38; i++) {
       ctx.strokeStyle = i % 3 === 0 ? "#fef08a" : "#f97316";
@@ -510,7 +543,6 @@
       ctx.globalAlpha = 0.08 + Math.random() * 0.16;
       ctx.fillRect(0, Math.random() * 256, 512, 1.5 + Math.random() * 8);
     }
-    // Pequeñas tormentas ovaladas
     for (let i = 0; i < 8; i++) {
       ctx.globalAlpha = 0.25;
       ctx.beginPath();
@@ -804,7 +836,6 @@
         ));
       }
 
-      // Bloom sutil alrededor de cada planeta
       if (glowHex) {
         const sp = new THREE.Sprite(
           new THREE.SpriteMaterial({
@@ -1069,7 +1100,6 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         const t = clock.getElapsedTime();
 
-        // Actualizar órbitas
         firos.rotation.y += 0.0002;
         const glowPulse = 1 + Math.sin(t * 1.4) * 0.04;
         firosGlow1.scale.set(32 * glowPulse, 32 * glowPulse, 1);
@@ -1081,7 +1111,6 @@
         });
         feyOrbit.rotation.y += 0.004;
 
-        // Seguimiento suave del planeta seleccionado
         if (focusedTarget && !freeCamMode) {
           focusedTarget.getWorldPosition(targetWorldPos);
           cameraRig.position.lerp(targetWorldPos, 0.08);
@@ -1101,7 +1130,6 @@
           }
         }
 
-        // Vuelo libre con inercia suave
         if (freeCamMode) {
           const mult = keys["ShiftLeft"] || keys["ShiftRight"] ? 2.4 : 1.0;
           const targetSpd = freeSpeed * mult;
